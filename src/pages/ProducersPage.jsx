@@ -1,0 +1,268 @@
+import { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Search, TrendingUp, ArrowUp, Users, Building2, MapPin, Award } from 'lucide-react';
+import SectionHeader from '../components/SectionHeader';
+import { formatNumber } from '../utils/format';
+import { supabase } from '../lib/supabase';
+import { getCurrentSectorKPI } from '../backend';
+
+const ZONE_LABELS = {
+  callejon_de_huaylas: 'Callejón de Huaylas',
+  santa: 'Valle del Santa',
+  casma: 'Casma',
+  huarmey: 'Huarmey',
+  recuay: 'Recuay',
+  sihuas: 'Sihuas',
+  corongo: 'Corongo',
+  marañon: 'Conchucos / Marañón',
+};
+
+export default function ProducersPage() {
+  const [search, setSearch] = useState('');
+  const [valley, setValley] = useState('all');
+  const [sort, setSort] = useState('volume');
+  const [producers, setProducers] = useState([]);
+  const [sectorKPIs, setSectorKPIs] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        
+        // Obtener productores desde Supabase
+        const { data: producersData, error: producersError } = await supabase
+          .from('v_producers')
+          .select('*');
+        if (producersError) throw producersError;
+        
+        const formattedProducers = (producersData || []).map(p => ({
+          id: p.id,
+          name: p.producer_name || p.farm_name,
+          location: ZONE_LABELS[p.zone] || p.zone,
+          zone: p.zone,
+          products: Array.isArray(p.products) ? p.products : [],
+          volume: p.total_monthly_volume || 0,
+          certifications: Array.isArray(p.certifications) ? p.certifications : [],
+          founded: p.founded_year,
+          members: p.estimated_members,
+          is_verified: p.is_verified,
+          logo: p.producer_name ? String(p.producer_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
+          color: getColorForZone(p.zone),
+          profile_bio: p.profile_bio,
+          hectares: p.hectares,
+          export_since: p.export_since,
+        }));
+        setProducers(formattedProducers);
+
+        // Obtener KPIs del sector desde Supabase
+        try {
+          const { data: sectorData, error: sectorError } = await getCurrentSectorKPI();
+          if (sectorError) {
+            console.warn('No se pudo cargar KPIs del sector desde Supabase:', sectorError.message);
+          } else if (sectorData) {
+            setSectorKPIs(sectorData);
+          }
+        } catch (sectorErr) {
+          console.warn('Excepción al cargar KPIs del sector:', sectorErr);
+        }
+
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const filtered = useMemo(() => {
+    let list = producers.filter(p => {
+      if (valley !== 'all' && p.zone !== valley) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        const hay = `${p.name} ${p.location} ${p.products.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (sort === 'volume') list.sort((a, b) => b.volume - a.volume);
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'members') list.sort((a, b) => b.members - a.members);
+    return list;
+  }, [producers, search, valley, sort]);
+
+  function getColorForZone(zone) {
+    const colors = {
+      callejon_de_huaylas: 'bg-primary-600',
+      santa: 'bg-primary-700',
+      casma: 'bg-secondary-600',
+      huarmey: 'bg-primary',
+      recuay: 'bg-emerald-600',
+      sihuas: 'bg-amber-600',
+      corongo: 'bg-violet-600',
+      marañon: 'bg-ink',
+    };
+    return colors[zone] || 'bg-primary-600';
+  }
+
+  return (
+    <div className="bg-cream animate-fade-in">
+      <div className="container-page py-10 md:py-14">
+        <SectionHeader
+          eyebrow="Productores"
+          title="Directorio de cooperativas y asociaciones"
+          subtitle="186 productores certificados en los 5 valles de Ancash. Conoce su capacidad, certificaciones y oferta exportable."
+        />
+
+        {/* Stats banner - Sector KPIs */}
+        {sectorKPIs && (
+          <div className="mt-8 card p-6 bg-gradient-to-br from-primary-700 to-primary text-white">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              <div>
+                <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-primary-100">
+                  <TrendingUp className="h-3 w-3" /> {sectorKPIs.quarter} {sectorKPIs.year}
+                </div>
+                <div className="font-display font-bold text-2xl mt-2">USD {sectorKPIs.total_exports_usd_bn.toFixed(1)} B</div>
+                <p className="text-xs text-primary-100 mt-1">Total FOB agroexportador</p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-primary-100">
+                  <ArrowUp className="h-3 w-3" /> Crecimiento
+                </div>
+                <div className="font-display font-bold text-2xl mt-2">+{sectorKPIs.growth_yoy}%</div>
+                <p className="text-xs text-primary-100 mt-1">vs {sectorKPIs.quarter} {sectorKPIs.year - 1} (ComexPerú)</p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-primary-100">
+                  <Users className="h-3 w-3" /> Empresas
+                </div>
+                <div className="font-display font-bold text-2xl mt-2">{formatNumber(sectorKPIs.active_companies)}</div>
+                <p className="text-xs text-primary-100 mt-1">activas en el Perú</p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-primary-100">
+                  <Building2 className="h-3 w-3" /> Producto top
+                </div>
+                <div className="font-display font-bold text-2xl mt-2">{sectorKPIs.top_product}</div>
+                <p className="text-xs text-primary-100 mt-1">{sectorKPIs.top_product_volume.toLocaleString()} t · +{sectorKPIs.top_product_growth}%</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8 card p-4 flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-soft" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar productor, valle o producto..."
+              className="input pl-10"
+            />
+          </div>
+          <select value={valley} onChange={(e) => setValley(e.target.value)} className="input md:max-w-[200px]">
+            <option value="all">Todos los valles</option>
+            {Object.entries(ZONE_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+          <select value={sort} onChange={(e) => setSort(e.target.value)} className="input md:max-w-[200px]">
+            <option value="volume">Mayor volumen</option>
+            <option value="name">Nombre A-Z</option>
+            <option value="members">Más miembros</option>
+          </select>
+        </div>
+
+        {loading ? (
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="card animate-pulse">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-14 h-14 rounded-xl bg-stone-200 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="h-5 bg-stone-200 rounded w-3/4" />
+                    <div className="h-4 bg-stone-200 rounded w-1/2 mt-2" />
+                  </div>
+                </div>
+                <div className="h-4 bg-stone-200 rounded mb-4" />
+                <div className="grid grid-cols-3 gap-3 pt-4 border-t border-line/70">
+                  <div className="h-8 bg-stone-200 rounded" />
+                  <div className="h-8 bg-stone-200 rounded" />
+                  <div className="h-8 bg-stone-200 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="mt-6 card p-6 text-center text-red-600">
+            <p>Error al cargar productores: {error}</p>
+            <button onClick={() => window.location.reload()} className="btn-primary mt-4">Reintentar</button>
+          </div>
+        ) : (
+          <>
+            <div className="mt-6 text-sm text-ink-muted">
+              <span className="font-semibold text-ink">{filtered.length}</span> de {producers.length} productores
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filtered.map(p => (
+                <Link key={p.id} to={`/producers/${p.id}`} className="card p-6 group">
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className={`${p.color} w-14 h-14 rounded-xl flex items-center justify-center text-white font-display font-bold text-base shrink-0`}>
+                      {p.logo}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display font-semibold text-ink group-hover:text-primary transition leading-tight">{p.name}</div>
+                      <div className="text-xs text-ink-soft flex items-center gap-1 mt-1">
+                        <MapPin className="h-3 w-3" /> {p.location}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-sm text-ink-muted line-clamp-1 mb-4">
+                    <span className="text-2xs uppercase tracking-wider text-ink-soft mr-1">Productos:</span>
+                    {p.products.join(' · ') || 'Sin productos registrados'}
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 pt-4 border-t border-line/70">
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft">Volumen mensual</div>
+                      <div className="font-mono font-bold text-ink text-sm">{formatNumber(p.volume)} t</div>
+                    </div>
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft">Socios est.</div>
+                      <div className="font-mono font-bold text-ink text-sm">{p.members}</div>
+                    </div>
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft">Fundada</div>
+                      <div className="font-mono font-bold text-ink text-sm">{p.founded || '—'}</div>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-1">
+                    {p.certifications.slice(0, 3).map(c => (
+                      <span key={c} className="badge-primary inline-flex items-center gap-1">
+                        <Award className="h-3 w-3" /> {c}
+                      </span>
+                    ))}
+                    {p.certifications.length > 3 && (
+                      <span className="badge-neutral text-xs">+{p.certifications.length - 3} más</span>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {filtered.length === 0 && (
+              <div className="card p-12 text-center mt-6">
+                <Search className="h-10 w-10 text-ink-soft mx-auto mb-3" />
+                <h3 className="font-display font-semibold text-xl text-ink mb-1">Sin resultados</h3>
+                <p className="text-ink-muted text-sm">Pruebe con otro término o cambie el filtro de valle.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
