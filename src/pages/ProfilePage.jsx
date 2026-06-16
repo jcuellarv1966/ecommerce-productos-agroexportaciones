@@ -52,6 +52,7 @@ export default function ProfilePage() {
 
       await refreshProfile();
       setMessage({ type: 'success', text: 'Perfil actualizado exitosamente.' });
+      setTimeout(() => navigate('/'), 800);
     } catch (err) {
       setMessage({ type: 'error', text: err.message || 'Error al actualizar el perfil.' });
     } finally {
@@ -161,7 +162,7 @@ export default function ProfilePage() {
             <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
               <button
                 type="button"
-                onClick={() => navigate(-1)}
+                onClick={() => navigate('/')}
                 className="btn-outline btn-sm"
                 disabled={saving}
               >
