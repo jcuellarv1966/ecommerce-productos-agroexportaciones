@@ -1,0 +1,209 @@
+import { supabase } from '../lib/supabase';
+
+// ============================================================
+// Generic CRUD helper
+// ============================================================
+async function fetchAll(table, { select = '*', filters = {}, orderBy = 'created_at', ascending = false } = {}) {
+  let query = supabase.from(table).select(select);
+  Object.entries(filters || {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query = query.eq(key, value);
+    }
+  });
+  const { data, error } = await query.order(orderBy, { ascending });
+  if (error) console.error(`[fetchAll] Error en tabla "${table}":`, error.message);
+  return { data: data || [], error };
+}
+
+async function fetchById(table, id, select = '*') {
+  const { data, error } = await supabase.from(table).select(select).eq('id', id).single();
+  return { data, error };
+}
+
+async function createRow(table, row) {
+  const { data, error } = await supabase.from(table).insert(row).select().single();
+  return { data, error };
+}
+
+async function updateRow(table, id, updates) {
+  const { data, error } = await supabase.from(table).update(updates).eq('id', id).select().single();
+  return { data, error };
+}
+
+async function deleteRow(table, id) {
+  const { error } = await supabase.from(table).delete().eq('id', id);
+  return { error };
+}
+
+async function countRows(table, filters = {}) {
+  let query = supabase.from(table).select('id', { count: 'exact', head: true });
+  Object.entries(filters || {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query = query.eq(key, value);
+    }
+  });
+  const { count, error } = await query;
+  return { count: count || 0, error };
+}
+
+// ============================================================
+// Products
+// ============================================================
+export const productsService = {
+  getAll: (filters) => fetchAll('products', { select: '*, producers(farm_name), product_images(url, position)', filters: filters || {}, orderBy: 'created_at' }),
+  getById: (id) => fetchById('products', id, '*, producers(*, profiles(full_name)), product_images(*)'),
+  create: (data) => createRow('products', data),
+  update: (id, data) => updateRow('products', id, data),
+  delete: (id) => deleteRow('products', id),
+  count: (filters) => countRows('products', filters),
+};
+
+// ============================================================
+// Producers
+// ============================================================
+export const producersService = {
+  getAll: (filters) => fetchAll('producers', { select: '*, profiles(full_name, country, role)', filters: filters || {} }),
+  getById: (id) => fetchById('producers', id, '*, profiles(*), products(*)'),
+  create: (data) => createRow('producers', data),
+  update: (id, data) => updateRow('producers', id, data),
+  delete: (id) => deleteRow('producers', id),
+  count: (filters) => countRows('producers', filters),
+};
+
+// ============================================================
+// Inquiries
+// ============================================================
+export const inquiriesService = {
+  getAll: (filters) => fetchAll('inquiries', { select: '*, products(name), profiles:buyer_id(full_name, country)', filters: filters || {} }),
+  getById: (id) => fetchById('inquiries', id, '*, products(name, slug), profiles:buyer_id(full_name, country)'),
+  create: (data) => createRow('inquiries', data),
+  update: (id, data) => updateRow('inquiries', id, data),
+  delete: (id) => deleteRow('inquiries', id),
+  count: (filters) => countRows('inquiries', filters),
+};
+
+// ============================================================
+// Certifications
+// ============================================================
+export const certificationsService = {
+  getAll: () => fetchAll('certifications', {}),
+  getById: (id) => fetchById('certifications', id),
+  create: (data) => createRow('certifications', data),
+  update: (id, data) => updateRow('certifications', id, data),
+  delete: (id) => deleteRow('certifications', id),
+  count: () => countRows('certifications'),
+};
+
+// ============================================================
+// Events
+// ============================================================
+export const eventsService = {
+  getAll: () => fetchAll('events', {}),
+  getById: (id) => fetchById('events', id),
+  create: (data) => createRow('events', data),
+  update: (id, data) => updateRow('events', id, data),
+  delete: (id) => deleteRow('events', id),
+  count: () => countRows('events'),
+};
+
+// ============================================================
+// Documents
+// ============================================================
+export const documentsService = {
+  getAll: () => fetchAll('documents', {}),
+  getById: (id) => fetchById('documents', id),
+  create: (data) => createRow('documents', data),
+  update: (id, data) => updateRow('documents', id, data),
+  delete: (id) => deleteRow('documents', id),
+  count: () => countRows('documents'),
+};
+
+// ============================================================
+// News
+// ============================================================
+export const newsService = {
+  getAll: () => fetchAll('news', {}),
+  getById: (id) => fetchById('news', id),
+  create: (data) => createRow('news', data),
+  update: (id, data) => updateRow('news', id, data),
+  delete: (id) => deleteRow('news', id),
+  count: () => countRows('news'),
+};
+
+// ============================================================
+// Profiles / Users
+// ============================================================
+export const profilesService = {
+  getAll: (filters) => fetchAll('profiles', { select: '*', filters: filters || {} }),
+  getById: (id) => fetchById('profiles', id),
+  update: (id, data) => updateRow('profiles', id, data),
+  count: (filters) => countRows('profiles', filters),
+};
+
+// ============================================================
+// Dashboard Stats
+// ============================================================
+export const dashboardService = {
+  getStats: async () => {
+    const [products, producers, inquiries, profiles] = await Promise.all([
+      countRows('products'),
+      countRows('producers'),
+      countRows('inquiries'),
+      countRows('profiles'),
+    ]);
+    return {
+      products: products.count,
+      producers: producers.count,
+      inquiries: inquiries.count,
+      users: profiles.count,
+    };
+  },
+
+  getRecentInquiries: async () => {
+    const { data, error } = await supabase
+      .from('inquiries')
+      .select('id, contact_name, contact_email, status, created_at, products(name)')
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (error) console.error('[getRecentInquiries]', error.message);
+    return data || [];
+  },
+
+  getProductsByCategory: async () => {
+    const { data } = await supabase.from('products').select('category');
+    if (!data) return [];
+    const counts = data.reduce((acc, p) => {
+      const cat = p.category || 'otros';
+      acc[cat] = (acc[cat] || 0) + 1;
+      return acc;
+    }, {});
+    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+  },
+
+  getInquiriesByStatus: async () => {
+    const { data } = await supabase.from('inquiries').select('status');
+    if (!data) return [];
+    const counts = data.reduce((acc, i) => {
+      const s = i.status || 'pending';
+      acc[s] = (acc[s] || 0) + 1;
+      return acc;
+    }, {});
+    const labelMap = { pending: 'Pendientes', reviewed: 'Revisadas', quoted: 'Cotizadas', closed: 'Cerradas', rejected: 'Rechazadas' };
+    return Object.entries(counts).map(([name, value]) => ({ name: labelMap[name] || name, value }));
+  },
+
+  getMonthlyProducts: async () => {
+    const { data } = await supabase.from('products').select('created_at');
+    if (!data) return [];
+    const months = {};
+    data.forEach((p) => {
+      const d = new Date(p.created_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      months[key] = (months[key] || 0) + 1;
+    });
+    return Object.entries(months)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-6)
+      .map(([name, value]) => ({ name, value }));
+  },
+};

@@ -1,0 +1,38 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import AdminLayout from './components/Layout/AdminLayout';
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import ProductsPage from './pages/ProductsPage';
+import ProducersPage from './pages/ProducersPage';
+import InquiriesPage from './pages/InquiriesPage';
+import CertificationsPage from './pages/CertificationsPage';
+import EventsPage from './pages/EventsPage';
+import DocumentsPage from './pages/DocumentsPage';
+import NewsPage from './pages/NewsPage';
+import UsersPage from './pages/UsersPage';
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="producers" element={<ProducersPage />} />
+            <Route path="inquiries" element={<InquiriesPage />} />
+            <Route path="certifications" element={<CertificationsPage />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="documents" element={<DocumentsPage />} />
+            <Route path="news" element={<NewsPage />} />
+            <Route path="users" element={<UsersPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
