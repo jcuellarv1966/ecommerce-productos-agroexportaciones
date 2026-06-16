@@ -55,15 +55,15 @@ export default function InquiriesPage() {
   }
 
   async function handleDelete(row) {
-    if (window.confirm(`¿Eliminar la consulta de "${row.name}"?`)) {
+    if (window.confirm(`¿Eliminar la consulta de "${row.contact_name}"?`)) {
       await inquiriesService.delete(row.id);
       loadInquiries();
     }
   }
 
   const columns = [
-    { header: 'Nombre', accessor: 'name', render: (r) => <span className="font-medium">{r.name || '-'}</span> },
-    { header: 'Email', accessor: 'email' },
+    { header: 'Nombre', accessor: 'contact_name', render: (r) => <span className="font-medium">{r.contact_name || '-'}</span> },
+    { header: 'Email', accessor: 'contact_email' },
     { header: 'Producto', render: (r) => r.products?.name || '-' },
     { header: 'Estado', accessor: 'status', render: (r) => (
       <span className={statusColors[r.status] || 'admin-badge-neutral'}>

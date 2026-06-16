@@ -4,7 +4,7 @@ import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { eventsService } from '../services';
 
-const initialForm = { title: '', description: '', location: '', start_date: '', end_date: '', url: '' };
+const initialForm = { name: '', slug: '', organizer: '', location: '', country: '', sector: '', date: '', end_date: '', contact: '', image: '', featured: false };
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -32,12 +32,17 @@ export default function EventsPage() {
   function openEdit(row) {
     setEditing(row);
     setForm({
-      title: row.title || '',
-      description: row.description || '',
+      name: row.name || '',
+      slug: row.slug || '',
+      organizer: row.organizer || '',
       location: row.location || '',
-      start_date: row.start_date ? row.start_date.split('T')[0] : '',
+      country: row.country || '',
+      sector: row.sector || '',
+      date: row.date ? row.date.split('T')[0] : '',
       end_date: row.end_date ? row.end_date.split('T')[0] : '',
-      url: row.url || '',
+      contact: row.contact || '',
+      image: row.image || '',
+      featured: row.featured ?? false,
     });
     setModalOpen(true);
   }
@@ -56,20 +61,19 @@ export default function EventsPage() {
   }
 
   async function handleDelete(row) {
-    if (window.confirm(`¿Eliminar evento "${row.title}"?`)) {
+    if (window.confirm(`¿Eliminar evento "${row.name}"?`)) {
       await eventsService.delete(row.id);
       loadEvents();
     }
   }
 
   const columns = [
-    { header: 'Título', accessor: 'title', render: (r) => <span className="font-medium">{r.title}</span> },
+    { header: 'Nombre', accessor: 'name', render: (r) => <span className="font-medium">{r.name}</span> },
+    { header: 'Organizador', accessor: 'organizer' },
     { header: 'Ubicación', accessor: 'location' },
-    { header: 'Inicio', accessor: 'start_date', render: (r) => r.start_date ? new Date(r.start_date).toLocaleDateString('es-ES') : '-' },
+    { header: 'Inicio', accessor: 'date', render: (r) => r.date ? new Date(r.date).toLocaleDateString('es-ES') : '-' },
     { header: 'Fin', accessor: 'end_date', render: (r) => r.end_date ? new Date(r.end_date).toLocaleDateString('es-ES') : '-' },
-    { header: 'URL', accessor: 'url', render: (r) => r.url ? (
-      <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-sm">Enlace</a>
-    ) : '-' },
+    { header: 'País', accessor: 'country' },
   ];
 
   return (
@@ -104,28 +108,50 @@ export default function EventsPage() {
       >
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label className="admin-label">Título *</label>
-            <input className="admin-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+            <label className="admin-label">Nombre *</label>
+            <input className="admin-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </div>
-          <div className="col-span-2">
-            <label className="admin-label">Descripción</label>
-            <textarea className="admin-input min-h-[80px]" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <div>
+            <label className="admin-label">Slug</label>
+            <input className="admin-input" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
+          </div>
+          <div>
+            <label className="admin-label">Organizador</label>
+            <input className="admin-input" value={form.organizer} onChange={(e) => setForm({ ...form, organizer: e.target.value })} />
           </div>
           <div className="col-span-2">
             <label className="admin-label">Ubicación</label>
             <input className="admin-input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
           </div>
           <div>
+            <label className="admin-label">País</label>
+            <input className="admin-input" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
+          </div>
+          <div>
+            <label className="admin-label">Sector</label>
+            <input className="admin-input" value={form.sector} onChange={(e) => setForm({ ...form, sector: e.target.value })} />
+          </div>
+          <div>
             <label className="admin-label">Fecha Inicio</label>
-            <input type="date" className="admin-input" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
+            <input type="date" className="admin-input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </div>
           <div>
             <label className="admin-label">Fecha Fin</label>
             <input type="date" className="admin-input" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} />
           </div>
+          <div>
+            <label className="admin-label">Contacto</label>
+            <input className="admin-input" value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} />
+          </div>
+          <div>
+            <label className="admin-label">URL Imagen</label>
+            <input className="admin-input" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://..." />
+          </div>
           <div className="col-span-2">
-            <label className="admin-label">URL</label>
-            <input className="admin-input" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="rounded" />
+              Destacado
+            </label>
           </div>
         </div>
       </CRUDModal>

@@ -15,6 +15,7 @@ import NotFoundPage from './pages/NotFoundPage';
 import EventDetailPage from './pages/EventDetailPage';
 import TeamMemberDetailPage from './pages/TeamMemberDetailPage';
 import DocumentDetailPage from './pages/DocumentDetailPage';
+import ProfilePage from './pages/ProfilePage';
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
           <Route path="documents/:id" element={<DocumentDetailPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="login" element={<LoginPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="events/:slug" element={<EventDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

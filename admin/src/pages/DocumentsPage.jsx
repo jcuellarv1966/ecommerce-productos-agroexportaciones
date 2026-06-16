@@ -4,7 +4,7 @@ import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { documentsService } from '../services';
 
-const initialForm = { title: '', description: '', category: '', file_url: '', is_active: true };
+const initialForm = { title: '', code: '', type: '', date: '' };
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState([]);
@@ -33,10 +33,9 @@ export default function DocumentsPage() {
     setEditing(row);
     setForm({
       title: row.title || '',
-      description: row.description || '',
-      category: row.category || '',
-      file_url: row.file_url || '',
-      is_active: row.is_active ?? true,
+      code: row.code || '',
+      type: row.type || '',
+      date: row.date ? row.date.split('T')[0] : '',
     });
     setModalOpen(true);
   }
@@ -62,19 +61,10 @@ export default function DocumentsPage() {
   }
 
   const columns = [
+    { header: 'Código', accessor: 'code', render: (r) => <span className="font-medium">{r.code}</span> },
     { header: 'Título', accessor: 'title', render: (r) => <span className="font-medium">{r.title}</span> },
-    { header: 'Categoría', accessor: 'category', render: (r) => r.category ? <span className="admin-badge-primary">{r.category}</span> : '-' },
-    { header: 'Descripción', accessor: 'description', render: (r) => (
-      <span className="text-ink-muted truncate max-w-[250px] block">{r.description || '-'}</span>
-    )},
-    { header: 'Estado', accessor: 'is_active', render: (r) => (
-      <span className={r.is_active ? 'admin-badge-success' : 'admin-badge-neutral'}>
-        {r.is_active ? 'Activo' : 'Inactivo'}
-      </span>
-    )},
-    { header: 'Archivo', accessor: 'file_url', render: (r) => r.file_url ? (
-      <a href={r.file_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-sm">Ver</a>
-    ) : '-' },
+    { header: 'Tipo', accessor: 'type', render: (r) => r.type ? <span className="admin-badge-primary">{r.type}</span> : '-' },
+    { header: 'Fecha', accessor: 'date', render: (r) => r.date ? new Date(r.date).toLocaleDateString('es-ES') : '-' },
   ];
 
   return (
@@ -109,25 +99,27 @@ export default function DocumentsPage() {
       >
         <div className="space-y-4">
           <div>
+            <label className="admin-label">Código *</label>
+            <input className="admin-input" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required placeholder="SENASA · ANEXO 1.1.A" />
+          </div>
+          <div>
             <label className="admin-label">Título *</label>
             <input className="admin-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
           </div>
           <div>
-            <label className="admin-label">Categoría</label>
-            <input className="admin-input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Protocolo, Formulario, etc." />
+            <label className="admin-label">Tipo</label>
+            <select className="admin-input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+              <option value="">Sin tipo</option>
+              <option value="Protocolo MIP">Protocolo MIP</option>
+              <option value="Formato SENASA">Formato SENASA</option>
+              <option value="Reglamento">Reglamento</option>
+              <option value="Procedimiento">Procedimiento</option>
+            </select>
           </div>
           <div>
-            <label className="admin-label">Descripción</label>
-            <textarea className="admin-input min-h-[80px]" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <label className="admin-label">Fecha</label>
+            <input type="date" className="admin-input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </div>
-          <div>
-            <label className="admin-label">URL del Archivo</label>
-            <input className="admin-input" value={form.file_url} onChange={(e) => setForm({ ...form, file_url: e.target.value })} placeholder="https://..." />
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} className="rounded" />
-            Activo
-          </label>
         </div>
       </CRUDModal>
     </div>

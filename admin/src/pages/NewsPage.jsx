@@ -4,7 +4,7 @@ import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { newsService } from '../services';
 
-const initialForm = { title: '', slug: '', excerpt: '', content: '', image_url: '', is_published: false };
+const initialForm = { title: '', slug: '', summary: '', body: '', category: '', date: '', author: '', image: '', featured: false };
 
 export default function NewsPage() {
   const [news, setNews] = useState([]);
@@ -34,10 +34,13 @@ export default function NewsPage() {
     setForm({
       title: row.title || '',
       slug: row.slug || '',
-      excerpt: row.excerpt || '',
-      content: row.content || '',
-      image_url: row.image_url || '',
-      is_published: row.is_published ?? false,
+      summary: row.summary || '',
+      body: row.body || '',
+      category: row.category || '',
+      date: row.date ? row.date.split('T')[0] : '',
+      author: row.author || '',
+      image: row.image || '',
+      featured: row.featured ?? false,
     });
     setModalOpen(true);
   }
@@ -64,16 +67,19 @@ export default function NewsPage() {
 
   const columns = [
     { header: 'Título', accessor: 'title', render: (r) => <span className="font-medium">{r.title}</span> },
-    { header: 'Extracto', accessor: 'excerpt', render: (r) => (
-      <span className="text-ink-muted truncate max-w-[250px] block">{r.excerpt || '-'}</span>
+    { header: 'Categoría', accessor: 'category', render: (r) => (
+      <span className="admin-badge-primary">{r.category || '-'}</span>
     )},
-    { header: 'Estado', accessor: 'is_published', render: (r) => (
-      <span className={r.is_published ? 'admin-badge-success' : 'admin-badge-warning'}>
-        {r.is_published ? 'Publicado' : 'Borrador'}
+    { header: 'Resumen', accessor: 'summary', render: (r) => (
+      <span className="text-ink-muted truncate max-w-[250px] block">{r.summary || '-'}</span>
+    )},
+    { header: 'Estado', accessor: 'featured', render: (r) => (
+      <span className={r.featured ? 'admin-badge-success' : 'admin-badge-neutral'}>
+        {r.featured ? 'Destacada' : 'Normal'}
       </span>
     )},
-    { header: 'Imagen', accessor: 'image_url', render: (r) => r.image_url ? (
-      <img src={r.image_url} alt="" className="w-8 h-8 rounded-lg object-cover" />
+    { header: 'Imagen', accessor: 'image', render: (r) => r.image ? (
+      <img src={r.image} alt="" className="w-8 h-8 rounded-lg object-cover" />
     ) : '-' },
   ];
 
@@ -117,20 +123,40 @@ export default function NewsPage() {
             <input className="admin-input" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
           </div>
           <div>
-            <label className="admin-label">Extracto</label>
-            <textarea className="admin-input min-h-[60px]" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} />
+            <label className="admin-label">Categoría</label>
+            <select className="admin-input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+              <option value="">Sin categoría</option>
+              <option value="Mercado">Mercado</option>
+              <option value="Regulación">Regulación</option>
+              <option value="Eventos">Eventos</option>
+              <option value="Certificación">Certificación</option>
+              <option value="Calidad">Calidad</option>
+              <option value="Informe">Informe</option>
+            </select>
+          </div>
+          <div>
+            <label className="admin-label">Resumen</label>
+            <textarea className="admin-input min-h-[60px]" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
           </div>
           <div>
             <label className="admin-label">Contenido</label>
-            <textarea className="admin-input min-h-[120px]" value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
+            <textarea className="admin-input min-h-[120px]" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+          </div>
+          <div>
+            <label className="admin-label">Fecha</label>
+            <input type="date" className="admin-input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          </div>
+          <div>
+            <label className="admin-label">Autor</label>
+            <input className="admin-input" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
           </div>
           <div>
             <label className="admin-label">URL de Imagen</label>
-            <input className="admin-input" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." />
+            <input className="admin-input" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://..." />
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} className="rounded" />
-            Publicado
+            <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="rounded" />
+            Destacada
           </label>
         </div>
       </CRUDModal>

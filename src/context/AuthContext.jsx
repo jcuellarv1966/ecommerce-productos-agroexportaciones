@@ -88,6 +88,13 @@ export function AuthProvider({ children }) {
     return supabase.auth.signOut();
   };
 
+  const refreshProfile = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      await fetchProfile(user.id);
+    }
+  };
+
   const value = {
     session,
     user,
@@ -96,6 +103,7 @@ export function AuthProvider({ children }) {
     signIn,
     signUp,
     signOut,
+    refreshProfile,
   };
 
   return (

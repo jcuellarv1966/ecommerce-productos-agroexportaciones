@@ -58,7 +58,6 @@ export default function UsersPage() {
         <span className="font-medium">{r.full_name || '-'}</span>
       </div>
     )},
-    { header: 'Email', accessor: 'email' },
     { header: 'Rol', accessor: 'role', render: (r) => (
       <span className={roleColors[r.role] || 'admin-badge-neutral'}>{r.role}</span>
     )},
