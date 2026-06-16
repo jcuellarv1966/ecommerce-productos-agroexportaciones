@@ -90,30 +90,30 @@ export default function ProductsPage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-slide-up">
         <div>
-          <h1 className="text-3xl font-display font-bold text-ink flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Package className="w-5 h-5 text-primary" />
+          <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Package className="w-4 h-4 text-primary" />
             </div>
             Productos
           </h1>
-          <p className="text-ink-muted text-base mt-2">{products.length} productos registrados</p>
+          <p className="text-ink-muted text-sm mt-1">{products.length} productos registrados</p>
         </div>
         <button 
           onClick={openCreate} 
-          className="admin-btn-primary flex items-center gap-2 px-6 py-3 shadow-sm hover:shadow-card-hover transition-all"
+          className="admin-btn-primary flex items-center gap-2 px-5 py-2.5 text-sm"
         >
-          <Plus className="w-5 h-5" /> Nuevo Producto
+          <Plus className="w-4 h-4" /> Nuevo
         </button>
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-16">
-          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-ink-muted">Cargando productos...</p>
+        <div className="flex flex-col items-center justify-center py-12">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mb-3" />
+          <p className="text-ink-muted text-sm">Cargando productos...</p>
         </div>
       ) : (
         <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.1s' }}>
@@ -133,11 +133,11 @@ export default function ProductsPage() {
         onSubmit={handleSubmit}
         loading={saving}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label className="admin-label">Nombre *</label>
+            <label className="admin-label text-sm">Nombre *</label>
             <input 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.name} 
               onChange={(e) => setForm({ ...form, name: e.target.value })} 
               required 
@@ -145,18 +145,18 @@ export default function ProductsPage() {
             />
           </div>
           <div>
-            <label className="admin-label">Slug</label>
+            <label className="admin-label text-sm">Slug</label>
             <input 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.slug} 
               onChange={(e) => setForm({ ...form, slug: e.target.value })} 
               placeholder="ej: palta-hass"
             />
           </div>
           <div>
-            <label className="admin-label">Categoría</label>
+            <label className="admin-label text-sm">Categoría</label>
             <select 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.category} 
               onChange={(e) => setForm({ ...form, category: e.target.value })}
             >
@@ -166,45 +166,45 @@ export default function ProductsPage() {
             </select>
           </div>
           <div>
-            <label className="admin-label">Variedad</label>
+            <label className="admin-label text-sm">Variedad</label>
             <input 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.variety} 
               onChange={(e) => setForm({ ...form, variety: e.target.value })} 
               placeholder="Ej: Hass Premium"
             />
           </div>
           <div>
-            <label className="admin-label">Precio USD/kg</label>
+            <label className="admin-label text-sm">Precio USD/kg</label>
             <input 
               type="number" 
               step="0.01" 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.price_usd_kg} 
               onChange={(e) => setForm({ ...form, price_usd_kg: e.target.value })} 
               placeholder="Ej: 12.50"
             />
           </div>
           <div>
-            <label className="admin-label">Mín. Pedido (kg)</label>
+            <label className="admin-label text-sm">Mín. Pedido (kg)</label>
             <input 
               type="number" 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.min_order_kg} 
               onChange={(e) => setForm({ ...form, min_order_kg: e.target.value })} 
               placeholder="Ej: 50"
             />
           </div>
           <div className="col-span-2">
-            <label className="admin-label">Productor ID</label>
+            <label className="admin-label text-sm">Productor ID</label>
             <input 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.producer_id} 
               onChange={(e) => setForm({ ...form, producer_id: e.target.value })} 
               placeholder="UUID del productor"
             />
           </div>
-          <div className="col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+          <div className="col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <label className="flex items-center gap-2 text-sm">
               <input 
                 type="checkbox" 

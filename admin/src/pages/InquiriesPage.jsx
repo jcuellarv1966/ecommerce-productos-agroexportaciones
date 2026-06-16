@@ -79,8 +79,8 @@ export default function InquiriesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-2">
-          <MessageSquare className="w-6 h-6 text-primary" />
+        <h1 className="text-xl font-display font-bold text-ink flex items-center gap-2">
+          <MessageSquare className="w-5 h-5 text-primary" />
           Consultas B2B
         </h1>
         <p className="text-ink-muted text-sm mt-1">{inquiries.length} consultas registradas</p>
@@ -104,15 +104,15 @@ export default function InquiriesPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="admin-label">Estado</label>
-            <select className="admin-input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+            <label className="admin-label text-sm">Estado</label>
+            <select className="admin-input text-sm" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
               {STATUSES.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}
             </select>
           </div>
           <div>
-            <label className="admin-label">Notas del Admin</label>
+            <label className="admin-label text-sm">Notas del Admin</label>
             <textarea
-              className="admin-input min-h-[100px]"
+              className="admin-input text-sm min-h-[100px]"
               value={form.admin_notes}
               onChange={(e) => setForm({ ...form, admin_notes: e.target.value })}
               placeholder="Agregar notas internas..."

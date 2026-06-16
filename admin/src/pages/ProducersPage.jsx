@@ -84,30 +84,30 @@ export default function ProducersPage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-slide-up">
         <div>
-          <h1 className="text-3xl font-display font-bold text-ink flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Users className="w-5 h-5 text-primary" />
+          <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Users className="w-4 h-4 text-primary" />
             </div>
             Productores
           </h1>
-          <p className="text-ink-muted text-base mt-2">{producers.length} productores registrados</p>
+          <p className="text-ink-muted text-sm mt-1">{producers.length} productores registrados</p>
         </div>
         <button 
           onClick={openCreate} 
-          className="admin-btn-primary flex items-center gap-2 px-6 py-3 shadow-sm hover:shadow-card-hover transition-all"
+          className="admin-btn-primary flex items-center gap-2 px-5 py-2.5 text-sm"
         >
-          <Plus className="w-5 h-5" /> Nuevo Productor
+          <Plus className="w-4 h-4" /> Nuevo
         </button>
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-16">
-          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-ink-muted">Cargando productores...</p>
+        <div className="flex flex-col items-center justify-center py-12">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mb-3" />
+          <p className="text-ink-muted text-sm">Cargando productores...</p>
         </div>
       ) : (
         <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.1s' }}>
@@ -127,11 +127,11 @@ export default function ProducersPage() {
         onSubmit={handleSubmit}
         loading={saving}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label className="admin-label">Nombre de Finca *</label>
+            <label className="admin-label text-sm">Nombre de Finca *</label>
             <input 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.farm_name} 
               onChange={(e) => setForm({ ...form, farm_name: e.target.value })} 
               required 
@@ -139,9 +139,9 @@ export default function ProducersPage() {
             />
           </div>
           <div>
-            <label className="admin-label">Zona</label>
+            <label className="admin-label text-sm">Zona</label>
             <select 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.zone} 
               onChange={(e) => setForm({ ...form, zone: e.target.value })}
             >
@@ -151,10 +151,10 @@ export default function ProducersPage() {
             </select>
           </div>
           <div>
-            <label className="admin-label">Hectáreas</label>
+            <label className="admin-label text-sm">Hectáreas</label>
             <input 
               type="number" 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.hectares} 
               onChange={(e) => setForm({ ...form, hectares: e.target.value })} 
               placeholder="Ej: 150.5"
@@ -162,10 +162,10 @@ export default function ProducersPage() {
             />
           </div>
           <div>
-            <label className="admin-label">Exporta desde (año)</label>
+            <label className="admin-label text-sm">Exporta desde (año)</label>
             <input 
               type="number" 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.export_since} 
               onChange={(e) => setForm({ ...form, export_since: e.target.value })} 
               placeholder="Ej: 2010"
@@ -174,9 +174,9 @@ export default function ProducersPage() {
             />
           </div>
           <div className="col-span-2">
-            <label className="admin-label">Profile ID</label>
+            <label className="admin-label text-sm">Profile ID</label>
             <input 
-              className="admin-input" 
+              className="admin-input text-sm" 
               value={form.profile_id} 
               onChange={(e) => setForm({ ...form, profile_id: e.target.value })} 
               placeholder="UUID del perfil asociado"

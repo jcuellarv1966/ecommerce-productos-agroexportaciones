@@ -19,7 +19,6 @@ function useIsMobile() {
 
 export default function AdminLayout() {
   const { user, loading } = useAuth();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const isMobile = useIsMobile();
   
@@ -44,15 +43,13 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-bg overflow-x-hidden">
       {/* Sidebar */}
       <Sidebar 
-        collapsed={sidebarCollapsed} 
-        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
         isMobile={isMobile}
         isMobileOpen={isMobileSidebarOpen}
         onClose={closeMobileSidebar}
       />
       
       {/* Main Content */}
-      <div className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${sidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'} min-h-screen`}>
+      <div className="min-h-screen lg:ml-72">
         <Header 
           onMenuToggle={() => setIsMobileSidebarOpen(true)} 
           isMobile={isMobile}
@@ -60,7 +57,7 @@ export default function AdminLayout() {
           onCloseSidebar={closeMobileSidebar}
         />
         
-        <main className="p-4 sm:p-6 lg:p-8 animate-fade-in pb-20 lg:pb-8">
+        <main className="p-4 sm:p-6 animate-fade-in pb-20 lg:pb-8 max-w-7xl mx-auto">
           <Outlet />
         </main>
       </div>

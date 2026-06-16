@@ -27,24 +27,23 @@ export default function StatsCard({ title, value, change, changeType = 'up', ico
       <div className={`absolute top-0 left-0 w-full h-1 ${iconBgMap[color]}`} />
       
       <div className="flex items-start justify-between">
-        <div className="space-y-2 flex-1">
-          <p className="text-sm font-medium text-ink-muted/80">{title}</p>
-          <p className="text-2xl font-display font-bold text-ink">{value}</p>
+        <div className="space-y-1 flex-1">
+          <p className="text-xs font-medium text-ink-muted/80 uppercase tracking-wide">{title}</p>
+          <p className="text-xl font-display font-bold text-ink">{value}</p>
           {change !== undefined && (
-            <div className={`flex items-center gap-1.5 text-xs font-semibold ${changeType === 'up' ? 'text-success' : 'text-danger'}`}>              
+            <div className={`flex items-center gap-1 text-xs font-semibold ${changeType === 'up' ? 'text-success' : 'text-danger'}`}>              
               {changeType === 'up' ? (
-                <TrendingUp className="w-3.5 h-3.5" />
+                <TrendingUp className="w-3 h-3" />
               ) : (
-                <TrendingDown className="w-3.5 h-3.5" />
+                <TrendingDown className="w-3 h-3" />
               )}
               <span>{changeType === 'up' ? '+' : ''}{change}%</span>
-              <span className="text-ink-soft font-normal ml-1">vs mes anterior</span>
             </div>
           )}
         </div>
         {Icon && (
-          <div className={`w-12 h-12 rounded-xl ${iconBgMap[color]} flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-300`}>            
-            <Icon className={`w-6 h-6 ${iconColorMap[color]}`} />
+          <div className={`w-10 h-10 rounded-lg ${iconBgMap[color]} flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-300`}>            
+            <Icon className={`w-5 h-5 ${iconColorMap[color]}`} />
           </div>
         )}
       </div>

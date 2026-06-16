@@ -5,28 +5,9 @@ import { useState, useEffect } from 'react';
 export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = false, onCloseSidebar }) {
   const { profile } = useAuth();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  
-  const today = new Date().toLocaleDateString('es-ES', {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-  
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-  
-  const headerClasses = `h-16 bg-white/95 backdrop-blur-md border-b border-border/50 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 transition-all duration-300 ${scrolled ? 'shadow-card' : ''}`;
   
   return (
-    <header className={headerClasses}>
+    <header className="h-16 bg-white border-b border-border/50 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
       <div className="flex items-center gap-3 lg:gap-4">
         {isMobile ? (
           <>
@@ -56,8 +37,8 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         )}
         
         <div className="min-w-0 flex-1">
-          <h2 className="text-base lg:text-lg font-display font-bold text-ink capitalize truncate">
-            {today}
+          <h2 className="text-base lg:text-lg font-display font-bold text-ink truncate">
+            Panel Admin
           </h2>
         </div>
       </div>
@@ -66,7 +47,7 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         {/* Search */}
         <div className="relative">
           {isSearchOpen ? (
-            <div className="absolute right-0 top-full mt-2 w-72 lg:w-80 bg-white rounded-xl shadow-card border border-border/50 p-2 animate-slide-down z-50">
+            <div className="absolute right-0 top-full mt-2 w-72 lg:w-80 bg-white rounded-xl shadow-card border border-border/50 p-2 z-50">
               <div className="flex items-center gap-2 bg-bg-subtle rounded-lg px-3 py-2">
                 <Search className="w-4 h-4 text-ink-soft" />
                 <input
@@ -96,9 +77,8 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         </div>
         
         {/* Notifications */}
-        <button className="relative p-2.5 rounded-xl hover:bg-bg-subtle transition-colors group">
-          <Bell className="w-5 h-5 text-ink-muted group-hover:text-ink" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-accent rounded-full animate-pulse" />
+        <button className="relative p-2.5 rounded-xl hover:bg-bg-subtle transition-colors">
+          <Bell className="w-5 h-5 text-ink-muted" />
         </button>
         
         {/* User Menu */}

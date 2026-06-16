@@ -23,25 +23,16 @@ const statusLabels = {
 export default function DashboardPage() {
   const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, users: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
-  const [categoryData, setCategoryData] = useState([]);
-  const [statusData, setStatusData] = useState([]);
-  const [monthlyData, setMonthlyData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
-      const [s, recent, cats, statuses, monthly] = await Promise.all([
+      const [s, recent] = await Promise.all([
         dashboardService.getStats(),
         dashboardService.getRecentInquiries(),
-        dashboardService.getProductsByCategory(),
-        dashboardService.getInquiriesByStatus(),
-        dashboardService.getMonthlyProducts(),
       ]);
       setStats(s);
       setRecentInquiries(recent);
-      setCategoryData(cats);
-      setStatusData(statuses);
-      setMonthlyData(monthly);
       setLoading(false);
     }
     load();
@@ -56,15 +47,15 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Welcome */}
       <div className="animate-slide-up">
-        <h1 className="text-3xl font-display font-bold text-ink">Bienvenido, Admin</h1>
-        <p className="text-ink-muted text-base mt-2">Resumen general del sistema AgroAncash Exportaciones</p>
+        <h1 className="text-2xl font-display font-bold text-ink">Panel de Control</h1>
+        <p className="text-ink-muted text-sm mt-1">Resumen general del sistema AgroAncash Exportaciones</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
         <StatsCard
           title="Productos"
           value={stats.products}
@@ -99,60 +90,37 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-slide-up" style={{ animationDelay: '0.2s' }}>
-        <BarChartWidget
-          data={categoryData}
-          title="Productos por Categoría"
-          xKey="name"
-          yKey="value"
-          color="#6366F1"
-        />
-        <PieChartWidget
-          data={statusData}
-          title="Consultas por Estado"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-slide-up" style={{ animationDelay: '0.3s' }}>
-        <LineChartWidget
-          data={monthlyData}
-          title="Productos Agregados por Mes"
-          lines={[{ key: 'value', name: 'Productos', color: '#7C3AED' }]}
-        />
-
-        {/* Recent Inquiries */}
-        <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.4s' }}>
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-base font-display font-bold text-ink">Consultas Recientes</h3>
-            <a href="/inquiries" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
-              Ver todas <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-          <div className="space-y-3">
-            {recentInquiries.length === 0 ? (
-              <p className="text-ink-muted text-sm text-center py-8">No hay consultas recientes</p>
-            ) : (
-              recentInquiries.map((inquiry) => (
-                <div key={inquiry.id} className="flex items-center justify-between p-4 rounded-xl bg-bg-subtle/50 hover:bg-bg-subtle transition-all group">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                      <MessageSquare className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-ink">{inquiry.contact_name || 'Sin nombre'}</p>
-                      <p className="text-xs text-ink-muted">
-                        {inquiry.products?.name || 'Producto'} · {new Date(inquiry.created_at).toLocaleDateString('es-ES')}
-                      </p>
-                    </div>
+      {/* Recent Inquiries */}
+      <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.2s' }}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-display font-bold text-ink">Consultas Recientes</h3>
+          <a href="/inquiries" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
+            Ver todas <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+        <div className="space-y-3">
+          {recentInquiries.length === 0 ? (
+            <p className="text-ink-muted text-sm text-center py-8">No hay consultas recientes</p>
+          ) : (
+            recentInquiries.map((inquiry) => (
+              <div key={inquiry.id} className="flex items-center justify-between p-3 rounded-lg bg-bg-subtle/50 hover:bg-bg-subtle transition-all group">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <MessageSquare className="w-4 h-4 text-primary" />
                   </div>
-                  <span className={`admin-badge ${statusColors[inquiry.status] || 'admin-badge-neutral'}`}>
-                    {statusLabels[inquiry.status] || inquiry.status}
-                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-ink">{inquiry.contact_name || 'Sin nombre'}</p>
+                    <p className="text-xs text-ink-muted">
+                      {inquiry.products?.name || 'Producto'} · {new Date(inquiry.created_at).toLocaleDateString('es-ES')}
+                    </p>
+                  </div>
                 </div>
-              ))
-            )}
-          </div>
+                <span className={`admin-badge ${statusColors[inquiry.status] || 'admin-badge-neutral'} text-xs`}>
+                  {statusLabels[inquiry.status] || inquiry.status}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

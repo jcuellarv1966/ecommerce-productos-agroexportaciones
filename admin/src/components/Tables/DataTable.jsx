@@ -20,19 +20,19 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
   const paginatedData = filteredData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Search and Controls */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="relative w-full sm:w-80">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="relative w-full sm:w-72">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Search className="h-4 w-4 text-ink-soft" />
           </div>
           <input
             type="text"
-            placeholder="Buscar en la tabla..."
+            placeholder="Buscar..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            className="admin-input pl-10"
+            className="admin-input pl-10 text-sm"
           />
         </div>
         <div className="text-sm text-ink-muted whitespace-nowrap">
@@ -43,26 +43,26 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
       {/* Table Container */}
       <div className="admin-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="admin-table min-w-full">
+          <table className="admin-table min-w-full text-sm">
             <thead>
               <tr>
                 {columns.map((col, idx) => (
-                  <th key={idx} className="font-semibold">
+                  <th key={idx} className="font-semibold text-xs">
                     {col.header}
                   </th>
                 ))}
-                {actions && <th className="text-right pr-6">Acciones</th>}
+                {actions && <th className="text-right pr-4">Acciones</th>}
               </tr>
             </thead>
             <tbody>
               {paginatedData.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + (actions ? 1 : 0)} className="text-center py-12">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-bg-subtle flex items-center justify-center">
-                        <Search className="w-6 h-6 text-ink-soft" />
+                  <td colSpan={columns.length + (actions ? 1 : 0)} className="text-center py-8">
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-10 h-10 rounded-full bg-bg-subtle flex items-center justify-center">
+                        <Search className="w-5 h-5 text-ink-soft" />
                       </div>
-                      <p className="text-ink-muted">No se encontraron registros</p>
+                      <p className="text-ink-muted text-sm">No se encontraron registros</p>
                     </div>
                   </td>
                 </tr>
@@ -70,40 +70,40 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
                 paginatedData.map((row, rowIdx) => (
                   <tr key={row.id || rowIdx} className="group hover:bg-primary/5 transition-colors">
                     {columns.map((col, colIdx) => (
-                      <td key={colIdx} className="py-4">
+                      <td key={colIdx} className="py-3">
                         {col.render ? col.render(row) : (
                           col.accessor ? (typeof col.accessor === 'function' ? col.accessor(row) : row[col.accessor]) : ''
                         )}
                       </td>
                     ))}
                     {actions && (
-                      <td className="text-right pr-6">
+                      <td className="text-right pr-4">
                         <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
                           {onView && (
                             <button 
                               onClick={() => onView(row)} 
-                              className="p-2 rounded-lg hover:bg-primary/10 text-ink-muted hover:text-primary transition-all"
+                              className="p-1.5 rounded-lg hover:bg-primary/10 text-ink-muted hover:text-primary transition-all"
                               title="Ver"
                             >
-                              <Eye className="w-4 h-4" />
+                              <Eye className="w-3.5 h-3.5" />
                             </button>
                           )}
                           {onEdit && (
                             <button 
                               onClick={() => onEdit(row)} 
-                              className="p-2 rounded-lg hover:bg-primary/10 text-ink-muted hover:text-primary transition-all"
+                              className="p-1.5 rounded-lg hover:bg-primary/10 text-ink-muted hover:text-primary transition-all"
                               title="Editar"
                             >
-                              <Edit className="w-4 h-4" />
+                              <Edit className="w-3.5 h-3.5" />
                             </button>
                           )}
                           {onDelete && (
                             <button 
                               onClick={() => onDelete(row)} 
-                              className="p-2 rounded-lg hover:bg-danger/10 text-ink-muted hover:text-danger transition-all"
+                              className="p-1.5 rounded-lg hover:bg-danger/10 text-ink-muted hover:text-danger transition-all"
                               title="Eliminar"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>
@@ -120,26 +120,26 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-ink-muted">
+          <p className="text-xs text-ink-muted">
             Página {currentPage} de {totalPages}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="admin-btn-ghost px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="admin-btn-ghost px-2 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
               <span className="sr-only">Anterior</span>
             </button>
             
-            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+            {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
               const page = i + 1;
               return (
                 <button
                   key={page}
                   onClick={() => setCurrentPage(page)}
-                  className={`w-9 h-9 rounded-lg text-sm font-medium transition-all ${currentPage === page
+                  className={`w-8 h-8 rounded-lg text-xs font-medium transition-all ${currentPage === page
                     ? 'bg-primary text-white shadow-sm'
                     : 'text-ink-muted hover:bg-bg-subtle hover:text-ink'
                   }`}
@@ -152,9 +152,9 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="admin-btn-ghost px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="admin-btn-ghost px-2 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5" />
               <span className="sr-only">Siguiente</span>
             </button>
           </div>
