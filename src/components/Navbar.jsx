@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Sprout, ChevronDown, Search, UserCircle, LayoutDashboard, LogOut, X, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getAvatarUrl, getDefaultAvatar } from '../lib/cloudinary';
 
 const NAV = [
   {
@@ -164,9 +165,17 @@ export default function Navbar() {
                 onClick={() => setShowUserMenu(!showUserMenu)}
                 className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-50 hover:bg-primary-100 transition-colors"
               >
-                <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center">
-                  <UserCircle className="h-5 w-5" />
-                </div>
+                {profile.avatar_url ? (
+                  <img
+                    src={getAvatarUrl(profile.avatar_url)}
+                    alt={profile.full_name || ''}
+                    className="w-8 h-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center">
+                    <UserCircle className="h-5 w-5" />
+                  </div>
+                )}
                 <span className="hidden md:inline text-sm font-medium text-ink">{profile.full_name || profile.email}</span>
               </button>
 

@@ -13,6 +13,9 @@ export function AuthProvider({ children }) {
       setUser(session?.user ?? null);
       if (session?.user) fetchProfile(session.user.id);
       else setLoading(false);
+    }).catch((err) => {
+      console.error('[Auth] Error getting session:', err);
+      setLoading(false);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -44,22 +47,36 @@ export function AuthProvider({ children }) {
 
   async function signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (!error && data.user) {
+    if (error) return { data, error };
+    if (data.user) {
+      setUser(data.user);
       await fetchProfile(data.user.id);
     }
     return { data, error };
   }
 
   async function signOut() {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch (err) {
+      console.error('[Auth] Error signing out:', err);
+    }
     setUser(null);
     setProfile(null);
+    setLoading(false);
+  }
+
+  async function refreshProfile() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      await fetchProfile(user.id);
+    }
   }
 
   const isAdmin = profile?.role === 'admin';
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signOut, isAdmin }}>
+    <AuthContext.Provider value={{ user, profile, loading, signIn, signOut, refreshProfile, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserCircle, Save, ArrowLeft, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { UserCircle, Save, ArrowLeft, Loader2, CheckCircle, AlertCircle, Camera, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { updateMyProfile } from '../backend/authService';
+import { uploadAvatar, getDefaultAvatar } from '../lib/cloudinary';
 
 export default function ProfilePage() {
   const { profile, session, loading: authLoading, refreshProfile } = useAuth();
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
 
   const [form, setForm] = useState({
     full_name: '',
@@ -14,13 +16,52 @@ export default function ProfilePage() {
     country: '',
     phone: '',
     bio: '',
+    avatar_url: '',
   });
   const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [message, setMessage] = useState(null);
+  const [previewAvatar, setPreviewAvatar] = useState(null);
 
   const update = (k) => (e) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
     setMessage(null);
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'error', text: 'El archivo debe ser una imagen.' });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'La imagen no debe superar 5MB.' });
+      return;
+    }
+
+    setUploadingAvatar(true);
+    setMessage(null);
+
+    try {
+      const url = await uploadAvatar(file);
+      setPreviewAvatar(url);
+      setForm((f) => ({ ...f, avatar_url: url }));
+      setMessage({ type: 'success', text: 'Imagen subida. Guarda los cambios para confirmar.' });
+    } catch (err) {
+      setMessage({ type: 'error', text: err.message || 'Error al subir la imagen.' });
+    } finally {
+      setUploadingAvatar(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const removeAvatar = () => {
+    setPreviewAvatar(null);
+    setForm((f) => ({ ...f, avatar_url: '' }));
+    setMessage({ type: 'success', text: 'Avatar eliminado. Guarda los cambios para confirmar.' });
   };
 
   useEffect(() => {
@@ -37,7 +78,9 @@ export default function ProfilePage() {
         country: profile.country || '',
         phone: profile.phone || '',
         bio: profile.bio || '',
+        avatar_url: profile.avatar_url || '',
       });
+      setPreviewAvatar(profile.avatar_url || null);
     }
   }, [profile]);
 
@@ -80,8 +123,48 @@ export default function ProfilePage() {
 
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center">
-              <UserCircle className="h-8 w-8" />
+            <div className="relative">
+              {previewAvatar ? (
+                <img
+                  src={previewAvatar}
+                  alt={form.full_name || 'Avatar'}
+                  className="w-20 h-20 rounded-full object-cover border-2 border-primary"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-primary text-white flex items-center justify-center">
+                  <UserCircle className="h-10 w-10" />
+                </div>
+              )}
+              <label
+                htmlFor="avatar-upload"
+                className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md cursor-pointer hover:bg-primary-50 transition-colors border-2 border-primary"
+                title="Cambiar avatar"
+              >
+                {uploadingAvatar ? (
+                  <Loader2 className="h-4 w-4 text-primary animate-spin" />
+                ) : (
+                  <Camera className="h-4 w-4 text-primary" />
+                )}
+                <input
+                  ref={fileInputRef}
+                  id="avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                  disabled={uploadingAvatar || saving}
+                />
+              </label>
+              {previewAvatar && (
+                <button
+                  type="button"
+                  onClick={removeAvatar}
+                  className="absolute -top-1 -right-1 w-6 h-6 bg-danger text-white rounded-full flex items-center justify-center shadow-md hover:bg-danger-600 transition-colors"
+                  title="Eliminar avatar"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
             <div>
               <h1 className="font-display font-bold text-2xl text-ink">Mi Perfil</h1>

@@ -1,19 +1,23 @@
-import { Bell, Search, Menu, X, User, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { Bell, Search, Menu, X, User, Settings, LogOut, ChevronDown, Camera, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CRUDModal from '../Tables/CRUDModal';
 import { profilesService } from '../../services';
+import { uploadAvatar, getAvatarUrl } from '../../lib/cloudinary';
 
 export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = false, onCloseSidebar }) {
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ full_name: '', company_name: '', country: '' });
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [form, setForm] = useState({ full_name: '', company_name: '', country: '', avatar_url: '' });
+  const [previewAvatar, setPreviewAvatar] = useState(null);
   const userMenuRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (isProfileModalOpen && profile) {
@@ -21,18 +25,52 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         full_name: profile.full_name || '',
         company_name: profile.company_name || '',
         country: profile.country || '',
+        avatar_url: profile.avatar_url || '',
       });
+      setPreviewAvatar(profile.avatar_url || null);
     }
   }, [isProfileModalOpen, profile]);
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('El archivo debe ser una imagen.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('La imagen no debe superar 5MB.');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const url = await uploadAvatar(file);
+      setPreviewAvatar(url);
+      setForm((f) => ({ ...f, avatar_url: url }));
+    } catch (err) {
+      alert(err.message || 'Error al subir la imagen.');
+    } finally {
+      setUploadingAvatar(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const removeAvatar = () => {
+    setPreviewAvatar(null);
+    setForm((f) => ({ ...f, avatar_url: '' }));
+  };
 
   async function handleProfileSubmit(e) {
     e.preventDefault();
     if (!profile) return;
     setSaving(true);
     await profilesService.update(profile.id, form);
+    await refreshProfile();
     setSaving(false);
     setIsProfileModalOpen(false);
-    navigate('/dashboard');
   }
 
   useEffect(() => {
@@ -127,9 +165,17 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               className="flex items-center gap-2 lg:gap-3 pl-2 lg:pl-3 pr-2 lg:pr-3 border-l border-border/50 hover:bg-bg-subtle rounded-xl transition-colors"
             >
-              <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm border border-primary/20">
-                {profile?.full_name?.charAt(0) || 'A'}
-              </div>
+              {profile?.avatar_url ? (
+                <img
+                  src={getAvatarUrl(profile.avatar_url)}
+                  alt={profile.full_name || ''}
+                  className="w-8 h-8 lg:w-9 lg:h-9 rounded-full object-cover border border-primary/20"
+                />
+              ) : (
+                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm border border-primary/20">
+                  {profile?.full_name?.charAt(0) || 'A'}
+                </div>
+              )}
               <div className="hidden sm:block">
                 <p className="text-sm font-medium text-ink truncate max-w-32 lg:max-w-none">{profile?.full_name || 'Admin'}</p>
                 <p className="text-xs text-ink-muted truncate">Administrador</p>
@@ -169,6 +215,56 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         submitLabel="Guardar cambios"
       >
         <div className="space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              {previewAvatar ? (
+                <img
+                  src={getAvatarUrl(previewAvatar)}
+                  alt={form.full_name || 'Avatar'}
+                  className="w-16 h-16 rounded-full object-cover border-2 border-primary"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl border border-primary/20">
+                  {form.full_name?.charAt(0) || 'A'}
+                </div>
+              )}
+              <label
+                htmlFor="admin-avatar-upload"
+                className="absolute bottom-0 right-0 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow cursor-pointer hover:bg-bg-subtle transition-colors border border-border"
+                title="Cambiar avatar"
+              >
+                {uploadingAvatar ? (
+                  <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
+                ) : (
+                  <Camera className="h-3.5 w-3.5 text-primary" />
+                )}
+                <input
+                  ref={fileInputRef}
+                  id="admin-avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                  disabled={uploadingAvatar || saving}
+                />
+              </label>
+              {previewAvatar && (
+                <button
+                  type="button"
+                  onClick={removeAvatar}
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
+                  title="Eliminar avatar"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-medium text-ink">{form.full_name || 'Sin nombre'}</p>
+              <p className="text-xs text-ink-muted">Administrador</p>
+            </div>
+          </div>
+
           <div>
             <label className="admin-label">Nombre Completo</label>
             <input
