@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Package } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
-import { productsService } from '../services';
+import { productsService, producersService } from '../services';
 
 const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
 
@@ -13,19 +13,28 @@ const initialForm = {
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
+  const [producers, setProducers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { loadProducts(); }, []);
+  useEffect(() => {
+    loadProducts();
+    loadProducers();
+  }, []);
 
   async function loadProducts() {
     setLoading(true);
     const { data } = await productsService.getAll();
     setProducts(data);
     setLoading(false);
+  }
+
+  async function loadProducers() {
+    const { data } = await producersService.getAll();
+    setProducers(data || []);
   }
 
   function openCreate() {
@@ -54,9 +63,15 @@ export default function ProductsPage() {
     e.preventDefault();
     setSaving(true);
     const payload = {
-      ...form,
+      name: form.name,
+      slug: form.slug,
+      category: form.category,
+      variety: form.variety,
+      producer_id: form.producer_id || null,
       price_usd_kg: form.price_usd_kg ? parseFloat(form.price_usd_kg) : null,
       min_order_kg: form.min_order_kg ? parseInt(form.min_order_kg) : null,
+      is_featured: form.is_featured,
+      is_active: form.is_active,
     };
     if (editing) {
       await productsService.update(editing.id, payload);
@@ -166,12 +181,13 @@ export default function ProductsPage() {
             </select>
           </div>
           <div>
-            <label className="admin-label text-sm">Variedad</label>
+            <label className="admin-label text-sm">Variedad *</label>
             <input 
               className="admin-input text-sm" 
               value={form.variety} 
               onChange={(e) => setForm({ ...form, variety: e.target.value })} 
               placeholder="Ej: Hass Premium"
+              required
             />
           </div>
           <div>
@@ -196,13 +212,18 @@ export default function ProductsPage() {
             />
           </div>
           <div className="col-span-2">
-            <label className="admin-label text-sm">Productor ID</label>
-            <input 
+            <label className="admin-label text-sm">Productor *</label>
+            <select 
               className="admin-input text-sm" 
               value={form.producer_id} 
-              onChange={(e) => setForm({ ...form, producer_id: e.target.value })} 
-              placeholder="UUID del productor"
-            />
+              onChange={(e) => setForm({ ...form, producer_id: e.target.value })}
+              required
+            >
+              <option value="">Seleccionar productor...</option>
+              {producers.map((p) => (
+                <option key={p.id} value={p.id}>{p.farm_name}</option>
+              ))}
+            </select>
           </div>
           <div className="col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <label className="flex items-center gap-2 text-sm">
