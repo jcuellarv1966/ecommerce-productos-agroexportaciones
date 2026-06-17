@@ -43,3 +43,41 @@ export const getDefaultAvatar = (name) => {
   const encodedName = encodeURIComponent(name || 'Admin');
   return `https://ui-avatars.com/api/?name=${encodedName}&background=1F4D2A&color=fff&size=200&rounded=true`;
 };
+
+export const uploadImage = async (file, folder = 'uploads') => {
+  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+    throw new Error('Cloudinary no está configurado. Agrega VITE_CLOUDINARY_CLOUD_NAME y VITE_CLOUDINARY_UPLOAD_PRESET a tu .env');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+  formData.append('folder', folder);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    {
+      method: 'POST',
+      body: formData,
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error?.message || `Error al subir la imagen: ${response.status} ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data.secure_url;
+};
+
+export const getProductImageUrl = (url) => {
+  if (!url) return null;
+  if (url.includes('cloudinary.com')) {
+    const parts = url.split('/upload/');
+    if (parts.length === 2) {
+      return `${parts[0]}/upload/w_600,h_400,c_fill,q_auto,f_auto/${parts[1]}`;
+    }
+  }
+  return url;
+};

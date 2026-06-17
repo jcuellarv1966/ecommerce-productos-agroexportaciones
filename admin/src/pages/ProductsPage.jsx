@@ -1,14 +1,16 @@
-import { useState, useEffect } from 'react';
-import { Plus, Package } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Plus, Package, Camera, Loader2, X, Image } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
-import { productsService, producersService } from '../services';
+import { productsService, producersService, productImagesService } from '../services';
+import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 
 const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
 
 const initialForm = {
   name: '', slug: '', category: 'frutas', variety: '', price_usd_kg: '',
   min_order_kg: '', is_featured: false, is_active: true, producer_id: '',
+  description: '', caliber: '', packaging: '', price_cif_kg: '', price_range: '',
 };
 
 export default function ProductsPage() {
@@ -19,6 +21,10 @@ export default function ProductsPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [productImage, setProductImage] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     loadProducts();
@@ -40,6 +46,8 @@ export default function ProductsPage() {
   function openCreate() {
     setEditing(null);
     setForm(initialForm);
+    setProductImage(null);
+    setPreviewImage(null);
     setModalOpen(true);
   }
 
@@ -55,9 +63,53 @@ export default function ProductsPage() {
       is_featured: row.is_featured || false,
       is_active: row.is_active ?? true,
       producer_id: row.producer_id || '',
+      description: row.description || '',
+      caliber: row.caliber || '',
+      packaging: row.packaging || '',
+      price_cif_kg: row.price_cif_kg || '',
+      price_range: row.price_range || '',
     });
+    const images = row.product_images;
+    const existingImage = Array.isArray(images)
+      ? images.find((img) => img.position === 0)
+      : null;
+    const url = existingImage?.url;
+    setPreviewImage(url && url.startsWith('http') ? url : null);
+    setProductImage(null);
     setModalOpen(true);
   }
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('El archivo debe ser una imagen.');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('La imagen no debe superar 10MB.');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const url = await uploadImage(file, 'products');
+      setProductImage(url);
+      setPreviewImage(url);
+    } catch (err) {
+      alert(err.message || 'Error al subir la imagen.');
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const removeImage = () => {
+    setProductImage(null);
+    setPreviewImage(null);
+  };
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -72,11 +124,32 @@ export default function ProductsPage() {
       min_order_kg: form.min_order_kg ? parseInt(form.min_order_kg) : null,
       is_featured: form.is_featured,
       is_active: form.is_active,
+      description: form.description || null,
+      caliber: form.caliber || null,
+      packaging: form.packaging || null,
+      price_cif_kg: form.price_cif_kg ? parseFloat(form.price_cif_kg) : null,
+      price_range: form.price_range || null,
     };
     if (editing) {
       await productsService.update(editing.id, payload);
+      if (productImage) {
+        await productImagesService.create({
+          product_id: editing.id,
+          url: productImage,
+          alt_text: form.name,
+          position: 0,
+        });
+      }
     } else {
-      await productsService.create(payload);
+      const { data: newProduct } = await productsService.create(payload);
+      if (newProduct && productImage) {
+        await productImagesService.create({
+          product_id: newProduct.id,
+          url: productImage,
+          alt_text: form.name,
+          position: 0,
+        });
+      }
     }
     setModalOpen(false);
     setSaving(false);
@@ -150,6 +223,63 @@ export default function ProductsPage() {
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="col-span-2">
+            <label className="admin-label text-sm">Imagen del Producto</label>
+            <div className="flex items-start gap-4">
+              <div className="relative">
+                {previewImage ? (
+                  <img
+                    src={getProductImageUrl(previewImage)}
+                    alt="Preview"
+                    className="w-24 h-24 rounded-lg object-cover border border-border"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      setPreviewImage(null);
+                    }}
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-lg bg-bg-subtle flex items-center justify-center border border-border border-dashed">
+                    <Image className="w-8 h-8 text-ink-soft" />
+                  </div>
+                )}
+                {uploadingImage && (
+                  <div className="absolute inset-0 bg-white/80 rounded-lg flex items-center justify-center">
+                    <Loader2 className="w-5 h-5 text-primary animate-spin" />
+                  </div>
+                )}
+                {previewImage && !uploadingImage && (
+                  <button
+                    type="button"
+                    onClick={removeImage}
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
+                    title="Eliminar imagen"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+              <div className="flex-1">
+                <label
+                  htmlFor="product-image-upload"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-bg-subtle hover:bg-bg-subtle/80 rounded-lg cursor-pointer transition-colors text-sm font-medium text-ink border border-border"
+                >
+                  <Camera className="w-4 h-4" />
+                  {previewImage ? 'Cambiar imagen' : 'Seleccionar imagen'}
+                </label>
+                <input
+                  ref={fileInputRef}
+                  id="product-image-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                  disabled={uploadingImage || saving}
+                />
+                <p className="text-xs text-ink-muted mt-2">JPG, PNG o WebP. Máx. 10MB.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-span-2">
             <label className="admin-label text-sm">Nombre *</label>
             <input 
               className="admin-input text-sm" 
@@ -209,6 +339,54 @@ export default function ProductsPage() {
               value={form.min_order_kg} 
               onChange={(e) => setForm({ ...form, min_order_kg: e.target.value })} 
               placeholder="Ej: 50"
+            />
+          </div>
+          <div className="col-span-2">
+            <label className="admin-label text-sm">Descripción</label>
+            <textarea 
+              className="admin-input text-sm" 
+              rows={3}
+              value={form.description} 
+              onChange={(e) => setForm({ ...form, description: e.target.value })} 
+              placeholder="Descripción del producto..."
+            />
+          </div>
+          <div>
+            <label className="admin-label text-sm">Calibre</label>
+            <input 
+              className="admin-input text-sm" 
+              value={form.caliber} 
+              onChange={(e) => setForm({ ...form, caliber: e.target.value })} 
+              placeholder="Ej: 18-22"
+            />
+          </div>
+          <div>
+            <label className="admin-label text-sm">Empaque</label>
+            <input 
+              className="admin-input text-sm" 
+              value={form.packaging} 
+              onChange={(e) => setForm({ ...form, packaging: e.target.value })} 
+              placeholder="Ej: Caja 10kg"
+            />
+          </div>
+          <div>
+            <label className="admin-label text-sm">Precio CIF USD/kg</label>
+            <input 
+              type="number" 
+              step="0.01" 
+              className="admin-input text-sm" 
+              value={form.price_cif_kg} 
+              onChange={(e) => setForm({ ...form, price_cif_kg: e.target.value })} 
+              placeholder="Ej: 14.00"
+            />
+          </div>
+          <div>
+            <label className="admin-label text-sm">Rango de Precio</label>
+            <input 
+              className="admin-input text-sm" 
+              value={form.price_range} 
+              onChange={(e) => setForm({ ...form, price_range: e.target.value })} 
+              placeholder="Ej: $12-15/kg"
             />
           </div>
           <div className="col-span-2">

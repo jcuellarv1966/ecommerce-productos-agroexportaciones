@@ -21,3 +21,19 @@ CREATE POLICY "products_delete_admin" ON public.products
   FOR DELETE USING (
     EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
   );
+
+-- ============================================================
+-- Allow admin users to manage product_images
+-- The existing RLS policy only allows the producer owner.
+-- Admins need to insert/update/delete images for any product.
+-- ============================================================
+
+CREATE POLICY "product_images_insert_admin" ON public.product_images
+  FOR INSERT WITH CHECK (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+
+CREATE POLICY "product_images_delete_admin" ON public.product_images
+  FOR DELETE USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
