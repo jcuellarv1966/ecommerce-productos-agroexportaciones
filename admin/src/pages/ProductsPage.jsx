@@ -28,8 +28,26 @@ export default function ProductsPage() {
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [viewerImage, setViewerImage] = useState(null);
   const [viewerIndex, setViewerIndex] = useState(0);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const fileInputRef = useRef(null);
   const galleryFileInputRef = useRef(null);
+
+  const generateSlug = (name) => {
+    return name
+      .toLowerCase()
+      .trim()
+      .replace(/[áàäâ]/g, 'a')
+      .replace(/[éèëê]/g, 'e')
+      .replace(/[íìïî]/g, 'i')
+      .replace(/[óòöô]/g, 'o')
+      .replace(/[úùüû]/g, 'u')
+      .replace(/[ñ]/g, 'n')
+      .replace(/[ç]/g, 'c')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  };
 
   const openViewer = (url, index = 0) => {
     setViewerImage(getProductImageUrl(url));
@@ -83,6 +101,7 @@ export default function ProductsPage() {
     setProductImage(null);
     setPreviewImage(null);
     setGalleryImages([]);
+    setSlugManuallyEdited(false);
     setModalOpen(true);
   }
 
@@ -110,6 +129,7 @@ export default function ProductsPage() {
       price_cif_kg: row.price_cif_kg || '',
       price_range: row.price_range || '',
     });
+    setSlugManuallyEdited(false);
     const images = row.product_images;
     const existingImage = Array.isArray(images)
       ? images.find((img) => img.position === 0)
@@ -375,8 +395,7 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      {editing && (
-        <div className="col-span-2">
+      <div className="col-span-2">
           <label className="admin-label text-sm">Galería de Imágenes</label>
           <div className="space-y-3">
             <label
@@ -444,14 +463,19 @@ export default function ProductsPage() {
             )}
           </div>
         </div>
-      )}
 
-          <div className="col-span-2">
+      <div className="col-span-2">
             <label className="admin-label text-sm">Nombre *</label>
             <input 
               className="admin-input text-sm" 
               value={form.name} 
-              onChange={(e) => setForm({ ...form, name: e.target.value })} 
+              onChange={(e) => {
+                const newName = e.target.value;
+                setForm((prev) => ({ ...prev, name: newName }));
+                if (!editing && !slugManuallyEdited) {
+                  setForm((prev) => ({ ...prev, slug: generateSlug(newName) }));
+                }
+              }} 
               required 
               placeholder="Ej: Palta Hass"
             />
@@ -461,7 +485,10 @@ export default function ProductsPage() {
             <input 
               className="admin-input text-sm" 
               value={form.slug} 
-              onChange={(e) => setForm({ ...form, slug: e.target.value })} 
+              onChange={(e) => {
+                setForm((prev) => ({ ...prev, slug: e.target.value }));
+                setSlugManuallyEdited(true);
+              }} 
               placeholder="ej: palta-hass"
             />
           </div>
