@@ -37,8 +37,10 @@ export default function ProductDetailPage() {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        const { data, error } = await supabase
-          .from('v_catalog')
+        
+        // Fetch product from products table (v_catalog view may not exist)
+        const { data: productData, error: productError } = await supabase
+          .from('products')
           .select(`
             id,
             slug,
@@ -46,54 +48,87 @@ export default function ProductDetailPage() {
             category,
             variety,
             description,
-            main_image,
-            gallery,
-            certifications,
+            caliber,
+            packaging,
+            min_order_kg,
             price_usd_kg,
             price_cif_kg,
             price_range,
-            min_order_kg,
             is_featured,
             weekly_change,
             monthly_volume,
-            farm_name,
-            zone,
-            caliber,
-            packaging,
             season_start,
-            season_end
+            season_end,
+            producer_id
           `)
           .eq('slug', slug)
+          .eq('is_active', true)
           .single();
 
-        if (error) throw error;
+        if (productError) throw productError;
+
+        // Fetch producer info
+        const { data: producerData, error: producerError } = await supabase
+          .from('producers')
+          .select('id, farm_name, zone, logo_url, banner_url, is_active')
+          .eq('id', productData.producer_id)
+          .eq('is_active', true)
+          .single();
+
+        if (producerError) throw producerError;
+
+        // Fetch main image (position 0)
+        const { data: mainImageData } = await supabase
+          .from('product_images')
+          .select('url')
+          .eq('product_id', productData.id)
+          .eq('position', 0)
+          .single();
+
+        // Fetch gallery images
+        const { data: galleryData } = await supabase
+          .from('product_images')
+          .select('url, position')
+          .eq('product_id', productData.id)
+          .order('position');
+
+        // Fetch certifications
+        const { data: certData } = await supabase
+          .from('product_certifications')
+          .select('certification_id, certifications(name)')
+          .eq('product_id', productData.id);
+
+        const certifications = certData?.map(c => c.certifications?.name).filter(Boolean) || [];
+
+        const mainImage = mainImageData?.url;
+        const gallery = galleryData?.map(g => g.url) || (mainImage ? [mainImage] : []);
 
         const formattedProduct = {
-          id: data.id,
-          slug: data.slug,
-          name: data.name,
-          variety: data.variety,
-          category: data.category,
-          description: data.description,
-          longDescription: data.description, // fallback, idealmente habría campo long_description en BD
-          image: data.main_image,
-          fallback: data.main_image,
-          gallery: Array.isArray(data.gallery) ? data.gallery : (data.main_image ? [data.main_image] : []),
-          certifications: data.certifications || [],
+          id: productData.id,
+          slug: productData.slug,
+          name: productData.name,
+          variety: productData.variety,
+          category: productData.category,
+          description: productData.description,
+          longDescription: productData.description,
+          image: mainImage,
+          fallback: mainImage,
+          gallery,
+          certifications,
           pricePerKg: { 
-            fob: data.price_usd_kg || 0, 
-            cif: data.price_cif_kg || (data.price_usd_kg ? data.price_usd_kg * 1.1 : 0), 
-            range: data.price_range || '' 
+            fob: productData.price_usd_kg || 0, 
+            cif: productData.price_cif_kg || (productData.price_usd_kg ? productData.price_usd_kg * 1.1 : 0), 
+            range: productData.price_range || '' 
           },
-          weeklyChange: data.weekly_change || 0,
-          monthlyVolume: data.monthly_volume || 0,
-          featured: data.is_featured,
-          origin: data.farm_name ? `${data.farm_name}, ${data.zone}` : data.zone,
-          minOrder: data.min_order_kg ? `${data.min_order_kg / 1000} t` : 'Consultar',
-          availability: getSeasonText(data.season_start, data.season_end),
+          weeklyChange: productData.weekly_change || 0,
+          monthlyVolume: productData.monthly_volume || 0,
+          featured: productData.is_featured,
+          origin: producerData?.farm_name ? `${producerData.farm_name}, ${producerData.zone}` : producerData?.zone,
+          minOrder: productData.min_order_kg ? `${productData.min_order_kg / 1000} t` : 'Consultar',
+          availability: getSeasonText(productData.season_start, productData.season_end),
           specs: {
-            calibre: data.caliber,
-            empaque: data.packaging,
+            calibre: productData.caliber,
+            empaque: productData.packaging,
             temperatura: 'Según especificación',
             vida_util: 'Según especificación',
             brix: 'Según especificación',

@@ -45,7 +45,7 @@ export const signInWithGoogle = async () => {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: 'http://localhost:5173/auth/callback',
+      redirectTo: `${window.location.origin}/auth/callback`,
     },
   });
   return { data, error };
@@ -107,7 +107,7 @@ export const updateMyProfile = async (updates) => {
  */
 export const resetPassword = async (email) => {
   const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: 'http://localhost:5173/auth/reset-password',
+    redirectTo: `${window.location.origin}/auth/reset-password`,
   });
   return { data, error };
 };

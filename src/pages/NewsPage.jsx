@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import NewsCard from '../components/NewsCard';
-import { NEWS } from '../data/mockData';
 import { getNews } from '../backend';
 
 const CATEGORIES = ['Todos', 'Mercado', 'Regulación', 'Eventos', 'Certificación', 'Calidad', 'Informe'];
@@ -10,8 +9,15 @@ const CATEGORIES = ['Todos', 'Mercado', 'Regulación', 'Eventos', 'Certificació
 export default function NewsPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Todos');
+  const [news, setNews] = useState([]);
 
-  const filtered = useMemo(() => NEWS.filter(n => {
+  useEffect(() => {
+    getNews(false, 50).then(({ data }) => {
+      if (data) setNews(data);
+    });
+  }, []);
+
+  const filtered = useMemo(() => news.filter(n => {
     if (category !== 'Todos' && n.category !== category) return false;
     if (search) {
       const q = search.toLowerCase();
@@ -19,7 +25,7 @@ export default function NewsPage() {
       if (!hay.includes(q)) return false;
     }
     return true;
-  }), [search, category]);
+  }), [search, category, news]);
 
   const featured = filtered.find(n => n.featured);
   const rest = filtered.filter(n => n.id !== featured?.id);

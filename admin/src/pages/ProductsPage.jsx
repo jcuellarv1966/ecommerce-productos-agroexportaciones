@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, Package, Camera, Loader2, X, Image, Trash2, Upload, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
-import { productsService, producersService, productImagesService } from '../services';
+import { productsService, producersService, productImagesService, certificationsService, productCertificationsService } from '../services';
 import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 
 const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
@@ -16,6 +16,7 @@ const initialForm = {
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [producers, setProducers] = useState([]);
+  const [certifications, setCertifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -26,6 +27,7 @@ export default function ProductsPage() {
   const [previewImage, setPreviewImage] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]);
   const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [selectedCertifications, setSelectedCertifications] = useState([]);
   const [viewerImage, setViewerImage] = useState(null);
   const [viewerIndex, setViewerIndex] = useState(0);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
@@ -81,7 +83,13 @@ export default function ProductsPage() {
   useEffect(() => {
     loadProducts();
     loadProducers();
+    loadCertifications();
   }, []);
+
+  async function loadCertifications() {
+    const { data } = await certificationsService.getAll();
+    setCertifications(data || []);
+  }
 
   async function loadProducts() {
     setLoading(true);
@@ -101,6 +109,7 @@ export default function ProductsPage() {
     setProductImage(null);
     setPreviewImage(null);
     setGalleryImages([]);
+    setSelectedCertifications([]);
     setSlugManuallyEdited(false);
     setModalOpen(true);
   }
@@ -139,10 +148,18 @@ export default function ProductsPage() {
     setProductImage(null);
     if (row.id) {
       loadGalleryImages(row.id);
+      loadProductCertifications(row.id);
     } else {
       setGalleryImages([]);
+      setSelectedCertifications([]);
     }
     setModalOpen(true);
+  }
+
+  async function loadProductCertifications(productId) {
+    const { data } = await productCertificationsService.getByProduct(productId);
+    const certIds = (data || []).map((pc) => pc.certification_id || pc.certifications?.id).filter(Boolean);
+    setSelectedCertifications(certIds);
   }
 
   const handleImageChange = async (e) => {
@@ -264,6 +281,13 @@ export default function ProductsPage() {
           url: newGalleryImages[i].url,
           alt_text: form.name,
           position: i + 1,
+        });
+      }
+      await productCertificationsService.deleteByProduct(productId);
+      for (const certId of selectedCertifications) {
+        await productCertificationsService.create({
+          product_id: productId,
+          certification_id: certId,
         });
       }
     }
@@ -463,6 +487,32 @@ export default function ProductsPage() {
             )}
           </div>
         </div>
+
+      <div className="col-span-2">
+        <label className="admin-label text-sm">Certificaciones</label>
+        <div className="flex flex-wrap gap-3">
+          {certifications.map((cert) => (
+            <label key={cert.id} className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-lg cursor-pointer hover:bg-primary/5 hover:border-primary/30 transition-colors">
+              <input
+                type="checkbox"
+                checked={selectedCertifications.includes(cert.id)}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelectedCertifications((prev) => [...prev, cert.id]);
+                  } else {
+                    setSelectedCertifications((prev) => prev.filter((id) => id !== cert.id));
+                  }
+                }}
+                className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20"
+              />
+              <span className="text-sm font-medium text-ink">{cert.name}</span>
+            </label>
+          ))}
+          {certifications.length === 0 && (
+            <span className="text-ink-muted text-sm">No hay certificaciones disponibles</span>
+          )}
+        </div>
+      </div>
 
       <div className="col-span-2">
             <label className="admin-label text-sm">Nombre *</label>

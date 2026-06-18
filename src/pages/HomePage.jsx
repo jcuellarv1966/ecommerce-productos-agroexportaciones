@@ -57,9 +57,9 @@ export default function HomePage() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        // 1. Obtener productos destacados
+        // 1. Obtener productos destacados (consultar tablas directamente ya que v_catalog puede no existir)
         const { data: productsData, error: productsError } = await supabase
-          .from('v_catalog')
+          .from('products')
           .select(`
             id,
             slug,
@@ -67,9 +67,6 @@ export default function HomePage() {
             category,
             variety,
             description,
-            main_image,
-            gallery,
-            certifications,
             price_usd_kg,
             price_cif_kg,
             price_range,
@@ -77,20 +74,65 @@ export default function HomePage() {
             is_featured,
             weekly_change,
             monthly_volume,
-            farm_name,
-            zone,
+            season_start,
+            season_end,
             caliber,
             packaging,
-            season_start,
-            season_end
+            producer_id
           `)
           .eq('is_featured', true)
+          .eq('is_active', true)
           .order('name')
           .limit(6);
 
         if (productsError) throw productsError;
 
+        // Fetch producer info for each product
+        const producerIds = [...new Set(productsData?.map(p => p.producer_id).filter(Boolean) || [])];
+        const { data: producersData } = await supabase
+          .from('producers')
+          .select('id, farm_name, zone')
+          .in('id', producerIds)
+          .eq('is_active', true);
+        
+        const producersMap = new Map((producersData || []).map(p => [p.id, p]));
+
+        // Fetch main images for each product
+        const productIds = productsData?.map(p => p.id) || [];
+        let imagesMap = new Map();
+        if (productIds.length > 0) {
+          const { data: imagesData } = await supabase
+            .from('product_images')
+            .select('product_id, url, position')
+            .in('product_id', productIds)
+            .eq('position', 0);
+          imagesMap = new Map((imagesData || []).map(img => [img.product_id, img.url]));
+        }
+
+        // Fetch certifications for each product
+        let certData = null;
+        if (productIds.length > 0) {
+          const result = await supabase
+            .from('product_certifications')
+            .select('product_id, certifications(name)')
+            .in('product_id', productIds);
+          certData = result.data;
+        }
+        
+        const certsMap = new Map();
+        (certData || []).forEach(c => {
+          if (c.certifications?.name) {
+            const existing = certsMap.get(c.product_id) || [];
+            existing.push(c.certifications.name);
+            certsMap.set(c.product_id, existing);
+          }
+        });
+
         const formattedProducts = (productsData || []).map(p => {
+          const producer = producersMap.get(p.producer_id);
+          const mainImage = imagesMap.get(p.id);
+          const certifications = certsMap.get(p.id) || [];
+          
           return {
             id: p.id,
             slug: p.slug,
@@ -98,10 +140,10 @@ export default function HomePage() {
             variety: p.variety,
             category: p.category,
             description: p.description,
-            image: p.main_image,
-            fallback: p.main_image,
-            gallery: Array.isArray(p.gallery) ? p.gallery : (p.main_image ? [p.main_image] : []),
-            certifications: p.certifications || [],
+            image: mainImage,
+            fallback: mainImage,
+            gallery: mainImage ? [mainImage] : [],
+            certifications,
             pricePerKg: { 
               fob: p.price_usd_kg || 0, 
               cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0), 
@@ -110,21 +152,21 @@ export default function HomePage() {
             weeklyChange: p.weekly_change || 0,
             monthlyVolume: p.monthly_volume || 0,
             featured: p.is_featured,
-            origin: p.farm_name ? `${p.farm_name}, ${p.zone}` : p.zone,
+            origin: producer ? `${producer.farm_name}, ${producer.zone}` : producer?.zone,
           };
         });setProducts(formattedProducts);
 
         // 1.5. Obtener KPIs del Hero (transacciones YTD + productores activos)
         try {
+          const currentYear = new Date().getFullYear();
           const [txResult, prodCountResult] = await Promise.all([
             supabase
-              .from('v_market_transactions')
-              .select('total_usd, volume_kg, date')
-              .gte('date', '2026-01-01'),
+              .from('market_transactions')
+              .select('total_usd, volume_kg, created_at')
+              .gte('created_at', `${currentYear}-01-01`),
             supabase
               .from('v_producers')
-              .select('id', { count: 'exact', head: true })
-              .eq('is_active', true),
+              .select('id', { count: 'exact' }),
           ]);
 
           if (!txResult.error && txResult.data) {
@@ -135,7 +177,7 @@ export default function HomePage() {
             // Calcular mejor mes (agrupar por mes)
             const monthlyUsd = {};
             transactions.forEach(t => {
-              const month = t.date?.substring(0, 7); // YYYY-MM
+              const month = t.created_at?.substring(0, 7); // YYYY-MM
               if (month) {
                 monthlyUsd[month] = (monthlyUsd[month] || 0) + Number(t.total_usd || 0);
               }
@@ -196,10 +238,10 @@ export default function HomePage() {
             }));
         };
 
-        // 2. Obtener indicadores de mercado (productos con precios de v_catalog)
+        // 2. Obtener indicadores de mercado (productos con precios - consultar products directamente)
         try {
           const { data: indicatorsData, error: indicatorsError } = await supabase
-            .from('v_catalog')
+            .from('products')
             .select(`
               id,
               name,
@@ -209,22 +251,37 @@ export default function HomePage() {
               price_range,
               weekly_change,
               monthly_volume,
-              zone
+              producer_id
             `)
+            .eq('is_active', true)
             .not('price_usd_kg', 'is', null)
             .order('monthly_volume', { ascending: false, nullsLast: true })
             .limit(10);
 
           if (!indicatorsError && indicatorsData && indicatorsData.length > 0) {
-            setIndicators(transformToIndicators(indicatorsData));
-            setTopExports(transformToTopExports(indicatorsData));
+            // Fetch producers for zone info
+            const producerIds = [...new Set(indicatorsData.map(p => p.producer_id).filter(Boolean))];
+            const { data: producersData } = await supabase
+              .from('producers')
+              .select('id, zone')
+              .in('id', producerIds);
+            
+            const producersMap = new Map((producersData || []).map(p => [p.id, p.zone]));
+            
+            const enrichedIndicators = indicatorsData.map(p => ({
+              ...p,
+              zone: producersMap.get(p.producer_id)
+            }));
+            
+            setIndicators(transformToIndicators(enrichedIndicators));
+            setTopExports(transformToTopExports(enrichedIndicators));
           } else if (indicatorsError) {
             console.warn('No se pudo cargar indicadores de Supabase, usando mockData:', indicatorsError.message);
             setIndicators(transformMockIndicators(MOCK_INDICATORS.weekly));
             setTopExports(transformToTopExports(MOCK_INDICATORS.weekly.map(m => ({
               name: m.label.split(' · ')[0],
               variety: m.label.split(' · ')[1] || '',
-              monthly_volume: m.value * 10, // rough estimate
+              monthly_volume: m.value * 10,
             }))));
           }
         } catch (indErr) {
@@ -334,26 +391,80 @@ export default function HomePage() {
           console.warn('Excepción al cargar sector_highlights:', highlightErr);
         }
 
-        // 5. Obtener productores
+        // 5. Obtener productores (consultar tabla producers directamente)
         try {
           const { data: producersData, error: producersError } = await supabase
-            .from('v_producers')
-            .select('*')
-            .order('total_monthly_volume', { ascending: false })
-            .limit(3);
+            .from('producers')
+            .select(`
+              id,
+              farm_name,
+              zone,
+              logo_url,
+              banner_url,
+              hectares,
+              is_active
+            `)
+            .eq('is_active', true)
+            .limit(6);
 
           if (!producersError && producersData && producersData.length > 0) {
+            // Fetch product counts and volumes for each producer
+            const producerIds = producersData.map(p => p.id);
+            const { data: productsData } = await supabase
+              .from('products')
+              .select('id, producer_id, monthly_volume, name')
+              .eq('is_active', true)
+              .in('producer_id', producerIds);
+            
+            const productsByProducer = new Map();
+            (productsData || []).forEach(p => {
+              const existing = productsByProducer.get(p.producer_id) || { count: 0, volume: 0, names: [] };
+              existing.count += 1;
+              existing.volume += Number(p.monthly_volume) || 0;
+              existing.names.push(p.name);
+              productsByProducer.set(p.producer_id, existing);
+            });
+
+            // Fetch certifications count for each producer
+            const productIdsForCerts = productsData?.map(p => p.id) || [];
+            let certsData = null;
+            if (productIdsForCerts.length > 0) {
+              const result = await supabase
+                .from('product_certifications')
+                .select('product_id, certification_id')
+                .in('product_id', productIdsForCerts);
+              certsData = result.data;
+            }
+            
+            const certsByProducer = new Map();
+            if (certsData) {
+              const producerProductMap = new Map();
+              productsData?.forEach(p => {
+                producerProductMap.set(p.id, p.producer_id);
+              });
+              certsData.forEach(c => {
+                const producerId = producerProductMap.get(c.product_id);
+                if (producerId) {
+                  const existing = certsByProducer.get(producerId) || new Set();
+                  existing.add(c.certification_id);
+                  certsByProducer.set(producerId, existing);
+                }
+              });
+            }
+
             const colors = ['bg-primary-700', 'bg-secondary-600', 'bg-primary'];
-            const formattedProducers = producersData.map((p, i) => ({
-              id: p.id,
-              name: p.producer_name,
-              volume: p.total_monthly_volume || 0,
-              products: Array.isArray(p.products) && p.products.length > 0 
-                ? p.products.slice(0, 3).join(' · ') 
-                : 'Productos agrícolas',
-              certs: Array.isArray(p.certifications) ? p.certifications.length : 0,
-              color: colors[i % colors.length]
-            }));
+            const formattedProducers = producersData.slice(0, 3).map((p, i) => {
+              const prodInfo = productsByProducer.get(p.id) || { count: 0, volume: 0, names: [] };
+              const certCount = certsByProducer.get(p.id)?.size || 0;
+              return {
+                id: p.id,
+                name: p.farm_name,
+                volume: prodInfo.volume || 0,
+                products: prodInfo.names.slice(0, 3).join(' · ') || 'Productos agrícolas',
+                certs: certCount,
+                color: colors[i % colors.length]
+              };
+            });
             setProducers(formattedProducers);
           } else if (producersError) {
             console.warn('No se pudo cargar la tabla de productores de Supabase, usando mockData:', producersError.message);

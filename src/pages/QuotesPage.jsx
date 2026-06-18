@@ -89,7 +89,16 @@ export default function QuotesPage() {
           
           // Si sectorResult.data es null, usar datos mockeados
           if (sectorResult.data) {
-            setSectorData(sectorResult.data);
+            setSectorData({
+              totalUsdBn: sectorResult.data.total_exports_usd_bn,
+              growth: sectorResult.data.growth_yoy,
+              companies: sectorResult.data.active_companies,
+              topProduct: sectorResult.data.top_product,
+              topProductGrowth: sectorResult.data.top_product_growth,
+              topProductUsd: sectorResult.data.top_product_volume,
+              topCompanies: sectorResult.data.top_companies,
+              ancashPartnerships: sectorResult.data.ancash_partnerships,
+            });
           } else {
             setSectorData(SECTOR_2026.q1);
           }

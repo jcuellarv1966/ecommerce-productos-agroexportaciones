@@ -68,6 +68,22 @@ export const productImagesService = {
 };
 
 // ============================================================
+// Product Certifications
+// ============================================================
+export const productCertificationsService = {
+  getByProduct: (productId) => fetchAll('product_certifications', { select: 'certification_id, certifications(id, name)', filters: { product_id: productId }, orderBy: 'certification_id' }),
+  create: (data) => createRow('product_certifications', data),
+  delete: (id) => deleteRow('product_certifications', id),
+  deleteByProduct: async (productId) => {
+    const { data } = await fetchAll('product_certifications', { select: 'certification_id', filters: { product_id: productId }, orderBy: 'certification_id' });
+    for (const pc of data || []) {
+      await deleteRow('product_certifications', pc.id);
+    }
+    return { data, error: null };
+  },
+};
+
+// ============================================================
 // Producers
 // ============================================================
 export const producersService = {
