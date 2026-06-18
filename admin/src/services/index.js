@@ -50,8 +50,17 @@ async function countRows(table, filters = {}) {
 // Products
 // ============================================================
 export const productsService = {
-  getAll: (filters) => fetchAll('products', { select: '*, producers(farm_name), product_images(url, position)', filters: filters || {}, orderBy: 'created_at' }),
-  getById: (id) => fetchById('products', id, '*, producers(*, profiles(full_name)), product_images(*)'),
+  getAll: (filters) => fetchAll('products', {
+    select: 'id, name, slug, category, variety, price_usd_kg, min_order_kg, is_featured, is_active, producer_id',
+    filters: filters || {},
+    orderBy: 'created_at',
+  }),
+  getAllSimple: () => fetchAll('products', {
+    select: 'id, name, category, variety, is_active',
+    orderBy: 'name',
+    ascending: true,
+  }),
+  getById: (id) => fetchById('products', id, '*, product_images(*)'),
   create: (data) => createRow('products', data),
   update: (id, data) => updateRow('products', id, data),
   delete: (id) => deleteRow('products', id),
@@ -84,11 +93,83 @@ export const productCertificationsService = {
 };
 
 // ============================================================
+// Product Producers (N:M junction)
+// ============================================================
+export const productProducersService = {
+  getByProducer: (producerId) =>
+    fetchAll('product_producers', {
+      select: 'product_id, products(id, name, category, variety, is_active)',
+      filters: { producer_id: producerId },
+    }),
+
+  getByProduct: (productId) =>
+    fetchAll('product_producers', {
+      select: 'producer_id, producers(id, farm_name, zone, is_active)',
+      filters: { product_id: productId },
+    }),
+
+  create: (data) => createRow('product_producers', data),
+
+  delete: (productId, producerId) =>
+    supabase
+      .from('product_producers')
+      .delete()
+      .eq('product_id', productId)
+      .eq('producer_id', producerId),
+
+  syncByProducer: async (producerId, productIds) => {
+    const { data: existing } = await supabase
+      .from('product_producers')
+      .select('product_id')
+      .eq('producer_id', producerId);
+
+    const existingIds = (existing || []).map((e) => e.product_id);
+    const toAdd = productIds.filter((id) => !existingIds.includes(id));
+    const toRemove = existingIds.filter((id) => !productIds.includes(id));
+
+    for (const pid of toRemove) {
+      await supabase
+        .from('product_producers')
+        .delete()
+        .eq('product_id', pid)
+        .eq('producer_id', producerId);
+    }
+    for (const pid of toAdd) {
+      await createRow('product_producers', { product_id: pid, producer_id: producerId });
+    }
+    return { error: null };
+  },
+
+  syncByProduct: async (productId, producerIds) => {
+    const { data: existing } = await supabase
+      .from('product_producers')
+      .select('producer_id')
+      .eq('product_id', productId);
+
+    const existingIds = (existing || []).map((e) => e.producer_id);
+    const toAdd = producerIds.filter((id) => !existingIds.includes(id));
+    const toRemove = existingIds.filter((id) => !producerIds.includes(id));
+
+    for (const pid of toRemove) {
+      await supabase
+        .from('product_producers')
+        .delete()
+        .eq('product_id', productId)
+        .eq('producer_id', pid);
+    }
+    for (const pid of toAdd) {
+      await createRow('product_producers', { product_id: productId, producer_id: pid });
+    }
+    return { error: null };
+  },
+};
+
+// ============================================================
 // Producers
 // ============================================================
 export const producersService = {
   getAll: (filters) => fetchAll('producers', { select: '*, profiles(full_name, country, role)', filters: filters || {} }),
-  getById: (id) => fetchById('producers', id, '*, profiles(*), products(*)'),
+  getById: (id) => fetchById('producers', id, '*, profiles(*)'),
   create: (data) => createRow('producers', data),
   update: (id, data) => updateRow('producers', id, data),
   delete: (id) => deleteRow('producers', id),

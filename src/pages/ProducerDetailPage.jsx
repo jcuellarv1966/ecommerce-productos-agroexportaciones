@@ -210,7 +210,7 @@ export default function ProducerDetailPage() {
       {/* Hero */}
       <div className="bg-gradient-to-br from-primary-800 to-primary text-white">
         <div className="container-page py-10 md:py-14">
-          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white mb-6">
+          <button onClick={() => navigate('/', { state: { scrollTo: 'cooperatives' } })} className="inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white mb-6">
             <ArrowLeft className="h-4 w-4" /> Volver al directorio
           </button>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

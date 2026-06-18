@@ -19,7 +19,7 @@ export default function MainLayout() {
         }
       }, 100);
       return () => clearTimeout(timer);
-    } else {
+    } else if (!location.state?.scrollTo) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, [location.pathname, location.hash]);

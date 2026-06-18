@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Users, Camera, Loader2, X } from 'lucide-react';
+import { Plus, Users, Camera, Loader2, X, Package } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
-import { producersService, profilesService } from '../services';
+import { producersService, profilesService, productsService, productProducersService } from '../services';
 import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
 
 const ZONES = ['callejon_de_huaylas', 'santa', 'casma', 'huarmey', 'recuay', 'sihuas', 'corongo', 'maranon'];
@@ -20,9 +20,11 @@ export default function ProducersPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [profiles, setProfiles] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
+  const [selectedProducts, setSelectedProducts] = useState([]);
   const fileInputRef = useRef(null);
 
-  useEffect(() => { loadProducers(); loadProfiles(); }, []);
+  useEffect(() => { loadProducers(); loadProfiles(); loadAllProducts(); }, []);
 
   async function loadProducers() {
     setLoading(true);
@@ -36,13 +38,31 @@ export default function ProducersPage() {
     setProfiles(data || []);
   }
 
+  async function loadAllProducts() {
+    const { data, error } = await productsService.getAllSimple();
+    if (error) {
+      console.error('[ProducersPage] Error loading products:', error);
+    }
+    setAllProducts(data || []);
+  }
+
+  async function loadProducerProducts(producerId) {
+    const { data, error } = await productProducersService.getByProducer(producerId);
+    if (error) {
+      console.error('[ProducersPage] Error loading producer products:', error);
+      return [];
+    }
+    return (data || []).map((pp) => pp.product_id).filter(Boolean);
+  }
+
   function openCreate() {
     setEditing(null);
     setForm(initialForm);
+    setSelectedProducts([]);
     setModalOpen(true);
   }
 
-  function openEdit(row) {
+  async function openEdit(row) {
     setEditing(row);
     setForm({
       farm_name: row.farm_name || '',
@@ -55,7 +75,12 @@ export default function ProducersPage() {
       profile_id: row.profile_id || '',
       logo_url: row.logo_url || '',
     });
+    setSelectedProducts([]);
     setModalOpen(true);
+    if (row.id) {
+      const productIds = await loadProducerProducts(row.id);
+      setSelectedProducts(productIds);
+    }
   }
 
   async function handleSubmit(e) {
@@ -77,6 +102,10 @@ export default function ProducersPage() {
       alert('Error al guardar: ' + (result.error.message || 'Error desconocido'));
       setSaving(false);
       return;
+    }
+    const producerId = editing?.id || result.data?.id;
+    if (producerId) {
+      await productProducersService.syncByProducer(producerId, selectedProducts);
     }
     setModalOpen(false);
     setSaving(false);
@@ -307,6 +336,36 @@ export default function ProducersPage() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="col-span-2">
+            <label className="admin-label text-sm flex items-center gap-2">
+              <Package className="w-4 h-4" />
+              Productos que produce
+            </label>
+            <select
+              multiple
+              className="admin-input text-sm w-full"
+              size={Math.min(allProducts.length || 1, 8)}
+              value={selectedProducts}
+              onChange={(e) => {
+                const values = Array.from(e.target.selectedOptions, (opt) => opt.value);
+                setSelectedProducts(values);
+              }}
+            >
+              {allProducts.length === 0 && (
+                <option value="" disabled>No hay productos disponibles</option>
+              )}
+              {allProducts.map((prod) => (
+                <option key={prod.id} value={prod.id}>
+                  {prod.name} — {prod.category} ({prod.variety})
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-ink-muted mt-1">
+              {selectedProducts.length > 0
+                ? `${selectedProducts.length} producto(s) seleccionado(s)`
+                : 'Mantén Ctrl/Cmd clic para seleccionar múltiples'}
+            </p>
           </div>
           <div className="col-span-2">
             <label className="flex items-center gap-3 text-sm">

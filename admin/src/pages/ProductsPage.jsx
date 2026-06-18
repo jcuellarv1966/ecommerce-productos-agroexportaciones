@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Package, Camera, Loader2, X, Image, Trash2, Upload, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Package, Camera, Loader2, X, Image, Trash2, Upload, Eye, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
-import { productsService, producersService, productImagesService, certificationsService, productCertificationsService } from '../services';
+import { productsService, producersService, productImagesService, certificationsService, productCertificationsService, productProducersService } from '../services';
 import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 
 const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
 
 const initialForm = {
   name: '', slug: '', category: 'frutas', variety: '', price_usd_kg: '',
-  min_order_kg: '', is_featured: false, is_active: true, producer_id: '',
+  min_order_kg: '', is_featured: false, is_active: true,
   description: '', caliber: '', packaging: '', price_cif_kg: '', price_range: '',
 };
 
@@ -28,6 +28,7 @@ export default function ProductsPage() {
   const [galleryImages, setGalleryImages] = useState([]);
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [selectedCertifications, setSelectedCertifications] = useState([]);
+  const [selectedProducers, setSelectedProducers] = useState([]);
   const [viewerImage, setViewerImage] = useState(null);
   const [viewerIndex, setViewerIndex] = useState(0);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
@@ -110,6 +111,7 @@ export default function ProductsPage() {
     setPreviewImage(null);
     setGalleryImages([]);
     setSelectedCertifications([]);
+    setSelectedProducers([]);
     setSlugManuallyEdited(false);
     setModalOpen(true);
   }
@@ -131,7 +133,6 @@ export default function ProductsPage() {
       min_order_kg: row.min_order_kg || '',
       is_featured: row.is_featured || false,
       is_active: row.is_active ?? true,
-      producer_id: row.producer_id || '',
       description: row.description || '',
       caliber: row.caliber || '',
       packaging: row.packaging || '',
@@ -146,12 +147,15 @@ export default function ProductsPage() {
     const url = existingImage?.url;
     setPreviewImage(url && url.startsWith('http') ? url : null);
     setProductImage(null);
+    setSelectedProducers([]);
     if (row.id) {
       loadGalleryImages(row.id);
       loadProductCertifications(row.id);
+      loadProductProducers(row.id);
     } else {
       setGalleryImages([]);
       setSelectedCertifications([]);
+      setSelectedProducers([]);
     }
     setModalOpen(true);
   }
@@ -160,6 +164,12 @@ export default function ProductsPage() {
     const { data } = await productCertificationsService.getByProduct(productId);
     const certIds = (data || []).map((pc) => pc.certification_id || pc.certifications?.id).filter(Boolean);
     setSelectedCertifications(certIds);
+  }
+
+  async function loadProductProducers(productId) {
+    const { data } = await productProducersService.getByProduct(productId);
+    const producerIds = (data || []).map((pp) => pp.producer_id).filter(Boolean);
+    setSelectedProducers(producerIds);
   }
 
   const handleImageChange = async (e) => {
@@ -247,7 +257,6 @@ export default function ProductsPage() {
       slug: form.slug,
       category: form.category,
       variety: form.variety,
-      producer_id: form.producer_id || null,
       price_usd_kg: form.price_usd_kg ? parseFloat(form.price_usd_kg) : null,
       min_order_kg: form.min_order_kg ? parseInt(form.min_order_kg) : null,
       is_featured: form.is_featured,
@@ -290,6 +299,7 @@ export default function ProductsPage() {
           certification_id: certId,
         });
       }
+      await productProducersService.syncByProduct(productId, selectedProducers);
     }
     setModalOpen(false);
     setSaving(false);
@@ -634,18 +644,34 @@ export default function ProductsPage() {
             />
           </div>
           <div className="col-span-2">
-            <label className="admin-label text-sm">Productor *</label>
-            <select 
-              className="admin-input text-sm" 
-              value={form.producer_id} 
-              onChange={(e) => setForm({ ...form, producer_id: e.target.value })}
-              required
+            <label className="admin-label text-sm flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              Productores asociados
+            </label>
+            <select
+              multiple
+              className="admin-input text-sm w-full"
+              size={Math.min(producers.length || 1, 8)}
+              value={selectedProducers}
+              onChange={(e) => {
+                const values = Array.from(e.target.selectedOptions, (opt) => opt.value);
+                setSelectedProducers(values);
+              }}
             >
-              <option value="">Seleccionar productor...</option>
+              {producers.length === 0 && (
+                <option value="" disabled>No hay productores disponibles</option>
+              )}
               {producers.map((p) => (
-                <option key={p.id} value={p.id}>{p.farm_name}</option>
+                <option key={p.id} value={p.id}>
+                  {p.farm_name} — {p.zone?.replace(/_/g, ' ')}
+                </option>
               ))}
             </select>
+            <p className="text-xs text-ink-muted mt-1">
+              {selectedProducers.length > 0
+                ? `${selectedProducers.length} productor(es) seleccionado(s)`
+                : 'Mantén Ctrl/Cmd clic para seleccionar múltiples'}
+            </p>
           </div>
           <div className="col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <label className="flex items-center gap-2 text-sm">

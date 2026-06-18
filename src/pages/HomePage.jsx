@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, ArrowUp, ArrowDown, ChevronRight, TrendingUp,
   ShieldCheck, Globe2, Leaf, Truck, Award, Sprout, FileText,
@@ -41,6 +41,8 @@ const STEPS = [
 ];
 
 export default function HomePage() {
+  const location = useLocation();
+  const dataLoaded = useRef(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [indicators, setIndicators] = useState([]);
@@ -54,6 +56,19 @@ export default function HomePage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const shouldScroll = location.state?.scrollTo === 'cooperatives';
+    if (shouldScroll) window.history.replaceState({}, document.title);
+
+    if (dataLoaded.current) {
+      if (shouldScroll) {
+        requestAnimationFrame(() => {
+          const el = document.getElementById('cooperatives');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+      return;
+    }
+
     const fetchData = async () => {
       try {
         setLoading(true);
@@ -507,6 +522,13 @@ export default function HomePage() {
         setError(err.message);
       } finally {
         setLoading(false);
+        dataLoaded.current = true;
+        if (shouldScroll) {
+          requestAnimationFrame(() => {
+            const el = document.getElementById('cooperatives');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
       }
     };
 
@@ -891,7 +913,7 @@ export default function HomePage() {
       </section>
 
       {/* ¿Cómo funciona? */}
-      <section className="py-16 md:py-24">
+      <section id="before-cooperatives" className="py-16 md:py-24">
         <div className="container-page">
           <SectionHeader
             eyebrow="¿Cómo funciona?"
@@ -912,7 +934,7 @@ export default function HomePage() {
       </section>
 
       {/* Productores destacados */}
-      <section className="py-16 md:py-24 bg-stone-50/50">
+      <section id="cooperatives" className="py-16 md:py-24 bg-stone-50/50">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
