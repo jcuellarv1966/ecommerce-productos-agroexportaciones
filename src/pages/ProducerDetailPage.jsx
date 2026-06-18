@@ -72,6 +72,7 @@ export default function ProducerDetailPage() {
           volume: producerData.total_monthly_volume,
           products: Array.isArray(producerData.products) ? producerData.products : [],
           certifications: Array.isArray(producerData.certifications) ? producerData.certifications : [],
+          logo_url: producerData.logo_url || null,
           logo: producerData.producer_name ? String(producerData.producer_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
           color: getColorForZone(producerData.zone),
           name: producerData.producer_name
@@ -214,9 +215,17 @@ export default function ProducerDetailPage() {
           </button>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 flex items-start gap-5">
-              <div className={`${producer.color} w-20 h-20 rounded-2xl flex items-center justify-center text-white font-display font-bold text-2xl shrink-0`}>
-                {producer.logo}
-              </div>
+              {producer.logo_url ? (
+                <img
+                  src={producer.logo_url}
+                  alt={producer.name}
+                  className="w-20 h-20 rounded-2xl object-cover shrink-0"
+                />
+              ) : (
+                <div className={`${producer.color} w-20 h-20 rounded-2xl flex items-center justify-center text-white font-display font-bold text-2xl shrink-0`}>
+                  {producer.logo}
+                </div>
+              )}
               <div>
                 <div className="badge-secondary mb-3">Productor verificado</div>
                 <h1 className="font-display font-bold text-3xl md:text-4xl text-balance leading-tight">{producer.name}</h1>

@@ -48,6 +48,7 @@ export default function ProducersPage() {
           founded: p.founded_year,
           members: p.estimated_members,
           is_verified: p.is_verified,
+          logo_url: p.logo_url || null,
           logo: p.producer_name ? String(p.producer_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
           color: getColorForZone(p.zone),
           profile_bio: p.profile_bio,
@@ -211,9 +212,17 @@ export default function ProducersPage() {
               {filtered.map(p => (
                 <Link key={p.id} to={`/producers/${p.id}`} className="card p-6 group">
                   <div className="flex items-start gap-4 mb-4">
-                    <div className={`${p.color} w-14 h-14 rounded-xl flex items-center justify-center text-white font-display font-bold text-base shrink-0`}>
-                      {p.logo}
-                    </div>
+                    {p.logo_url ? (
+                      <img
+                        src={p.logo_url}
+                        alt={p.name}
+                        className="w-14 h-14 rounded-xl object-cover shrink-0"
+                      />
+                    ) : (
+                      <div className={`${p.color} w-14 h-14 rounded-xl flex items-center justify-center text-white font-display font-bold text-base shrink-0`}>
+                        {p.logo}
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
                       <div className="font-display font-semibold text-ink group-hover:text-primary transition leading-tight">{p.name}</div>
                       <div className="text-xs text-ink-soft flex items-center gap-1 mt-1">

@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react';
-import { Plus, Users } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Plus, Users, Camera, Loader2, X } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
-import { producersService } from '../services';
+import { producersService, profilesService } from '../services';
+import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
 
 const ZONES = ['callejon_de_huaylas', 'santa', 'casma', 'huarmey', 'recuay', 'sihuas', 'corongo', 'maranon'];
 
 const initialForm = {
-  farm_name: '', zone: 'callejon_de_huaylas', hectares: '', export_since: '', is_active: true, profile_id: '',
+  farm_name: '', zone: 'callejon_de_huaylas', address: '', hectares: '', founded_year: '', export_since: '', is_active: true, profile_id: '', logo_url: '',
 };
 
 export default function ProducersPage() {
@@ -17,14 +18,22 @@ export default function ProducersPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [profiles, setProfiles] = useState([]);
+  const fileInputRef = useRef(null);
 
-  useEffect(() => { loadProducers(); }, []);
+  useEffect(() => { loadProducers(); loadProfiles(); }, []);
 
   async function loadProducers() {
     setLoading(true);
     const { data } = await producersService.getAll();
     setProducers(data);
     setLoading(false);
+  }
+
+  async function loadProfiles() {
+    const { data } = await profilesService.getAll();
+    setProfiles(data || []);
   }
 
   function openCreate() {
@@ -38,10 +47,13 @@ export default function ProducersPage() {
     setForm({
       farm_name: row.farm_name || '',
       zone: row.zone || 'callejon_de_huaylas',
+      address: row.address || '',
       hectares: row.hectares || '',
+      founded_year: row.founded_year || '',
       export_since: row.export_since || '',
       is_active: row.is_active ?? true,
       profile_id: row.profile_id || '',
+      logo_url: row.logo_url || '',
     });
     setModalOpen(true);
   }
@@ -52,12 +64,19 @@ export default function ProducersPage() {
     const payload = {
       ...form,
       hectares: form.hectares ? parseFloat(form.hectares) : null,
+      founded_year: form.founded_year ? parseInt(form.founded_year) : null,
       export_since: form.export_since ? parseInt(form.export_since) : null,
     };
+    let result;
     if (editing) {
-      await producersService.update(editing.id, payload);
+      result = await producersService.update(editing.id, payload);
     } else {
-      await producersService.create(payload);
+      result = await producersService.create(payload);
+    }
+    if (result.error) {
+      alert('Error al guardar: ' + (result.error.message || 'Error desconocido'));
+      setSaving(false);
+      return;
     }
     setModalOpen(false);
     setSaving(false);
@@ -66,10 +85,45 @@ export default function ProducersPage() {
 
   async function handleDelete(row) {
     if (window.confirm(`¿Eliminar productor "${row.farm_name}"?`)) {
-      await producersService.delete(row.id);
+      const { error } = await producersService.delete(row.id);
+      if (error) {
+        alert('Error al eliminar: ' + (error.message || 'Error desconocido'));
+        return;
+      }
       loadProducers();
     }
   }
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('El archivo debe ser una imagen.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('La imagen no debe superar 5MB.');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const url = await uploadAvatar(file);
+      setForm((f) => ({ ...f, logo_url: url }));
+    } catch (err) {
+      alert(err.message || 'Error al subir la imagen.');
+    } finally {
+      setUploadingAvatar(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const removeAvatar = () => {
+    setForm((f) => ({ ...f, logo_url: '' }));
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const columns = [
     { header: 'Finca', accessor: 'farm_name', render: (r) => <span className="font-semibold text-ink">{r.farm_name}</span> },
@@ -128,6 +182,51 @@ export default function ProducersPage() {
         loading={saving}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="col-span-2 flex justify-center">
+            <div className="relative">
+              {form.logo_url ? (
+                <img
+                  src={getAvatarUrl(form.logo_url)}
+                  alt={form.farm_name || 'Avatar'}
+                  className="w-20 h-20 rounded-full object-cover border-2 border-primary"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-2xl border border-primary/20">
+                  {form.farm_name?.charAt(0) || 'P'}
+                </div>
+              )}
+              <label
+                htmlFor="producer-avatar-upload"
+                className="absolute bottom-0 right-0 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow cursor-pointer hover:bg-bg-subtle transition-colors border border-border"
+                title="Subir avatar"
+              >
+                {uploadingAvatar ? (
+                  <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
+                ) : (
+                  <Camera className="h-3.5 w-3.5 text-primary" />
+                )}
+                <input
+                  ref={fileInputRef}
+                  id="producer-avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                  disabled={uploadingAvatar || saving}
+                />
+              </label>
+              {form.logo_url && (
+                <button
+                  type="button"
+                  onClick={removeAvatar}
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
+                  title="Eliminar avatar"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
           <div className="col-span-2">
             <label className="admin-label text-sm">Nombre de Finca *</label>
             <input 
@@ -150,6 +249,15 @@ export default function ProducersPage() {
               ))}
             </select>
           </div>
+          <div className="col-span-2">
+            <label className="admin-label text-sm">Dirección</label>
+            <input
+              className="admin-input text-sm"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              placeholder="Ej: Jr. Comercio 123, Casma"
+            />
+          </div>
           <div>
             <label className="admin-label text-sm">Hectáreas</label>
             <input 
@@ -159,6 +267,18 @@ export default function ProducersPage() {
               onChange={(e) => setForm({ ...form, hectares: e.target.value })} 
               placeholder="Ej: 150.5"
               step="0.1"
+            />
+          </div>
+          <div>
+            <label className="admin-label text-sm">Año de fundación</label>
+            <input
+              type="number"
+              className="admin-input text-sm"
+              value={form.founded_year}
+              onChange={(e) => setForm({ ...form, founded_year: e.target.value })}
+              placeholder="Ej: 2005"
+              min="1900"
+              max="2030"
             />
           </div>
           <div>
@@ -174,13 +294,19 @@ export default function ProducersPage() {
             />
           </div>
           <div className="col-span-2">
-            <label className="admin-label text-sm">Profile ID</label>
-            <input 
-              className="admin-input text-sm" 
-              value={form.profile_id} 
-              onChange={(e) => setForm({ ...form, profile_id: e.target.value })} 
-              placeholder="UUID del perfil asociado"
-            />
+            <label className="admin-label text-sm">Perfil asociado</label>
+            <select
+              className="admin-input text-sm"
+              value={form.profile_id}
+              onChange={(e) => setForm({ ...form, profile_id: e.target.value })}
+            >
+              <option value="">— Seleccionar perfil —</option>
+              {profiles.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.full_name} {p.company_name ? `(${p.company_name})` : ''} — {p.role}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="col-span-2">
             <label className="flex items-center gap-3 text-sm">
