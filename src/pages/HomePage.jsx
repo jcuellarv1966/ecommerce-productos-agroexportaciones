@@ -82,8 +82,7 @@ export default function HomePage() {
           `)
           .eq('is_featured', true)
           .eq('is_active', true)
-          .order('name')
-          .limit(6);
+          .order('name');
 
         if (productsError) throw productsError;
 

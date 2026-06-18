@@ -27,7 +27,7 @@ export default function CatalogPage() {
   const [activeCategory, setActiveCategory] = useState(params.get('cat') || 'all');
   const [selectedValleys, setSelectedValleys] = useState([]);
   const [selectedCerts, setSelectedCerts] = useState([]);
-  const [priceRange, setPriceRange] = useState(10);
+  const [priceRange, setPriceRange] = useState(30);
   const [sort, setSort] = useState('name');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [products, setProducts] = useState([]);
@@ -38,8 +38,9 @@ export default function CatalogPage() {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const { data, error } = await supabase
-          .from('v_catalog')
+
+        const { data: productsRaw, error: prodError } = await supabase
+          .from('products')
           .select(`
             id,
             slug,
@@ -47,9 +48,6 @@ export default function CatalogPage() {
             category,
             variety,
             description,
-            main_image,
-            gallery,
-            certifications,
             price_usd_kg,
             price_cif_kg,
             price_range,
@@ -57,48 +55,92 @@ export default function CatalogPage() {
             is_featured,
             weekly_change,
             monthly_volume,
-            farm_name,
-            zone,
             caliber,
             packaging,
             season_start,
-            season_end
-          `);
-        if (error) throw error;
+            season_end,
+            producer_id
+          `)
+          .eq('is_active', true)
+          .order('name');
 
-        const formattedProducts = (data || []).map(p => ({
-          id: p.id,
-          slug: p.slug,
-          name: p.name,
-          variety: p.variety,
-          category: p.category,
-          description: p.description,
-          image: p.main_image,
-          fallback: p.main_image,
-          gallery: Array.isArray(p.gallery) ? p.gallery : (p.main_image ? [p.main_image] : []),
-          certifications: p.certifications || [],
-          pricePerKg: { 
-            fob: p.price_usd_kg || 0, 
-            cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0), 
-            range: p.price_range || '' 
-          },
-          weeklyChange: p.weekly_change || 0,
-          monthlyVolume: p.monthly_volume || 0,
-          featured: p.is_featured,
-          origin: p.farm_name ? `${p.farm_name}, ${p.zone}` : p.zone,
-          valley: p.zone,
-          minOrder: p.min_order_kg ? `${p.min_order_kg / 1000} t` : 'Consultar',
-          specs: {
-            calibre: p.caliber,
-            empaque: p.packaging,
-            temperatura: 'Según especificación',
-            vida_util: 'Según especificación',
-            brix: 'Según especificación',
-            contenedor: '40\' Reefer',
-          },
-          incoterms: ['FOB', 'CIF'],
-          paymentTerms: 'LC irrevocable a la vista / 30% anticipo, 70% contra B/L',
-        }));
+        if (prodError) throw prodError;
+
+        const producerIds = [...new Set((productsRaw || []).map(p => p.producer_id).filter(Boolean))];
+        let producersMap = new Map();
+        if (producerIds.length > 0) {
+          const { data: producersData } = await supabase
+            .from('producers')
+            .select('id, farm_name, zone')
+            .in('id', producerIds)
+            .eq('is_active', true);
+          producersMap = new Map((producersData || []).map(p => [p.id, p]));
+        }
+
+        const productIds = (productsRaw || []).map(p => p.id);
+        let imagesMap = new Map();
+        let certsMap = new Map();
+
+        if (productIds.length > 0) {
+          const [imagesResult, certsResult] = await Promise.all([
+            supabase
+              .from('product_images')
+              .select('product_id, url, position')
+              .in('product_id', productIds)
+              .eq('position', 0),
+            supabase
+              .from('product_certifications')
+              .select('product_id, certifications(name)')
+              .in('product_id', productIds),
+          ]);
+
+          imagesMap = new Map((imagesResult.data || []).map(img => [img.product_id, img.url]));
+
+          (certsResult.data || []).forEach(c => {
+            if (c.certifications?.name) {
+              const existing = certsMap.get(c.product_id) || [];
+              existing.push(c.certifications.name);
+              certsMap.set(c.product_id, existing);
+            }
+          });
+        }
+
+        const formattedProducts = (productsRaw || []).map(p => {
+          const producer = producersMap.get(p.producer_id);
+          return {
+            id: p.id,
+            slug: p.slug,
+            name: p.name,
+            variety: p.variety,
+            category: p.category,
+            description: p.description,
+            image: imagesMap.get(p.id) || null,
+            fallback: imagesMap.get(p.id) || null,
+            gallery: imagesMap.get(p.id) ? [imagesMap.get(p.id)] : [],
+            certifications: certsMap.get(p.id) || [],
+            pricePerKg: {
+              fob: p.price_usd_kg || 0,
+              cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0),
+              range: p.price_range || ''
+            },
+            weeklyChange: p.weekly_change || 0,
+            monthlyVolume: p.monthly_volume || 0,
+            featured: p.is_featured,
+            origin: producer ? `${producer.farm_name}, ${producer.zone}` : producer?.zone || '',
+            valley: producer?.zone || '',
+            minOrder: p.min_order_kg ? `${p.min_order_kg / 1000} t` : 'Consultar',
+            specs: {
+              calibre: p.caliber,
+              empaque: p.packaging,
+              temperatura: 'Según especificación',
+              vida_util: 'Según especificación',
+              brix: 'Según especificación',
+              contenedor: '40\' Reefer',
+            },
+            incoterms: ['FOB', 'CIF'],
+            paymentTerms: 'LC irrevocable a la vista / 30% anticipo, 70% contra B/L',
+          };
+        });
         setProducts(formattedProducts);
       } catch (err) {
         console.error('Error fetching products:', err);
@@ -159,11 +201,11 @@ export default function CatalogPage() {
   const clearFilters = () => {
     setSelectedValleys([]);
     setSelectedCerts([]);
-    setPriceRange(10);
+    setPriceRange(30);
     setSearch('');
   };
 
-  const activeFiltersCount = selectedValleys.length + selectedCerts.length + (priceRange < 10 ? 1 : 0);
+  const activeFiltersCount = selectedValleys.length + selectedCerts.length + (priceRange < 30 ? 1 : 0);
 
   const FiltersPanel = (
     <div className="space-y-6">
@@ -215,17 +257,17 @@ export default function CatalogPage() {
 
       <div>
         <h3 className="font-semibold text-sm text-ink mb-3">Precio FOB máximo</h3>
-        <input
-          type="range"
-          min="2" max="10" step="0.5"
-          value={priceRange}
-          onChange={(e) => setPriceRange(Number(e.target.value))}
-          className="w-full accent-primary"
-        />
-        <div className="flex items-center justify-between mt-1 text-xs text-ink-soft font-mono">
-          <span>USD 2.00</span>
-          <span className="font-semibold text-ink">Hasta {formatPrice(priceRange)}/kg</span>
-          <span>USD 10.00</span>
+          <input
+            type="range"
+            min="2" max="30" step="0.5"
+            value={priceRange}
+            onChange={(e) => setPriceRange(Number(e.target.value))}
+            className="w-full accent-primary"
+          />
+          <div className="flex items-center justify-between mt-1 text-xs text-ink-soft font-mono">
+            <span>USD 2.00</span>
+            <span className="font-semibold text-ink">Hasta {formatPrice(priceRange)}/kg</span>
+            <span>USD 30.00</span>
         </div>
       </div>
 
