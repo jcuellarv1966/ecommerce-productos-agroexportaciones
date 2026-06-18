@@ -5,20 +5,23 @@ export const CATEGORIES = [
   { id: 'granos', label: 'Granos andinos' },
   { id: 'cafes', label: 'Cafés y cacao' },
   { id: 'superfoods', label: 'Superfoods' },
+  { id: 'tuberculos', label: 'Tubérculos' },
 ];
 
 export const VALLEYS = [
-  'Valle del Santa',
-  'Casma',
-  'Huarmey',
-  'Callejón de Huaylas',
-  'Conchucos',
+  { id: 'santa', label: 'Valle del Santa' },
+  { id: 'casma', label: 'Casma' },
+  { id: 'huarmey', label: 'Huarmey' },
+  { id: 'callejon_de_huaylas', label: 'Callejón de Huaylas' },
+  { id: 'marañon', label: 'Conchucos / Marañón' },
+  { id: 'recuay', label: 'Recuay' },
 ];
 
 export const CERTIFICATIONS = [
   'Global GAP',
-  'Orgánico',
   'SENASA',
+  'Orgánico (USDA)',
+  'Orgánico (EU)',
   'Fair Trade',
   'HACCP',
   'BRC',

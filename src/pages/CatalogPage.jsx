@@ -203,6 +203,10 @@ export default function CatalogPage() {
     setSelectedCerts([]);
     setPriceRange(30);
     setSearch('');
+    setActiveCategory('all');
+    params.delete('cat');
+    params.delete('q');
+    setParams(params);
   };
 
   const activeFiltersCount = selectedValleys.length + selectedCerts.length + (priceRange < 30 ? 1 : 0);
@@ -218,14 +222,14 @@ export default function CatalogPage() {
         </h3>
         <div className="space-y-2">
           {VALLEYS.map(v => (
-            <label key={v} className="flex items-center gap-2 cursor-pointer group">
+            <label key={v.id} className="flex items-center gap-2 cursor-pointer group">
               <input
                 type="checkbox"
-                checked={selectedValleys.includes(v)}
-                onChange={() => toggleSet(setSelectedValleys)(v)}
+                checked={selectedValleys.includes(v.id)}
+                onChange={() => toggleSet(setSelectedValleys)(v.id)}
                 className="rounded text-primary focus:ring-primary h-4 w-4 border-line"
               />
-              <span className="text-sm text-ink-muted group-hover:text-ink">{v}</span>
+              <span className="text-sm text-ink-muted group-hover:text-ink">{v.label}</span>
             </label>
           ))}
         </div>
