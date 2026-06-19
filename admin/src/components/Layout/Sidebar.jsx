@@ -37,14 +37,6 @@ export default function Sidebar({ isMobile = false, isMobileOpen = false, onClos
   
   return (
     <>
-      {/* Mobile Overlay */}
-      {isMobile && isMobileOpen && (
-        <div 
-          className="fixed inset-0 bg-ink/40 backdrop-blur-sm z-30 lg:hidden animate-fade-in"
-          onClick={onClose}
-        />
-      )}
-      
       <aside className={sidebarClasses}>
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 h-16 border-b border-white/10">
