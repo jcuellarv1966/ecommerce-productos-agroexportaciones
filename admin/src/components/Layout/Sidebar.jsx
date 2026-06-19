@@ -21,6 +21,7 @@ const menuItems = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/products', icon: Package, label: 'Productos' },
   { to: '/producers', icon: Users, label: 'Productores' },
+  { to: '/profiles', icon: Users, label: 'Perfiles' },
   { to: '/inquiries', icon: MessageSquare, label: 'Consultas' },
   { to: '/certifications', icon: Award, label: 'Certificaciones' },
   { to: '/events', icon: Calendar, label: 'Eventos' },

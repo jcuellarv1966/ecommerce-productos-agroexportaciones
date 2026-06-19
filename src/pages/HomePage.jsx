@@ -252,43 +252,28 @@ export default function HomePage() {
             }));
         };
 
-        // 2. Obtener indicadores de mercado (productos con precios - consultar products directamente)
+        // 2. Obtener indicadores de mercado desde vista con cálculos dinámicos
         try {
           const { data: indicatorsData, error: indicatorsError } = await supabase
-            .from('products')
+            .from('v_market_indicators')
             .select(`
               id,
               name,
               variety,
-              price_usd_kg,
+              calculated_price_usd_kg AS price_usd_kg,
               price_cif_kg,
-              price_range,
-              weekly_change,
-              monthly_volume,
-              producer_id
+              calculated_price_range AS price_range,
+              calculated_weekly_change AS weekly_change,
+              calculated_monthly_volume AS monthly_volume,
+              zone,
+              farm_name
             `)
-            .eq('is_active', true)
-            .not('price_usd_kg', 'is', null)
-            .order('monthly_volume', { ascending: false, nullsLast: true })
-            .limit(10);
+            .not('calculated_price_usd_kg', 'is', null)
+            .order('calculated_monthly_volume', { ascending: false, nullsLast: true });
 
           if (!indicatorsError && indicatorsData && indicatorsData.length > 0) {
-            // Fetch producers for zone info
-            const producerIds = [...new Set(indicatorsData.map(p => p.producer_id).filter(Boolean))];
-            const { data: producersData } = await supabase
-              .from('producers')
-              .select('id, zone')
-              .in('id', producerIds);
-            
-            const producersMap = new Map((producersData || []).map(p => [p.id, p.zone]));
-            
-            const enrichedIndicators = indicatorsData.map(p => ({
-              ...p,
-              zone: producersMap.get(p.producer_id)
-            }));
-            
-            setIndicators(transformToIndicators(enrichedIndicators));
-            setTopExports(transformToTopExports(enrichedIndicators));
+            setIndicators(transformToIndicators(indicatorsData));
+            setTopExports(transformToTopExports(indicatorsData));
           } else if (indicatorsError) {
             console.warn('No se pudo cargar indicadores de Supabase, usando mockData:', indicatorsError.message);
             setIndicators(transformMockIndicators(MOCK_INDICATORS.weekly));
@@ -589,7 +574,7 @@ export default function HomePage() {
 
   return (
     <div className="animate-fade-in">
-      <MarketTicker items={indicators} />
+      <MarketTicker items={indicators.slice(0, 12)} />
 
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-primary-800 via-primary to-primary-700 text-white overflow-hidden">
@@ -647,8 +632,8 @@ export default function HomePage() {
                 <span className="text-2xs font-mono text-white/50">{formatDate('2026-06-05')}</span>
               </div>
               <div className="space-y-2">
-                {indicators.slice(0, 5).length > 0 ? (
-                  indicators.slice(0, 5).map(ind => {
+                  {indicators.slice(0, 12).length > 0 ? (
+                    indicators.slice(0, 12).map(ind => {
                     const up = ind.change >= 0;
                     return (
                       <div key={ind.label} className="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
@@ -699,7 +684,7 @@ export default function HomePage() {
                 <span className="text-sm font-medium text-ink">Sesión abierta</span>
                 <span className="text-2xs text-ink-soft">· Última actualización 14:32 PET</span>
               </div>
-              <span className="badge-primary">5 productos</span>
+              <span className="badge-primary">{indicators.length} productos</span>
             </div>
             {indicators.length > 0 ? (
               <MarketTable data={indicators.map((ind, i) => ({
@@ -725,14 +710,14 @@ export default function HomePage() {
       {/* Indicadores Cards */}
       <section className="py-16 md:py-24 bg-stone-50/50">
         <div className="container-page">
-          <SectionHeader
-            eyebrow="Indicadores"
-            title="Tendencia, máximo y mínimo"
-            subtitle="Los seis productos más transados en la plataforma, con variación semanal y rango de 12 meses."
-          />
+            <SectionHeader
+              eyebrow="Indicadores"
+              title="Tendencia, máximo y mínimo"
+              subtitle="Los doce productos más transados en la plataforma, con variación semanal y rango de 12 meses."
+            />
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {indicators.length > 0 ? (
-              indicators.slice(0, 6).map(ind => (
+              indicators.slice(0, 12).map(ind => (
                 <IndicatorCard
                   key={ind.label}
                   label={ind.name}

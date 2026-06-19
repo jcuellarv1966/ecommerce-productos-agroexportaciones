@@ -242,7 +242,9 @@ export const newsService = {
 export const profilesService = {
   getAll: (filters) => fetchAll('profiles', { select: '*', filters: filters || {} }),
   getById: (id) => fetchById('profiles', id),
+  create: (data) => createRow('profiles', data),
   update: (id, data) => updateRow('profiles', id, data),
+  delete: (id) => deleteRow('profiles', id),
   count: (filters) => countRows('profiles', filters),
 };
 

@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import ProductsPage from './pages/ProductsPage';
 import ProducersPage from './pages/ProducersPage';
+import ProfilesPage from './pages/ProfilesPage';
 import InquiriesPage from './pages/InquiriesPage';
 import CertificationsPage from './pages/CertificationsPage';
 import EventsPage from './pages/EventsPage';
@@ -23,6 +24,7 @@ export default function App() {
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="producers" element={<ProducersPage />} />
+            <Route path="profiles" element={<ProfilesPage />} />
             <Route path="inquiries" element={<InquiriesPage />} />
             <Route path="certifications" element={<CertificationsPage />} />
             <Route path="events" element={<EventsPage />} />
