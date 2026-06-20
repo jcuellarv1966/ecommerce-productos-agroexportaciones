@@ -32,6 +32,7 @@ const formatTeamMember = (data) => {
     photo: member.photo_initials,
     color: member.color_class,
     slug: member.slug || slugify(member.name),
+    avatar_url: member.avatar_url || null,
   }));
 };
 
@@ -43,6 +44,7 @@ const formatMemberFull = (row, education, experience, skills, achievements, inte
   role: row.role,
   photo: row.photo_initials,
   color: row.color_class,
+  avatar_url: row.avatar_url || null,
   slug: row.slug || slugify(row.name),
   email: row.email,
   phone: row.phone,

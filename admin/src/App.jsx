@@ -12,6 +12,7 @@ import EventsPage from './pages/EventsPage';
 import DocumentsPage from './pages/DocumentsPage';
 import NewsPage from './pages/NewsPage';
 import UsersPage from './pages/UsersPage';
+import TeamPage from './pages/TeamPage';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="products" element={<ProductsPage />} />
             <Route path="producers" element={<ProducersPage />} />
             <Route path="profiles" element={<ProfilesPage />} />
+            <Route path="team" element={<TeamPage />} />
             <Route path="inquiries" element={<InquiriesPage />} />
             <Route path="certifications" element={<CertificationsPage />} />
             <Route path="events" element={<EventsPage />} />

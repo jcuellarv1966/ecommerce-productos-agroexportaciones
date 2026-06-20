@@ -264,6 +264,93 @@ export const profilesService = {
 };
 
 // ============================================================
+// Team Members
+// ============================================================
+export const teamMembersService = {
+  getAll: () => fetchAll('team_members', { orderBy: 'sort_order', ascending: true }),
+  getById: (id) => fetchById('team_members', id),
+  create: (data) => createRow('team_members', data),
+  update: (id, data) => updateRow('team_members', id, data),
+  delete: (id) => deleteRow('team_members', id),
+  count: () => countRows('team_members'),
+};
+
+// ============================================================
+// Team Member Education
+// ============================================================
+export const teamEducationService = {
+  getByMember: (memberId) =>
+    fetchAll('team_member_education', {
+      filters: { member_id: memberId },
+      orderBy: 'sort_order',
+      ascending: true,
+    }),
+  create: (data) => createRow('team_member_education', data),
+  update: (id, data) => updateRow('team_member_education', id, data),
+  delete: (id) => deleteRow('team_member_education', id),
+};
+
+// ============================================================
+// Team Member Experience
+// ============================================================
+export const teamExperienceService = {
+  getByMember: (memberId) =>
+    fetchAll('team_member_experience', {
+      filters: { member_id: memberId },
+      orderBy: 'sort_order',
+      ascending: true,
+    }),
+  create: (data) => createRow('team_member_experience', data),
+  update: (id, data) => updateRow('team_member_experience', id, data),
+  delete: (id) => deleteRow('team_member_experience', id),
+};
+
+// ============================================================
+// Team Member Skills
+// ============================================================
+export const teamSkillsService = {
+  getByMember: (memberId) =>
+    fetchAll('team_member_skills', {
+      filters: { member_id: memberId },
+      orderBy: 'sort_order',
+      ascending: true,
+    }),
+  create: (data) => createRow('team_member_skills', data),
+  update: (id, data) => updateRow('team_member_skills', id, data),
+  delete: (id) => deleteRow('team_member_skills', id),
+};
+
+// ============================================================
+// Team Member Achievements
+// ============================================================
+export const teamAchievementsService = {
+  getByMember: (memberId) =>
+    fetchAll('team_member_achievements', {
+      filters: { member_id: memberId },
+      orderBy: 'sort_order',
+      ascending: true,
+    }),
+  create: (data) => createRow('team_member_achievements', data),
+  update: (id, data) => updateRow('team_member_achievements', id, data),
+  delete: (id) => deleteRow('team_member_achievements', id),
+};
+
+// ============================================================
+// Team Member Interests
+// ============================================================
+export const teamInterestsService = {
+  getByMember: (memberId) =>
+    fetchAll('team_member_interests', {
+      filters: { member_id: memberId },
+      orderBy: 'sort_order',
+      ascending: true,
+    }),
+  create: (data) => createRow('team_member_interests', data),
+  update: (id, data) => updateRow('team_member_interests', id, data),
+  delete: (id) => deleteRow('team_member_interests', id),
+};
+
+// ============================================================
 // Dashboard Stats
 // ============================================================
 export const dashboardService = {

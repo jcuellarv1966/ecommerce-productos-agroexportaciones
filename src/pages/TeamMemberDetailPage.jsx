@@ -62,9 +62,13 @@ export default function TeamMemberDetailPage() {
             <ArrowLeft className="h-4 w-4" /> Volver al equipo
           </button>
           <div className="flex flex-col md:flex-row items-start gap-6">
-            <div className={`${member.color} w-24 h-24 rounded-full flex items-center justify-center text-white font-display font-bold text-3xl shrink-0`}>
-              {member.photo}
-            </div>
+            {member.avatar_url ? (
+              <img src={member.avatar_url} alt={member.name} className="w-24 h-24 rounded-full object-cover shrink-0 border-2 border-white/20 shadow-md" />
+            ) : (
+              <div className={`${member.color} w-24 h-24 rounded-full flex items-center justify-center text-white font-display font-bold text-3xl shrink-0`}>
+                {member.photo}
+              </div>
+            )}
             <div className="flex-1">
               <div className="badge-secondary mb-3 inline-block">Miembro del equipo</div>
               <h1 className="font-display font-bold text-3xl md:text-4xl text-balance leading-tight">{member.name}</h1>
