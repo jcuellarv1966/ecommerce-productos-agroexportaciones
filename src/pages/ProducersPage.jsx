@@ -31,30 +31,75 @@ export default function ProducersPage() {
       try {
         setLoading(true);
         
-        // Obtener productores desde Supabase
+        // Obtener productores desde Supabase (tabla producers directamente)
         const { data: producersData, error: producersError } = await supabase
-          .from('v_producers')
-          .select('*');
+          .from('producers')
+          .select('id, farm_name, zone, logo_url, hectares, is_active')
+          .eq('is_active', true);
         if (producersError) throw producersError;
+
+        // Fetch product counts and certifications for each producer
+        const producerIds = (producersData || []).map(p => p.id);
+        let productsByProducer = new Map();
+        let certsByProducer = new Map();
+
+        if (producerIds.length > 0) {
+          const { data: allProducts } = await supabase
+            .from('products')
+            .select('id, producer_id, monthly_volume, name, is_active')
+            .eq('is_active', true)
+            .in('producer_id', producerIds);
+
+          (allProducts || []).forEach(p => {
+            const existing = productsByProducer.get(p.producer_id) || { count: 0, volume: 0, names: [] };
+            existing.count += 1;
+            existing.volume += Number(p.monthly_volume) || 0;
+            existing.names.push(p.name);
+            productsByProducer.set(p.producer_id, existing);
+          });
+
+          const prodIds = (allProducts || []).map(p => p.id).filter(Boolean);
+          if (prodIds.length > 0) {
+            const { data: certsData } = await supabase
+              .from('product_certifications')
+              .select('product_id, certifications(name)')
+              .in('product_id', prodIds);
+
+            const producerProductMap = new Map();
+            (allProducts || []).forEach(p => {
+              producerProductMap.set(p.id, p.producer_id);
+            });
+            (certsData || []).forEach(c => {
+              const pid = producerProductMap.get(c.product_id);
+              if (pid && c.certifications?.name) {
+                const existing = certsByProducer.get(pid) || new Set();
+                existing.add(c.certifications.name);
+                certsByProducer.set(pid, existing);
+              }
+            });
+          }
+        }
         
-        const formattedProducers = (producersData || []).map(p => ({
-          id: p.id,
-          name: p.producer_name || p.farm_name,
-          location: ZONE_LABELS[p.zone] || p.zone,
-          zone: p.zone,
-          products: Array.isArray(p.products) ? p.products : [],
-          volume: p.total_monthly_volume || 0,
-          certifications: Array.isArray(p.certifications) ? p.certifications : [],
-          founded: p.founded_year,
-          members: p.estimated_members,
-          is_verified: p.is_verified,
-          logo_url: p.logo_url || null,
-          logo: p.producer_name ? String(p.producer_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
-          color: getColorForZone(p.zone),
-          profile_bio: p.profile_bio,
-          hectares: p.hectares,
-          export_since: p.export_since,
-        }));
+        const formattedProducers = (producersData || []).map(p => {
+          const prodInfo = productsByProducer.get(p.id) || { count: 0, volume: 0, names: [] };
+          const certCount = certsByProducer.get(p.id)?.size || 0;
+          return {
+            id: p.id,
+            name: p.farm_name,
+            location: ZONE_LABELS[p.zone] || p.zone,
+            zone: p.zone,
+            products: prodInfo.names || [],
+            volume: prodInfo.volume || 0,
+            certifications: Array.from(certsByProducer.get(p.id) || []),
+            founded: null,
+            members: null,
+            is_verified: true,
+            logo_url: p.logo_url || null,
+            logo: p.farm_name ? String(p.farm_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
+            color: getColorForZone(p.zone),
+            hectares: p.hectares,
+          };
+        });
         setProducers(formattedProducers);
 
         // Obtener KPIs del sector desde Supabase

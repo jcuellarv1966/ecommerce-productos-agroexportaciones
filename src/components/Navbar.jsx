@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Sprout, ChevronDown, Search, UserCircle, LayoutDashboard, LogOut, X, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getAvatarUrl, getDefaultAvatar } from '../lib/cloudinary';
+import { getAvatarUrl } from '../lib/cloudinary';
 
 const NAV = [
   {

@@ -168,7 +168,8 @@ export default function HomePage() {
             featured: p.is_featured,
             origin: producer ? `${producer.farm_name}, ${producer.zone}` : producer?.zone,
           };
-        });setProducts(formattedProducts);
+        });
+        setProducts(formattedProducts);
 
         // 1.5. Obtener KPIs del Hero (transacciones YTD + productores activos)
         try {
@@ -179,8 +180,9 @@ export default function HomePage() {
               .select('total_usd, volume_kg, created_at')
               .gte('created_at', `${currentYear}-01-01`),
             supabase
-              .from('v_producers')
-              .select('id', { count: 'exact' }),
+              .from('producers')
+              .select('id', { count: 'exact', head: true })
+              .eq('is_active', true),
           ]);
 
           if (!txResult.error && txResult.data) {
@@ -252,28 +254,48 @@ export default function HomePage() {
             }));
         };
 
-        // 2. Obtener indicadores de mercado desde vista con cálculos dinámicos
+        // 2. Obtener indicadores de mercado desde tabla products + producers
         try {
           const { data: indicatorsData, error: indicatorsError } = await supabase
-            .from('v_market_indicators')
+            .from('products')
             .select(`
               id,
               name,
               variety,
-              calculated_price_usd_kg,
+              price_usd_kg,
               price_cif_kg,
-              calculated_price_range,
-              calculated_weekly_change,
-              calculated_monthly_volume,
-              zone,
-              farm_name
+              price_range,
+              weekly_change,
+              monthly_volume,
+              producer_id,
+              is_active
             `)
-            .not('calculated_price_usd_kg', 'is', null)
-            .order('calculated_monthly_volume', { ascending: false, nullsLast: true });
+            .eq('is_active', true)
+            .not('price_usd_kg', 'is', null)
+            .order('monthly_volume', { ascending: false, nullsLast: true });
 
           if (!indicatorsError && indicatorsData && indicatorsData.length > 0) {
-            setIndicators(transformToIndicators(indicatorsData));
-            setTopExports(transformToTopExports(indicatorsData));
+            const producerIds = [...new Set(indicatorsData.map(p => p.producer_id).filter(Boolean))];
+            let prodsMap = new Map();
+            if (producerIds.length > 0) {
+              const { data: prods } = await supabase
+                .from('producers')
+                .select('id, farm_name, zone')
+                .in('id', producerIds);
+              prodsMap = new Map((prods || []).map(p => [p.id, p]));
+            }
+
+            const enrichedData = indicatorsData.map(p => {
+              const producer = prodsMap.get(p.producer_id);
+              return {
+                ...p,
+                zone: producer?.zone || '',
+                farm_name: producer?.farm_name || '',
+              };
+            });
+
+            setIndicators(transformToIndicators(enrichedData));
+            setTopExports(transformToTopExports(enrichedData));
           } else if (indicatorsError) {
             console.warn('No se pudo cargar indicadores de Supabase, usando mockData:', indicatorsError.message);
             setIndicators(transformMockIndicators(MOCK_INDICATORS.weekly));

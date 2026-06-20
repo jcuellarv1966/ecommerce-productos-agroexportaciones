@@ -159,34 +159,66 @@ export default function ProductDetailPage() {
     
     const fetchRelated = async () => {
       try {
-        const { data, error } = await supabase
-          .from('v_catalog')
-          .select('id, slug, name, variety, category, description, main_image, price_usd_kg, price_cif_kg, price_range, weekly_change, monthly_volume, is_featured, farm_name, zone')
+        // Query products table directly (v_catalog view may not exist)
+        const { data: relatedData, error: relatedError } = await supabase
+          .from('products')
+          .select(`
+            id, slug, name, variety, category, description,
+            price_usd_kg, price_cif_kg, price_range, weekly_change, monthly_volume,
+            is_featured, producer_id
+          `)
           .eq('category', product.category)
           .neq('id', product.id)
+          .eq('is_active', true)
           .limit(3);
-        if (!error && data) {
-          setRelatedProducts(data.map(p => ({
-            id: p.id,
-            slug: p.slug,
-            name: p.name,
-            variety: p.variety,
-            category: p.category,
-            description: p.description,
-            image: p.main_image,
-            fallback: p.main_image,
-            gallery: p.main_image ? [p.main_image] : [],
-            certifications: [],
-            pricePerKg: { 
-              fob: p.price_usd_kg || 0, 
-              cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0), 
-              range: p.price_range || '' 
-            },
-            weeklyChange: p.weekly_change || 0,
-            monthlyVolume: p.monthly_volume || 0,
-            featured: p.is_featured,
-            origin: p.farm_name ? `${p.farm_name}, ${p.zone}` : p.zone,
-          })));
+
+        if (!relatedError && relatedData) {
+          const relatedIds = relatedData.map(p => p.producer_id).filter(Boolean);
+          let producersMap = new Map();
+          if (relatedIds.length > 0) {
+            const { data: prods } = await supabase
+              .from('producers')
+              .select('id, farm_name, zone')
+              .in('id', relatedIds);
+            producersMap = new Map((prods || []).map(p => [p.id, p]));
+          }
+
+          const relatedProductIds = relatedData.map(p => p.id);
+          let imagesMap = new Map();
+          if (relatedProductIds.length > 0) {
+            const { data: imgs } = await supabase
+              .from('product_images')
+              .select('product_id, url')
+              .in('product_id', relatedProductIds)
+              .eq('position', 0);
+            imagesMap = new Map((imgs || []).map(img => [img.product_id, img.url]));
+          }
+
+          setRelatedProducts(relatedData.map(p => {
+            const producer = producersMap.get(p.producer_id);
+            const mainImage = imagesMap.get(p.id);
+            return {
+              id: p.id,
+              slug: p.slug,
+              name: p.name,
+              variety: p.variety,
+              category: p.category,
+              description: p.description,
+              image: mainImage,
+              fallback: mainImage,
+              gallery: mainImage ? [mainImage] : [],
+              certifications: [],
+              pricePerKg: { 
+                fob: p.price_usd_kg || 0, 
+                cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0), 
+                range: p.price_range || '' 
+              },
+              weeklyChange: p.weekly_change || 0,
+              monthlyVolume: p.monthly_volume || 0,
+              featured: p.is_featured,
+              origin: producer ? `${producer.farm_name}, ${producer.zone}` : producer?.zone,
+            };
+          }));
         }
       } catch (err) {
         console.error('Error fetching related:', err);

@@ -51,15 +51,24 @@ export default function ProducerDetailPage() {
             throw new Error('Productor no encontrado o ID inválido');
           }
         } else {
-          // Fetch real producer details from Supabase
+          // Fetch real producer details from Supabase (producers table directly)
           const { data, error: producerError } = await supabase
-            .from('v_producers')
-            .select('*')
+            .from('producers')
+            .select('id, farm_name, zone, logo_url, banner_url, hectares, is_active')
             .eq('id', id)
+            .eq('is_active', true)
             .single();
             
           if (producerError) throw producerError;
-          producerData = data;
+          producerData = {
+            ...data,
+            producer_name: data.farm_name,
+            founded_year: null,
+            estimated_members: null,
+            total_monthly_volume: 0,
+            products: [],
+            certifications: [],
+          };
         }
         
         if (!producerData) throw new Error('Productor no encontrado');
@@ -80,47 +89,74 @@ export default function ProducerDetailPage() {
 
         let formattedProducts = [];
         if (isUUID) {
-          // Fetch products for this real producer
+          // Fetch products for this real producer (products table, not v_catalog)
           const { data: productsData, error: productsError } = await supabase
-            .from('v_catalog')
-            .select('*')
-            .eq('producer_id', id);
+            .from('products')
+            .select(`
+              id, slug, name, variety, category, description,
+              price_usd_kg, price_cif_kg, price_range, weekly_change, monthly_volume,
+              is_featured, min_order_kg, caliber, packaging
+            `)
+            .eq('producer_id', id)
+            .eq('is_active', true);
           
           if (productsError) throw productsError;
+
+          // Fetch images and certifications
+          const prodIds = (productsData || []).map(p => p.id);
+          let imagesMap = new Map();
+          let certsMap = new Map();
+          if (prodIds.length > 0) {
+            const [imgsResult, certsResult] = await Promise.all([
+              supabase.from('product_images').select('product_id, url').in('product_id', prodIds).eq('position', 0),
+              supabase.from('product_certifications').select('product_id, certifications(name)').in('product_id', prodIds),
+            ]);
+            imagesMap = new Map((imgsResult.data || []).map(img => [img.product_id, img.url]));
+            (certsResult.data || []).forEach(c => {
+              if (c.certifications?.name) {
+                const existing = certsMap.get(c.product_id) || [];
+                existing.push(c.certifications.name);
+                certsMap.set(c.product_id, existing);
+              }
+            });
+          }
           
-          formattedProducts = (productsData || []).map(p => ({
-            id: p.id,
-            slug: p.slug,
-            name: p.name,
-            variety: p.variety,
-            category: p.category,
-            description: p.description,
-            image: p.main_image,
-            fallback: p.main_image,
-            gallery: Array.isArray(p.gallery) ? p.gallery : (p.main_image ? [p.main_image] : []),
-            certifications: p.certifications || [],
-            pricePerKg: { 
-              fob: p.price_usd_kg || 0, 
-              cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0), 
-              range: p.price_range || '' 
-            },
-            weeklyChange: p.weekly_change || 0,
-            monthlyVolume: p.monthly_volume || 0,
-            featured: p.is_featured,
-            origin: p.farm_name ? `${p.farm_name}, ${p.zone}` : p.zone,
-            valley: p.zone,
-            minOrder: p.min_order_kg ? `${p.min_order_kg / 1000} t` : 'Consultar',
-            specs: {
-              calibre: p.caliber,
-              empaque: p.packaging,
-              temperatura: 'Según especificación',
-              vida_util: 'Según especificación',
-              brix: 'Según especificación',
-              contenedor: '40\' Reefer',
-            },
-            incoterms: ['FOB', 'CIF'],
-            paymentTerms: 'LC irrevocable a la vista / 30% anticipo, 70% contra B/L',
-          }));
+          formattedProducts = (productsData || []).map(p => {
+            const mainImage = imagesMap.get(p.id);
+            return {
+              id: p.id,
+              slug: p.slug,
+              name: p.name,
+              variety: p.variety,
+              category: p.category,
+              description: p.description,
+              image: mainImage,
+              fallback: mainImage,
+              gallery: mainImage ? [mainImage] : [],
+              certifications: certsMap.get(p.id) || [],
+              pricePerKg: { 
+                fob: p.price_usd_kg || 0, 
+                cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0), 
+                range: p.price_range || '' 
+              },
+              weeklyChange: p.weekly_change || 0,
+              monthlyVolume: p.monthly_volume || 0,
+              featured: p.is_featured,
+              origin: producerData.farm_name ? `${producerData.farm_name}, ${producerData.zone}` : producerData.zone,
+              valley: producerData.zone,
+              minOrder: p.min_order_kg ? `${p.min_order_kg / 1000} t` : 'Consultar',
+              specs: {
+                calibre: p.caliber,
+                empaque: p.packaging,
+                temperatura: 'Según especificación',
+                vida_util: 'Según especificación',
+                brix: 'Según especificación',
+                contenedor: '40\' Reefer',
+              },
+              incoterms: ['FOB', 'CIF'],
+              paymentTerms: 'LC irrevocable a la vista / 30% anticipo, 70% contra B/L',
+            };
+          });
         } else {
            // Fallback products para mock
            formattedProducts = producerData.products.map((prodName, i) => ({

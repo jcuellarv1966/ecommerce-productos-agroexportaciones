@@ -45,7 +45,7 @@ export default function QuotesPage() {
         // Transacciones con manejo de errores
         try {
           txResult = await supabase
-            .from('v_market_transactions')
+            .from('market_transactions')
             .select('*')
             .order('date', { ascending: false });
         } catch (err) {
@@ -53,11 +53,12 @@ export default function QuotesPage() {
           txResult = { data: null, error: null };
         }
         
-        // Catálogo con manejo de errores
+        // Catálogo con manejo de errores (products table directly)
         try {
           catResult = await supabase
-            .from('v_catalog')
-            .select('*')
+            .from('products')
+            .select('id, slug, name, variety, category, price_usd_kg, price_cif_kg, price_range, weekly_change, monthly_volume, is_active, producer_id, zone')
+            .eq('is_active', true)
             .order('name', { ascending: true });
         } catch (err) {
           console.warn('Catalog query failed, usando mock:', err);

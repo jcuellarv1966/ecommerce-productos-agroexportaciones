@@ -12,26 +12,19 @@ import { supabase } from '../lib/supabase';
  */
 export const getProducers = async (filters = {}) => {
   let query = supabase
-    .from('v_producers')
-    .select('*');
+    .from('producers')
+    .select('id, farm_name, zone, logo_url, hectares, is_active')
+    .eq('is_active', true);
 
   if (filters.zone && filters.zone !== 'todos') {
     query = query.eq('zone', filters.zone);
   }
 
-  if (filters.certification && filters.certification !== 'todos') {
-    query = query.contains('certifications', [filters.certification]);
-  }
-
   if (filters.search) {
-    query = query.ilike('producer_name', `%${filters.search}%`);
+    query = query.ilike('farm_name', `%${filters.search}%`);
   }
 
-  if (filters.featured) {
-    query = query.eq('is_verified', true);
-  }
-
-  const { data, error } = await query.order('total_monthly_volume', { ascending: false });
+  const { data, error } = await query.order('farm_name');
   return { data, error };
 };
 
@@ -41,9 +34,10 @@ export const getProducers = async (filters = {}) => {
  */
 export const getProducerById = async (producerId) => {
   const { data, error } = await supabase
-    .from('v_producers')
-    .select('*')
+    .from('producers')
+    .select('id, farm_name, zone, logo_url, banner_url, hectares, is_active')
     .eq('id', producerId)
+    .eq('is_active', true)
     .single();
   return { data, error };
 };
@@ -54,11 +48,11 @@ export const getProducerById = async (producerId) => {
  */
 export const getProducersByZone = async (zone) => {
   const { data, error } = await supabase
-    .from('v_producers')
-    .select('*')
+    .from('producers')
+    .select('id, farm_name, zone, logo_url, hectares, is_active')
     .eq('zone', zone)
-    .eq('is_verified', true)
-    .order('total_monthly_volume', { ascending: false });
+    .eq('is_active', true)
+    .order('farm_name');
   return { data, error };
 };
 
@@ -68,10 +62,10 @@ export const getProducersByZone = async (zone) => {
  */
 export const getFeaturedProducers = async (limit = 3) => {
   const { data, error } = await supabase
-    .from('v_producers')
-    .select('*')
-    .eq('is_verified', true)
-    .order('total_monthly_volume', { ascending: false })
+    .from('producers')
+    .select('id, farm_name, zone, logo_url, hectares, is_active')
+    .eq('is_active', true)
+    .order('farm_name')
     .limit(limit);
   return { data, error };
 };

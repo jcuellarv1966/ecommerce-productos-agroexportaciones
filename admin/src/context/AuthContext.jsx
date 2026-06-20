@@ -9,37 +9,62 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) fetchProfile(session.user.id);
-      else setLoading(false);
-    }).catch((err) => {
-      console.error('[Auth] Error getting session:', err);
-      setLoading(false);
-    });
+    let mounted = true;
+
+    async function initAuth() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!mounted) return;
+        
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          await fetchProfile(session.user.id);
+        } else {
+          setLoading(false);
+        }
+      } catch (err) {
+        console.error('[Auth] Error getting session:', err);
+        if (mounted) setLoading(false);
+      }
+    }
+
+    initAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      
       setUser(session?.user ?? null);
-      if (session?.user) fetchProfile(session.user.id);
-      else {
+      if (session?.user) {
+        fetchProfile(session.user.id);
+      } else {
         setProfile(null);
         setLoading(false);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   async function fetchProfile(userId) {
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single();
-      setProfile(data);
+        .maybeSingle();
+      
+      if (error) {
+        console.error('Error fetching profile:', error);
+        setProfile(null);
+      } else {
+        setProfile(data);
+      }
     } catch (err) {
       console.error('Error fetching profile:', err);
+      setProfile(null);
     } finally {
       setLoading(false);
     }
@@ -47,12 +72,12 @@ export function AuthProvider({ children }) {
 
   async function signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { data, error };
+    if (error) return { data, error: error.message };
     if (data.user) {
       setUser(data.user);
       await fetchProfile(data.user.id);
     }
-    return { data, error };
+    return { data, error: null };
   }
 
   async function signOut() {
@@ -63,7 +88,7 @@ export function AuthProvider({ children }) {
     }
     setUser(null);
     setProfile(null);
-    setLoading(false);
+    // Don't set loading false here as onAuthStateChange will handle it
   }
 
   async function refreshProfile() {

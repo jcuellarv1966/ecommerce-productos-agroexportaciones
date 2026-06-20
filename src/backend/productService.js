@@ -12,8 +12,14 @@ import { supabase } from '../lib/supabase';
  */
 export const getProducts = async (filters = {}) => {
   let query = supabase
-    .from('v_catalog')
-    .select('*');
+    .from('products')
+    .select(`
+      id, slug, name, category, variety, description,
+      price_usd_kg, price_cif_kg, price_range, min_order_kg,
+      is_featured, weekly_change, monthly_volume,
+      caliber, packaging, season_start, season_end, producer_id
+    `)
+    .eq('is_active', true);
 
   if (filters.category && filters.category !== 'todos') {
     query = query.eq('category', filters.category);
@@ -45,9 +51,15 @@ export const getProducts = async (filters = {}) => {
  */
 export const getProductBySlug = async (slug) => {
   const { data, error } = await supabase
-    .from('v_catalog')
-    .select('*')
+    .from('products')
+    .select(`
+      id, slug, name, category, variety, description,
+      price_usd_kg, price_cif_kg, price_range, min_order_kg,
+      is_featured, weekly_change, monthly_volume,
+      caliber, packaging, season_start, season_end, producer_id
+    `)
     .eq('slug', slug)
+    .eq('is_active', true)
     .single();
   return { data, error };
 };

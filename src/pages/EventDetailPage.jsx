@@ -111,7 +111,7 @@ export default function EventDetailPage() {
                   <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Fecha</div>
                   <div className="text-sm font-medium text-ink mt-0.5">
                     {formatDate(event.date)}
-                    {event.end_date && ` - ${formatDate(event.end_date)}`}
+                    {(event.end_date || event.endDate) && ` - ${formatDate(event.end_date || event.endDate)}`}
                   </div>
                 </div>
               </div>

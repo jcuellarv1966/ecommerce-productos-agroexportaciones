@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { UserCircle, Save, ArrowLeft, Loader2, CheckCircle, AlertCircle, Camera, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { updateMyProfile } from '../backend/authService';
-import { uploadAvatar, getDefaultAvatar } from '../lib/cloudinary';
+import { uploadAvatar } from '../lib/cloudinary';
 
 export default function ProfilePage() {
   const { profile, session, loading: authLoading, refreshProfile } = useAuth();
