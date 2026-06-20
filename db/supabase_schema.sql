@@ -274,6 +274,24 @@ CREATE POLICY "profiles_select_public" ON public.profiles
 CREATE POLICY "profiles_update_own" ON public.profiles
   FOR UPDATE USING (auth.uid() = id);
 
+-- Los admins pueden editar cualquier perfil
+CREATE POLICY "profiles_update_admin" ON public.profiles
+  FOR UPDATE USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+
+-- Los admins pueden eliminar perfiles
+CREATE POLICY "profiles_delete_admin" ON public.profiles
+  FOR DELETE USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+
+-- Los admins pueden insertar perfiles
+CREATE POLICY "profiles_insert_admin" ON public.profiles
+  FOR INSERT WITH CHECK (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+
 -- -------- POLÍTICAS: producers --------
 
 -- El catálogo de productores es visible para todos (público)

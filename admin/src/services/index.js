@@ -26,8 +26,12 @@ async function createRow(table, row) {
 }
 
 async function updateRow(table, id, updates) {
-  const { data, error } = await supabase.from(table).update(updates).eq('id', id).select().single();
-  return { data, error };
+  const { data, error } = await supabase.from(table).update(updates).eq('id', id).select();
+  if (error) return { data: null, error };
+  if (!data || data.length === 0) {
+    return { data: null, error: { message: 'No se pudo actualizar. Verifica que el registro exista y tengas permisos de administrador.' } };
+  }
+  return { data: data[0], error: null };
 }
 
 async function deleteRow(table, id) {
@@ -240,7 +244,18 @@ export const newsService = {
 // Profiles / Users
 // ============================================================
 export const profilesService = {
-  getAll: (filters) => fetchAll('profiles', { select: '*', filters: filters || {} }),
+  getAll: ({ search, ...filters } = {}) => {
+    let query = supabase.from('profiles').select('*');
+    if (search) {
+      query = query.or(`full_name.ilike.%${search}%,company_name.ilike.%${search}%,country.ilike.%${search}%`);
+    }
+    Object.entries(filters || {}).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        query = query.eq(key, value);
+      }
+    });
+    return query.order('created_at', { ascending: false }).then(({ data, error }) => ({ data: data || [], error }));
+  },
   getById: (id) => fetchById('profiles', id),
   create: (data) => createRow('profiles', data),
   update: (id, data) => updateRow('profiles', id, data),

@@ -1,17 +1,19 @@
-import { useState, useEffect } from 'react';
-import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Mail, Phone, MapPin, Calendar, UserCheck } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { profilesService } from '../services';
+import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
 
 const initialForm = {
   full_name: '',
-  email: '',
+  company_name: '',
   phone: '',
   country: '',
   role: 'producer',
   avatar_url: '',
-  is_active: true,
+  bio: '',
+  is_verified: false,
 };
 
 export default function ProfilesPage() {
@@ -22,6 +24,9 @@ export default function ProfilesPage() {
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [previewAvatar, setPreviewAvatar] = useState(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => { loadProfiles(); }, []);
 
@@ -37,13 +42,24 @@ export default function ProfilesPage() {
 
   async function handleCreate() {
     setEditing(null);
-    setForm(initialForm);
+    setForm({ ...initialForm, role: 'producer' });
+    setPreviewAvatar(null);
     setModalOpen(true);
   }
 
   async function handleEdit(profile) {
     setEditing(profile);
-    setForm(profile);
+    setForm({
+      full_name: profile.full_name || '',
+      company_name: profile.company_name || '',
+      phone: profile.phone || '',
+      country: profile.country || '',
+      role: profile.role || 'producer',
+      avatar_url: profile.avatar_url || '',
+      bio: profile.bio || '',
+      is_verified: profile.is_verified ?? false,
+    });
+    setPreviewAvatar(profile.avatar_url || null);
     setModalOpen(true);
   }
 
@@ -61,13 +77,51 @@ export default function ProfilesPage() {
     setSaving(false);
   }
 
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('El archivo debe ser una imagen.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('La imagen no debe superar 5MB.');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const url = await uploadAvatar(file);
+      setPreviewAvatar(url);
+      setForm((f) => ({ ...f, avatar_url: url }));
+    } catch (err) {
+      alert(err.message || 'Error al subir la imagen.');
+    } finally {
+      setUploadingAvatar(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const removeAvatar = () => {
+    setPreviewAvatar(null);
+    setForm((f) => ({ ...f, avatar_url: '' }));
+  };
+
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
     
     const profileData = {
-      ...form,
-      updated_at: new Date().toISOString(),
+      full_name: form.full_name,
+      company_name: form.company_name,
+      phone: form.phone,
+      country: form.country,
+      role: form.role,
+      avatar_url: previewAvatar || '',
+      bio: form.bio,
+      is_verified: form.is_verified,
     };
     
     let error = null;
@@ -81,7 +135,7 @@ export default function ProfilesPage() {
     
     if (error) {
       console.error('[ProfilesPage] Error saving profile:', error);
-      alert('Error al guardar el perfil');
+      alert('Error al guardar el perfil: ' + error.message);
     } else {
       await loadProfiles();
       setModalOpen(false);
@@ -119,7 +173,7 @@ export default function ProfilesPage() {
           </div>
           <div>
             <p className="text-sm font-medium text-ink">{profile.full_name}</p>
-            <p className="text-xs text-ink-muted">{profile.email}</p>
+            <p className="text-xs text-ink-muted">{profile.company_name || 'Sin empresa'}</p>
           </div>
         </div>
       ),
@@ -135,12 +189,22 @@ export default function ProfilesPage() {
       ),
     },
     {
+      key: 'company_name',
+      header: 'Empresa',
+      render: (profile) => (
+        <div className="flex items-center gap-1">
+          <Building2 className="w-3 h-3 text-ink-muted" />
+          <span className="text-sm">{profile.company_name || '-'}</span>
+        </div>
+      ),
+    },
+    {
       key: 'country',
       header: 'País',
       render: (profile) => (
         <div className="flex items-center gap-1">
           <MapPin className="w-3 h-3 text-ink-muted" />
-          <span className="text-sm">{profile.country}</span>
+          <span className="text-sm">{profile.country || '-'}</span>
         </div>
       ),
     },
@@ -150,17 +214,17 @@ export default function ProfilesPage() {
       render: (profile) => (
         <div className="flex items-center gap-1">
           <Phone className="w-3 h-3 text-ink-muted" />
-          <span className="text-sm">{profile.phone}</span>
+          <span className="text-sm">{profile.phone || '-'}</span>
         </div>
       ),
     },
     {
-      key: 'is_active',
-      header: 'Estado',
+      key: 'is_verified',
+      header: 'Verificado',
       render: (profile) => (
-        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${profile.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-          <UserCheck className="w-3 h-3" />
-          {profile.is_active ? 'Activo' : 'Inactivo'}
+        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${profile.is_verified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+          <CheckCircle className="w-3 h-3" />
+          {profile.is_verified ? 'Verificado' : 'Pendiente'}
         </span>
       ),
     },
@@ -217,19 +281,19 @@ export default function ProfilesPage() {
         </button>
       </div>
 
-      {/* Search */}
-      <div className="bg-white rounded-xl border border-line p-4">
-        <div className="relative">
-          <input
-            type="text"
-            placeholder="Buscar perfiles por nombre, email o país..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-          />
-          <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
-        </div>
-      </div>
+       {/* Search */}
+       <div className="bg-white rounded-xl border border-line p-4">
+         <div className="relative">
+           <input
+             type="text"
+             placeholder="Buscar perfiles por nombre, empresa o país..."
+             value={searchTerm}
+             onChange={(e) => setSearchTerm(e.target.value)}
+             className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+           />
+           <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
+         </div>
+       </div>
 
       {/* Data Table */}
       {loading ? (
@@ -249,25 +313,131 @@ export default function ProfilesPage() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? 'Editar Perfil' : 'Nuevo Perfil'}
-        form={form}
-        setForm={setForm}
         onSubmit={handleSubmit}
-        saving={saving}
-        fields={
-          [
-            { name: 'full_name', label: 'Nombre Completo', required: true, icon: Users },
-            { name: 'email', label: 'Email', required: true, type: 'email', icon: Mail },
-            { name: 'phone', label: 'Teléfono', icon: Phone },
-            { name: 'country', label: 'País', icon: MapPin },
-            { name: 'role', label: 'Rol', required: true, type: 'select', options: [
-              { value: 'producer', label: 'Productor' },
-              { value: 'admin', label: 'Administrador' },
-              { value: 'buyer', label: 'Comprador' },
-            ], icon: Shield },
-            { name: 'is_active', label: 'Activo', type: 'checkbox', icon: UserCheck },
-          ]
-        }
-      />
+        loading={saving}
+      >
+        <div className="space-y-4">
+          <div className="flex items-center gap-4 mb-2">
+            <div className="relative">
+              {previewAvatar ? (
+                <img
+                  src={getAvatarUrl(previewAvatar)}
+                  alt={form.full_name || 'Avatar'}
+                  className="w-16 h-16 rounded-full object-cover border-2 border-primary"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl border border-primary/20">
+                  {form.full_name?.charAt(0) || 'A'}
+                </div>
+              )}
+              <label
+                htmlFor="profile-avatar-upload"
+                className="absolute bottom-0 right-0 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow cursor-pointer hover:bg-bg-subtle transition-colors border border-border"
+                title="Cambiar avatar"
+              >
+                {uploadingAvatar ? (
+                  <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
+                ) : (
+                  <Camera className="h-3.5 w-3.5 text-primary" />
+                )}
+                <input
+                  ref={fileInputRef}
+                  id="profile-avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                  disabled={uploadingAvatar || saving}
+                />
+              </label>
+              {previewAvatar && (
+                <button
+                  type="button"
+                  onClick={removeAvatar}
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
+                  title="Eliminar avatar"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-medium text-ink">{form.full_name || 'Sin nombre'}</p>
+              <p className="text-xs text-ink-muted">{getRoleLabel(form.role)}</p>
+            </div>
+          </div>
+          <div>
+            <label className="admin-label">Nombre Completo *</label>
+            <input
+              className="admin-input"
+              value={form.full_name}
+              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+              required
+            />
+          </div>
+          <div>
+            <label className="admin-label">Empresa</label>
+            <input
+              className="admin-input"
+              value={form.company_name}
+              onChange={(e) => setForm({ ...form, company_name: e.target.value })}
+              placeholder="Nombre de la empresa"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Teléfono</label>
+            <input
+              className="admin-input"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="+51 999 999 999"
+            />
+          </div>
+          <div>
+            <label className="admin-label">País</label>
+            <input
+              className="admin-input"
+              value={form.country}
+              onChange={(e) => setForm({ ...form, country: e.target.value })}
+              placeholder="Perú"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Rol *</label>
+            <select
+              className="admin-input"
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              required
+            >
+              <option value="producer">Productor</option>
+              <option value="admin">Administrador</option>
+              <option value="buyer">Comprador</option>
+            </select>
+          </div>
+          <div>
+            <label className="admin-label">Biografía</label>
+            <textarea
+              className="admin-input min-h-[80px]"
+              value={form.bio}
+              onChange={(e) => setForm({ ...form, bio: e.target.value })}
+              placeholder="Descripción breve del productor o empresa"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="is_verified"
+              checked={form.is_verified}
+              onChange={(e) => setForm({ ...form, is_verified: e.target.checked })}
+              className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20"
+            />
+            <label htmlFor="is_verified" className="text-sm font-medium text-ink cursor-pointer">
+              Verificado
+            </label>
+          </div>
+        </div>
+      </CRUDModal>
     </div>
   );
 }
