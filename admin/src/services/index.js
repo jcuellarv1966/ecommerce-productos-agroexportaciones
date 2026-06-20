@@ -172,7 +172,7 @@ export const productProducersService = {
 // Producers
 // ============================================================
 export const producersService = {
-  getAll: (filters) => fetchAll('producers', { select: '*, profiles(full_name, country, role)', filters: filters || {} }),
+  getAll: (filters) => fetchAll('producers', { select: '*, profiles(full_name, country, role, avatar_url)', filters: filters || {} }),
   getById: (id) => fetchById('producers', id, '*, profiles(*)'),
   create: (data) => createRow('producers', data),
   update: (id, data) => updateRow('producers', id, data),

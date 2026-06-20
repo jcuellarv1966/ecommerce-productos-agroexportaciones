@@ -166,17 +166,24 @@ export default function ProfilesPage() {
     {
       key: 'full_name',
       header: 'Nombre',
-      render: (profile) => (
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-            <Users className="w-4 h-4 text-primary" />
+      render: (profile) => {
+        const avatarUrl = profile.avatar_url;
+        return (
+          <div className="flex items-center gap-3">
+            {avatarUrl ? (
+              <img src={getAvatarUrl(avatarUrl)} alt={profile.full_name} className="w-9 h-9 rounded-full object-cover shadow-sm" />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
+                {profile.full_name?.charAt(0) || '?'}
+              </div>
+            )}
+            <div>
+              <p className="text-sm font-medium text-ink">{profile.full_name}</p>
+              <p className="text-xs text-ink-muted">{profile.company_name || 'Sin empresa'}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-medium text-ink">{profile.full_name}</p>
-            <p className="text-xs text-ink-muted">{profile.company_name || 'Sin empresa'}</p>
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       key: 'role',

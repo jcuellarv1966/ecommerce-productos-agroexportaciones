@@ -155,7 +155,30 @@ export default function ProducersPage() {
   };
 
   const columns = [
-    { header: 'Finca', accessor: 'farm_name', render: (r) => <span className="font-semibold text-ink">{r.farm_name}</span> },
+    {
+      header: 'Productor',
+      accessor: 'farm_name',
+      render: (r) => {
+        const avatarUrl = r.logo_url || r.profiles?.avatar_url;
+        return (
+          <div className="flex items-center gap-3">
+            {avatarUrl ? (
+              <img src={getAvatarUrl(avatarUrl)} alt={r.farm_name} className="w-9 h-9 rounded-full object-cover shadow-sm" />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
+                {r.farm_name?.charAt(0) || 'P'}
+              </div>
+            )}
+            <div>
+              <p className="font-semibold text-ink">{r.farm_name}</p>
+              {r.profiles?.full_name && (
+                <p className="text-xs text-ink-muted">{r.profiles.full_name}</p>
+              )}
+            </div>
+          </div>
+        );
+      },
+    },
     { header: 'Zona', accessor: 'zone', render: (r) => <span className="admin-badge-primary">{r.zone?.replace(/_/g, ' ')}</span> },
     { header: 'Hectáreas', accessor: 'hectares' },
     { header: 'Exporta desde', accessor: 'export_since' },
