@@ -260,11 +260,11 @@ export default function HomePage() {
               id,
               name,
               variety,
-              calculated_price_usd_kg AS price_usd_kg,
+              calculated_price_usd_kg,
               price_cif_kg,
-              calculated_price_range AS price_range,
-              calculated_weekly_change AS weekly_change,
-              calculated_monthly_volume AS monthly_volume,
+              calculated_price_range,
+              calculated_weekly_change,
+              calculated_monthly_volume,
               zone,
               farm_name
             `)

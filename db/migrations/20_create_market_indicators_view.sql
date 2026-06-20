@@ -131,11 +131,6 @@ ORDER BY
 
 COMMENT ON VIEW public.v_market_indicators IS 'Vista de indicadores de mercado con cálculos dinámicos: precio promedio, volumen mensual, cambio semanal y rango de precios desde transacciones reales.';
 
--- 2. Crear índices para mejorar el rendimiento
-CREATE INDEX IF NOT EXISTS idx_v_market_indicators_volume ON public.v_market_indicators(calculated_monthly_volume DESC);
-CREATE INDEX IF NOT EXISTS idx_v_market_indicators_price ON public.v_market_indicators(calculated_price_usd_kg);
-CREATE INDEX IF NOT EXISTS idx_v_market_indicators_change ON public.v_market_indicators(calculated_weekly_change);
-
 -- 3. Poblar datos de ejemplo para productos sin transacciones aún
 UPDATE public.products 
 SET 
