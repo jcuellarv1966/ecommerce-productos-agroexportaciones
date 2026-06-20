@@ -53,11 +53,11 @@ export default function QuotesPage() {
           txResult = { data: null, error: null };
         }
         
-        // Catálogo con manejo de errores (products table directly)
+        // Catálogo con manejo de errores (vista v_market_indicators que incluye zone desde productores)
         try {
           catResult = await supabase
-            .from('products')
-            .select('id, slug, name, variety, category, price_usd_kg, price_cif_kg, price_range, weekly_change, monthly_volume, is_active, producer_id, zone')
+            .from('v_market_indicators')
+            .select('id, slug, name, variety, category, price_usd_kg, price_cif_kg, price_range, calculated_weekly_change, calculated_monthly_volume, is_active, producer_id, zone')
             .eq('is_active', true)
             .order('name', { ascending: true });
         } catch (err) {
@@ -82,7 +82,7 @@ export default function QuotesPage() {
               label: p.name,
               value: p.price_usd_kg || 0,
               unit: 'USD/kg',
-              change: p.weekly_change || 0,
+              change: p.calculated_weekly_change || 0,
               range: p.price_range || '0.00 - 0.00'
             }));
             setIndicators(mappedIndicators);
@@ -272,8 +272,8 @@ export default function QuotesPage() {
               <MarketTable data={catalogProducts.map(p => ({
                 ...p,
                 origin: p.zone,
-                weeklyChange: Number(p.weekly_change) || 0,
-                monthlyVolume: Number(p.monthly_volume) || 0,
+                weeklyChange: Number(p.calculated_weekly_change) || 0,
+                monthlyVolume: Number(p.calculated_monthly_volume) || 0,
                 pricePerKg: { 
                   fob: Number(p.price_usd_kg) || 0, 
                   cif: Number(p.price_cif_kg) || 0, 
