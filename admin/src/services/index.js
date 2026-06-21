@@ -374,7 +374,6 @@ export const dashboardService = {
       products: products.count,
       producers: producers.count,
       inquiries: inquiries.count,
-      users: profiles.count,
       profiles: profiles.count,
       team: teamMembers.count,
       events: events.count,

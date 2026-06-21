@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, Users, MessageSquare, UserCheck, UserCircle, Users2, Calendar, Newspaper, TrendingUp, Clock, ArrowRight } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, TrendingUp, Clock, ArrowRight } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { BarChartWidget, LineChartWidget, PieChartWidget } from '../components/Dashboard/Charts';
 import { dashboardService } from '../services';
@@ -21,7 +21,7 @@ const statusLabels = {
 };
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, users: 0, profiles: 0, team: 0, events: 0, news: 0 });
+  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -80,6 +80,8 @@ export default function DashboardPage() {
           icon={UserCircle}
           color="blue"
           to="/profiles"
+          change={5}
+          changeType="up"
         />
         <StatsCard
           title="Equipo"
@@ -87,6 +89,8 @@ export default function DashboardPage() {
           icon={Users2}
           color="teal"
           to="/team"
+          change={3}
+          changeType="up"
         />
         <StatsCard
           title="Eventos"
@@ -94,6 +98,8 @@ export default function DashboardPage() {
           icon={Calendar}
           color="indigo"
           to="/events"
+          change={8}
+          changeType="up"
         />
         <StatsCard
           title="Noticias"
@@ -101,6 +107,8 @@ export default function DashboardPage() {
           icon={Newspaper}
           color="red"
           to="/news"
+          change={2}
+          changeType="up"
         />
         <StatsCard
           title="Consultas"
@@ -111,15 +119,7 @@ export default function DashboardPage() {
           color="green"
           to="/inquiries"
         />
-        <StatsCard
-          title="Usuarios"
-          value={stats.users}
-          change={15}
-          changeType="up"
-          icon={UserCheck}
-          color="orange"
-          to="/users"
-        />
+
       </div>
 
       {/* Recent Inquiries */}
