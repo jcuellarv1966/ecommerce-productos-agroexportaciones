@@ -850,7 +850,7 @@ export default function HomePage() {
             </a>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {events.slice(0, 4).map(ev => (
+            {events.map(ev => (
               <Link key={ev.id} to={`/events/${ev.slug}`} className="card overflow-hidden group flex flex-col">
                 <div className="relative h-36 bg-stone-100">
                   <SafeImage src={ev.image} alt={ev.name} fallback={ev.fallback} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
