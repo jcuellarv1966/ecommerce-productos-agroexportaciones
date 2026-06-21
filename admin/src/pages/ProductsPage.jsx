@@ -376,14 +376,14 @@ export default function ProductsPage() {
             <label className="admin-label text-sm">Imagen del Producto</label>
             <div className="flex items-start gap-4">
               <div className="relative">
-                {previewImage ? (
+                {(galleryImages[0]?.url || previewImage) ? (
                   <img
-                    src={getProductImageUrl(previewImage)}
+                    src={getProductImageUrl(galleryImages[0]?.url || previewImage)}
                     alt="Preview"
                     className="w-24 h-24 rounded-lg object-cover border border-border"
                     onError={(e) => {
                       e.target.onerror = null;
-                      setPreviewImage(null);
+                      if (!galleryImages[0]?.url) setPreviewImage(null);
                     }}
                   />
                 ) : (
@@ -396,7 +396,7 @@ export default function ProductsPage() {
                     <Loader2 className="w-5 h-5 text-primary animate-spin" />
                   </div>
                 )}
-                {previewImage && !uploadingImage && (
+                {(galleryImages[0]?.url || previewImage) && !uploadingImage && (
                   <button
                     type="button"
                     onClick={removeImage}

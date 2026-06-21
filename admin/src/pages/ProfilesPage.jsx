@@ -312,6 +312,7 @@ export default function ProfilesPage() {
           columns={columns}
           data={profiles}
           emptyMessage="No hay perfiles disponibles"
+          actions={false}
         />
       )}
 
