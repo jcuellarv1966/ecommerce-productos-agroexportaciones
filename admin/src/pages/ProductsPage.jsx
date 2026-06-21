@@ -31,7 +31,6 @@ export default function ProductsPage() {
   const [selectedProducers, setSelectedProducers] = useState([]);
   const [viewerImage, setViewerImage] = useState(null);
   const [viewerIndex, setViewerIndex] = useState(0);
-  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const fileInputRef = useRef(null);
   const galleryFileInputRef = useRef(null);
 
@@ -112,7 +111,6 @@ export default function ProductsPage() {
     setGalleryImages([]);
     setSelectedCertifications([]);
     setSelectedProducers([]);
-    setSlugManuallyEdited(false);
     setModalOpen(true);
   }
 
@@ -139,7 +137,6 @@ export default function ProductsPage() {
       price_cif_kg: row.price_cif_kg || '',
       price_range: row.price_range || '',
     });
-    setSlugManuallyEdited(false);
     const images = row.product_images;
     const existingImage = Array.isArray(images)
       ? images.find((img) => img.position === 0)
@@ -531,10 +528,7 @@ export default function ProductsPage() {
               value={form.name} 
               onChange={(e) => {
                 const newName = e.target.value;
-                setForm((prev) => ({ ...prev, name: newName }));
-                if (!editing && !slugManuallyEdited) {
-                  setForm((prev) => ({ ...prev, slug: generateSlug(newName) }));
-                }
+                setForm((prev) => ({ ...prev, name: newName, slug: generateSlug(newName) }));
               }} 
               required 
               placeholder="Ej: Palta Hass"
@@ -543,13 +537,11 @@ export default function ProductsPage() {
           <div>
             <label className="admin-label text-sm">Slug</label>
             <input 
-              className="admin-input text-sm" 
+              className="admin-input text-sm bg-bg-subtle cursor-not-allowed" 
               value={form.slug} 
-              onChange={(e) => {
-                setForm((prev) => ({ ...prev, slug: e.target.value }));
-                setSlugManuallyEdited(true);
-              }} 
+              readOnly
               placeholder="ej: palta-hass"
+              tabIndex={-1}
             />
           </div>
           <div>

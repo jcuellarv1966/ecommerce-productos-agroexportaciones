@@ -72,6 +72,23 @@ export default function TeamPage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef(null);
 
+  const generateSlug = (text) => {
+    return text
+      .toLowerCase()
+      .trim()
+      .replace(/[áàäâ]/g, 'a')
+      .replace(/[éèëê]/g, 'e')
+      .replace(/[íìïî]/g, 'i')
+      .replace(/[óòöô]/g, 'o')
+      .replace(/[úùüû]/g, 'u')
+      .replace(/[ñ]/g, 'n')
+      .replace(/[ç]/g, 'c')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  };
+
   const [expandedSub, setExpandedSub] = useState('');
 
   useEffect(() => { loadMembers(); }, []);
@@ -443,7 +460,10 @@ export default function TeamPage() {
               <input
                 className="admin-input"
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value, photo_initials: e.target.value ? e.target.value.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() : '' })}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setForm((prev) => ({ ...prev, name: val, photo_initials: val ? val.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() : '', slug: generateSlug(val) }));
+                }}
                 required
               />
             </div>
@@ -453,7 +473,7 @@ export default function TeamPage() {
             </div>
             <div>
               <label className="admin-label">Slug</label>
-              <input className="admin-input" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="nombre-apellido" />
+              <input className="admin-input bg-bg-subtle cursor-not-allowed" value={form.slug} readOnly tabIndex={-1} placeholder="nombre-apellido" />
             </div>
             <div>
               <label className="admin-label">Iniciales</label>

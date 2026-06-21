@@ -19,6 +19,23 @@ export default function EventsPage() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef(null);
 
+  const generateSlug = (text) => {
+    return text
+      .toLowerCase()
+      .trim()
+      .replace(/[áàäâ]/g, 'a')
+      .replace(/[éèëê]/g, 'e')
+      .replace(/[íìïî]/g, 'i')
+      .replace(/[óòöô]/g, 'o')
+      .replace(/[úùüû]/g, 'u')
+      .replace(/[ñ]/g, 'n')
+      .replace(/[ç]/g, 'c')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  };
+
   useEffect(() => { loadEvents(); }, []);
 
   async function loadEvents() {
@@ -224,11 +241,14 @@ export default function EventsPage() {
             </div>
             <div>
               <label className="admin-label">Slug</label>
-              <input className="admin-input" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
+              <input className="admin-input bg-bg-subtle cursor-not-allowed" value={form.slug} readOnly tabIndex={-1} />
             </div>
             <div>
               <label className="admin-label">Organizador</label>
-              <input className="admin-input" value={form.organizer} onChange={(e) => setForm({ ...form, organizer: e.target.value })} />
+              <input className="admin-input" value={form.organizer} onChange={(e) => {
+                const val = e.target.value;
+                setForm((prev) => ({ ...prev, organizer: val, slug: generateSlug(val) }));
+              }} />
             </div>
             <div className="col-span-2">
               <label className="admin-label">Ubicación</label>
