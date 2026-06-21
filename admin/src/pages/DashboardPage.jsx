@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, Users, MessageSquare, UserCheck, TrendingUp, Clock, ArrowRight } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCheck, UserCircle, Users2, Calendar, Newspaper, TrendingUp, Clock, ArrowRight } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { BarChartWidget, LineChartWidget, PieChartWidget } from '../components/Dashboard/Charts';
 import { dashboardService } from '../services';
@@ -21,7 +21,7 @@ const statusLabels = {
 };
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, users: 0 });
+  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, users: 0, profiles: 0, team: 0, events: 0, news: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -63,6 +63,7 @@ export default function DashboardPage() {
           changeType="up"
           icon={Package}
           color="purple"
+          to="/products"
         />
         <StatsCard
           title="Productores"
@@ -71,6 +72,35 @@ export default function DashboardPage() {
           changeType="up"
           icon={Users}
           color="pink"
+          to="/producers"
+        />
+        <StatsCard
+          title="Perfiles"
+          value={stats.profiles}
+          icon={UserCircle}
+          color="blue"
+          to="/profiles"
+        />
+        <StatsCard
+          title="Equipo"
+          value={stats.team}
+          icon={Users2}
+          color="teal"
+          to="/team"
+        />
+        <StatsCard
+          title="Eventos"
+          value={stats.events}
+          icon={Calendar}
+          color="indigo"
+          to="/events"
+        />
+        <StatsCard
+          title="Noticias"
+          value={stats.news}
+          icon={Newspaper}
+          color="red"
+          to="/news"
         />
         <StatsCard
           title="Consultas"
@@ -79,6 +109,7 @@ export default function DashboardPage() {
           changeType="down"
           icon={MessageSquare}
           color="green"
+          to="/inquiries"
         />
         <StatsCard
           title="Usuarios"
@@ -87,6 +118,7 @@ export default function DashboardPage() {
           changeType="up"
           icon={UserCheck}
           color="orange"
+          to="/users"
         />
       </div>
 

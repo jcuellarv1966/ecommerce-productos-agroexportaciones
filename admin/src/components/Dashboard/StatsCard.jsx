@@ -1,10 +1,15 @@
 import { TrendingUp, TrendingDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const colorMap = {
   purple: 'bg-primary/10',
   pink: 'bg-accent/10',
   green: 'bg-success/10',
   orange: 'bg-warning/10',
+  blue: 'bg-blue-100',
+  teal: 'bg-teal-100',
+  indigo: 'bg-indigo-100',
+  red: 'bg-red-100',
 };
 
 const iconBgMap = {
@@ -12,6 +17,10 @@ const iconBgMap = {
   pink: 'bg-accent',
   green: 'bg-success',
   orange: 'bg-warning',
+  blue: 'bg-blue-500',
+  teal: 'bg-teal-500',
+  indigo: 'bg-indigo-500',
+  red: 'bg-red-500',
 };
 
 const iconColorMap = {
@@ -19,11 +28,15 @@ const iconColorMap = {
   pink: 'text-white',
   green: 'text-white',
   orange: 'text-white',
+  blue: 'text-white',
+  teal: 'text-white',
+  indigo: 'text-white',
+  red: 'text-white',
 };
 
-export default function StatsCard({ title, value, change, changeType = 'up', icon: Icon, color = 'purple' }) {
-  return (
-    <div className="admin-card-hover relative overflow-hidden animate-fade-in group">
+export default function StatsCard({ title, value, change, changeType = 'up', icon: Icon, color = 'purple', to }) {
+  const content = (
+    <div className="admin-card-hover relative overflow-hidden animate-fade-in group cursor-pointer">
       <div className={`absolute top-0 left-0 w-full h-1 ${iconBgMap[color]}`} />
       
       <div className="flex items-start justify-between">
@@ -49,4 +62,10 @@ export default function StatsCard({ title, value, change, changeType = 'up', ico
       </div>
     </div>
   );
+
+  if (to) {
+    return <Link to={to}>{content}</Link>;
+  }
+
+  return content;
 }
