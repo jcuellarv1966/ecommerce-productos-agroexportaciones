@@ -249,7 +249,7 @@ export default function AboutPage() {
                 <div className="relative h-40 bg-stone-100">
                   <SafeImage src={ev.image} alt={ev.name} fallback={ev.fallback} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/95 backdrop-blur text-2xs font-mono font-semibold text-ink shadow-sm">
-                    {formatDate(ev.date)}{ev.endDate ? ` → ${formatDate(ev.endDate)}` : ''}
+                    {formatDate(ev.date)}{(ev.end_date || ev.endDate) ? ` → ${formatDate(ev.end_date || ev.endDate)}` : ''}
                   </div>
                   {ev.featured && (
                     <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-secondary text-ink text-2xs font-bold shadow-sm">

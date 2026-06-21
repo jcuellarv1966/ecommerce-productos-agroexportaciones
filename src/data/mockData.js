@@ -816,6 +816,7 @@ export const EVENTS = [
     image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80',
     featured: true,
+    description: 'Expoalimentaria es la feria más importante de América Latina para el sector de alimentos, bebidas y agroindustria. Organizada por ADEX, reúne a más de 500 expositores y 12 000 compradores internacionales en busca de productos de alta calidad. Es el escenario ideal para que los productores peruanos muestren su oferta exportable, establezcan alianzas estratégicas y accedan a nuevos mercados globales. El evento cuenta con ruedas de negocio, conferencias magistrales y espacios de networking especializados por sectores como superfoods, frescos, procesados y bebidas.',
   },
   {
     id: 'e2',
@@ -829,6 +830,7 @@ export const EVENTS = [
     sector: 'Frutas · Hortalizas frescas',
     image: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80',
+    description: 'Fruit Logistica es el congreso mundial líder para el comercio de frutas y hortalizas frescas. Cada año, Messe Berlin congrega a más de 3 000 expositores de 90+ países y a 70 000 visitantes profesionales de toda la cadena de valor: producción, logística, comercialización y tecnología. Es la plataforma imprescindible para los exportadores peruanos que buscan conectar con importadores europeos, conocer innovaciones en postcosecha y empaque, y posicionar sus marcas en el mercado más exigente del mundo.',
   },
   {
     id: 'e3',
@@ -842,6 +844,7 @@ export const EVENTS = [
     sector: 'Frutas · Cadena de frío Asia-Pacífico',
     image: 'https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80',
+    description: 'Asia Fruit Logistica es la feria líder para el comercio de frutas y hortalizas frescas en la región Asia-Pacífico. Con sede en Hong Kong, el evento conecta a productores y exportadores con compradores de China, India, Japón, Corea del Sur y el Sudeste Asiático. Para el agro peruano, Asia representa el mercado de mayor crecimiento, con una demanda creciente de productos como palta, arándanos, mango y uva de mesa. La feria ofrece una vitrina inigualable para establecer relaciones comerciales duraderas en uno de los bloques económicos más dinámicos del planeta.',
   },
   {
     id: 'e4',
@@ -855,6 +858,7 @@ export const EVENTS = [
     sector: 'Retail · Fresh produce · Tecnología',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80',
+    description: 'PMA Fresh Summit es el evento líder en Norteamérica para la industria de productos frescos y florales. Organizado por la Produce Marketing Association, reúne a toda la cadena de suministro: productores, empacadores, distribuidores, minoristas y proveedores de tecnología. Con más de 10 000 asistentes de 60+ países, es la cita obligada para los exportadores peruanos que buscan consolidar su presencia en EE.UU., el principal destino de las agroexportaciones del Perú. El evento incluye sesiones educativas, exhibición de innovaciones y ruedas de negocio personalizadas.',
   },
 ];
 

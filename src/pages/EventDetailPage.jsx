@@ -87,15 +87,21 @@ export default function EventDetailPage() {
           <div className="md:col-span-2 space-y-8">
             <div className="prose prose-stone max-w-none text-ink leading-relaxed">
               <h2 className="font-display font-bold text-2xl text-ink mb-4">Acerca de la Feria</h2>
-              <p>
-                <strong>{event.name}</strong> es un evento clave en el sector de <em>{event.sector?.toLowerCase() || 'agroexportación'}</em>. 
-                Reúne a los principales productores, exportadores, compradores y proveedores de tecnología a nivel internacional.
-                Es una excelente oportunidad para establecer contactos comerciales, conocer las últimas tendencias del mercado y 
-                promover los productos peruanos de alta calidad.
-              </p>
+              {event.description ? (
+                <p>{event.description}</p>
+              ) : (
+                <p>
+                  <strong>{event.name}</strong> es un evento clave en el sector de{' '}
+                  <em>{event.sector?.toLowerCase() || 'agroexportación'}</em>.
+                  Reúne a los principales actores de la cadena de valor: productores, exportadores,
+                  compradores y proveedores de tecnología. Una oportunidad única para establecer
+                  contactos comerciales, conocer las últimas tendencias del mercado y promover los
+                  productos peruanos de alta calidad.
+                </p>
+              )}
               <p>
                 La plataforma <strong>AgroAncash</strong> fomenta la participación en estos espacios globales para acercar
-                a los productores de nuestros valles directamente a los importadores internacionales, promoviendo un comercio 
+                a los productores de nuestros valles directamente a los importadores internacionales, promoviendo un comercio
                 justo, transparente y trazable.
               </p>
             </div>

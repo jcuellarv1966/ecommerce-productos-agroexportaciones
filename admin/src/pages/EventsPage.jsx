@@ -5,7 +5,7 @@ import CRUDModal from '../components/Tables/CRUDModal';
 import { eventsService } from '../services';
 import { uploadImage } from '../lib/cloudinary';
 
-const initialForm = { name: '', slug: '', organizer: '', location: '', country: '', sector: '', date: '', end_date: '', contact: '', image: '', featured: false };
+const initialForm = { name: '', slug: '', organizer: '', location: '', country: '', sector: '', date: '', end_date: '', contact: '', image: '', description: '', featured: false };
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -65,6 +65,7 @@ export default function EventsPage() {
       end_date: row.end_date ? row.end_date.split('T')[0] : '',
       contact: row.contact || '',
       image: row.image || '',
+      description: row.description || '',
       featured: row.featured ?? false,
     });
     setPreviewImage(row.image || null);
@@ -273,6 +274,16 @@ export default function EventsPage() {
             <div>
               <label className="admin-label">Contacto</label>
               <input className="admin-input" value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} />
+            </div>
+            <div className="col-span-2">
+              <label className="admin-label">Descripción</label>
+              <textarea
+                className="admin-input text-sm"
+                rows={4}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="Descripción promocional del evento..."
+              />
             </div>
             <div className="col-span-2">
               <label className="flex items-center gap-2 text-sm">
