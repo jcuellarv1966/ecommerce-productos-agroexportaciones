@@ -24,9 +24,9 @@ const menuItems = [
   { to: '/producers', icon: Users, label: 'Productores' },
   { to: '/profiles', icon: Users, label: 'Perfiles' },
   { to: '/team', icon: UserCheck, label: 'Equipo' },
+  { to: '/events', icon: Calendar, label: 'Eventos' },
   { to: '/inquiries', icon: MessageSquare, label: 'Consultas' },
   { to: '/certifications', icon: Award, label: 'Certificaciones' },
-  { to: '/events', icon: Calendar, label: 'Eventos' },
   { to: '/documents', icon: FileText, label: 'Documentos' },
   { to: '/news', icon: Newspaper, label: 'Noticias' },
 ];
