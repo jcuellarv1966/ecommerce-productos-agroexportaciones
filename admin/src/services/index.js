@@ -267,6 +267,24 @@ export const profilesService = {
   update: (id, data) => updateRow('profiles', id, data),
   delete: (id) => deleteRow('profiles', id),
   count: (filters) => countRows('profiles', filters),
+  /**
+   * Creates an auth user + profile together via SECURITY DEFINER RPC function.
+   * Requires the `admin_create_user_profile` SQL migration to be applied.
+   */
+  adminCreate: async (data) => {
+    const { data: userId, error } = await supabase.rpc('admin_create_user_profile', {
+      p_email: data.email,
+      p_full_name: data.full_name,
+      p_company_name: data.company_name || '',
+      p_phone: data.phone || '',
+      p_country: data.country || '',
+      p_role: data.role || 'producer',
+      p_avatar_url: data.avatar_url || '',
+      p_bio: data.bio || '',
+      p_is_verified: data.is_verified ?? false,
+    });
+    return { data: userId, error };
+  },
 };
 
 // ============================================================

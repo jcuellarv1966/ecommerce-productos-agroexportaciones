@@ -6,6 +6,7 @@ import { profilesService } from '../services';
 import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
 
 const initialForm = {
+  email: '',
   full_name: '',
   company_name: '',
   phone: '',
@@ -114,6 +115,7 @@ export default function ProfilesPage() {
     setSaving(true);
     
     const profileData = {
+      email: form.email,
       full_name: form.full_name,
       company_name: form.company_name,
       phone: form.phone,
@@ -129,7 +131,7 @@ export default function ProfilesPage() {
       const { error: updateError } = await profilesService.update(editing.id, profileData);
       error = updateError;
     } else {
-      const { error: createError } = await profilesService.create(profileData);
+      const { error: createError } = await profilesService.adminCreate(profileData);
       error = createError;
     }
     
@@ -383,6 +385,19 @@ export default function ProfilesPage() {
               required
             />
           </div>
+          {!editing && (
+            <div>
+              <label className="admin-label">Correo Electrónico *</label>
+              <input
+                className="admin-input"
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="usuario@ejemplo.com"
+                required
+              />
+            </div>
+          )}
           <div>
             <label className="admin-label">Empresa</label>
             <input
