@@ -89,21 +89,34 @@ export default function ProducerDetailPage() {
 
         let formattedProducts = [];
         if (isUUID) {
-          // Fetch products for this real producer (products table, not v_catalog)
-          const { data: productsData, error: productsError } = await supabase
-            .from('products')
-            .select(`
-              id, slug, name, variety, category, description,
-              price_usd_kg, price_cif_kg, price_range, weekly_change, monthly_volume,
-              is_featured, min_order_kg, caliber, packaging
-            `)
-            .eq('producer_id', id)
-            .eq('is_active', true);
-          
-          if (productsError) throw productsError;
+          // Fetch product IDs from junction table (N:M product_producers)
+          const { data: ppData, error: ppError } = await supabase
+            .from('product_producers')
+            .select('product_id')
+            .eq('producer_id', id);
+
+          if (ppError) throw ppError;
+
+          const prodIds = (ppData || []).map((p) => p.product_id);
+
+          // Fetch actual product data for those IDs
+          let productsData = [];
+          if (prodIds.length > 0) {
+            const { data, error: productsError } = await supabase
+              .from('products')
+              .select(`
+                id, slug, name, variety, category, description,
+                price_usd_kg, price_cif_kg, price_range, weekly_change, monthly_volume,
+                is_featured, min_order_kg, caliber, packaging
+              `)
+              .in('id', prodIds)
+              .eq('is_active', true);
+            
+            if (productsError) throw productsError;
+            productsData = data || [];
+          }
 
           // Fetch images and certifications
-          const prodIds = (productsData || []).map(p => p.id);
           let imagesMap = new Map();
           let certsMap = new Map();
           if (prodIds.length > 0) {

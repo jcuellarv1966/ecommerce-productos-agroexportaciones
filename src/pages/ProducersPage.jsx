@@ -44,21 +44,44 @@ export default function ProducersPage() {
         let certsByProducer = new Map();
 
         if (producerIds.length > 0) {
-          const { data: allProducts } = await supabase
-            .from('products')
-            .select('id, producer_id, monthly_volume, name, is_active')
-            .eq('is_active', true)
+          // Fetch via junction table product_producers (N:M)
+          const { data: ppData } = await supabase
+            .from('product_producers')
+            .select('producer_id, product_id')
             .in('producer_id', producerIds);
 
-          (allProducts || []).forEach(p => {
-            const existing = productsByProducer.get(p.producer_id) || { count: 0, volume: 0, names: [] };
-            existing.count += 1;
-            existing.volume += Number(p.monthly_volume) || 0;
-            existing.names.push(p.name);
-            productsByProducer.set(p.producer_id, existing);
+          const ppProductIds = (ppData || []).map((p) => p.product_id).filter(Boolean);
+
+          let allProducts = [];
+          if (ppProductIds.length > 0) {
+            const { data: productsData } = await supabase
+              .from('products')
+              .select('id, producer_id, monthly_volume, name, is_active')
+              .in('id', ppProductIds)
+              .eq('is_active', true);
+            allProducts = productsData || [];
+          }
+
+          // Build producer→products map from junction table data
+          const producerProductIds = new Map();
+          (ppData || []).forEach((pp) => {
+            const ids = producerProductIds.get(pp.producer_id) || [];
+            ids.push(pp.product_id);
+            producerProductIds.set(pp.producer_id, ids);
           });
 
-          const prodIds = (allProducts || []).map(p => p.id).filter(Boolean);
+          const productDataMap = new Map(allProducts.map((p) => [p.id, p]));
+
+          producerIds.forEach((pid) => {
+            const productIds = producerProductIds.get(pid) || [];
+            const products = productIds.map((id) => productDataMap.get(id)).filter(Boolean);
+            const count = products.length;
+            const volume = products.reduce((sum, p) => sum + (Number(p.monthly_volume) || 0), 0);
+            const names = products.map((p) => p.name);
+            productsByProducer.set(pid, { count, volume, names });
+          });
+
+          const prodIds = allProducts.map((p) => p.id).filter(Boolean);
           if (prodIds.length > 0) {
             const { data: certsData } = await supabase
               .from('product_certifications')
@@ -66,10 +89,10 @@ export default function ProducersPage() {
               .in('product_id', prodIds);
 
             const producerProductMap = new Map();
-            (allProducts || []).forEach(p => {
-              producerProductMap.set(p.id, p.producer_id);
+            (ppData || []).forEach((pp) => {
+              producerProductMap.set(pp.product_id, pp.producer_id);
             });
-            (certsData || []).forEach(c => {
+            (certsData || []).forEach((c) => {
               const pid = producerProductMap.get(c.product_id);
               if (pid && c.certifications?.name) {
                 const existing = certsByProducer.get(pid) || new Set();
