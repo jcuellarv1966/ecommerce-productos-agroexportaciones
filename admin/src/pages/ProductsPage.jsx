@@ -4,6 +4,7 @@ import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { productsService, producersService, productImagesService, certificationsService, productCertificationsService, productProducersService } from '../services';
 import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
+import { supabase } from '../lib/supabase';
 
 const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
 
@@ -120,24 +121,28 @@ export default function ProductsPage() {
     setGalleryImages(sorted);
   }
 
-  function openEdit(row) {
+  async function openEdit(row) {
     setEditing(row);
+    const { data: fullProduct } = row.id
+      ? await productsService.getById(row.id)
+      : { data: null };
+    const productData = fullProduct || row;
     setForm({
-      name: row.name || '',
-      slug: row.slug || '',
-      category: row.category || 'frutas',
-      variety: row.variety || '',
-      price_usd_kg: row.price_usd_kg || '',
-      min_order_kg: row.min_order_kg || '',
-      is_featured: row.is_featured || false,
-      is_active: row.is_active ?? true,
-      description: row.description || '',
-      caliber: row.caliber || '',
-      packaging: row.packaging || '',
-      price_cif_kg: row.price_cif_kg || '',
-      price_range: row.price_range || '',
+      name: productData.name || '',
+      slug: productData.slug || '',
+      category: productData.category || 'frutas',
+      variety: productData.variety || '',
+      price_usd_kg: productData.price_usd_kg || '',
+      min_order_kg: productData.min_order_kg || '',
+      is_featured: productData.is_featured || false,
+      is_active: productData.is_active ?? true,
+      description: productData.description || '',
+      caliber: productData.caliber || '',
+      packaging: productData.packaging || '',
+      price_cif_kg: productData.price_cif_kg || '',
+      price_range: productData.price_range || '',
     });
-    const images = row.product_images;
+    const images = productData.product_images;
     const existingImage = Array.isArray(images)
       ? images.find((img) => img.position === 0)
       : null;
@@ -281,20 +286,22 @@ export default function ProductsPage() {
         });
       }
       const newGalleryImages = galleryImages.filter((img) => img.id.startsWith('temp-'));
-      for (let i = 0; i < newGalleryImages.length; i++) {
-        await productImagesService.create({
+      if (newGalleryImages.length > 0) {
+        const galleryRows = newGalleryImages.map((img, i) => ({
           product_id: productId,
-          url: newGalleryImages[i].url,
+          url: img.url,
           alt_text: form.name,
           position: i + 1,
-        });
+        }));
+        await supabase.from('product_images').insert(galleryRows);
       }
       await productCertificationsService.deleteByProduct(productId);
-      for (const certId of selectedCertifications) {
-        await productCertificationsService.create({
+      if (selectedCertifications.length > 0) {
+        const certRows = selectedCertifications.map((certId) => ({
           product_id: productId,
           certification_id: certId,
-        });
+        }));
+        await supabase.from('product_certifications').insert(certRows);
       }
       await productProducersService.syncByProduct(productId, selectedProducers);
     }

@@ -25,6 +25,12 @@ async function createRow(table, row) {
   return { data, error };
 }
 
+async function createRows(table, rows) {
+  if (!rows || rows.length === 0) return { data: [], error: null };
+  const { data, error } = await supabase.from(table).insert(rows).select();
+  return { data: data || [], error };
+}
+
 async function updateRow(table, id, updates) {
   const { data, error } = await supabase.from(table).update(updates).eq('id', id).select();
   if (error) return { data: null, error };
@@ -55,7 +61,7 @@ async function countRows(table, filters = {}) {
 // ============================================================
 export const productsService = {
   getAll: (filters) => fetchAll('products', {
-    select: 'id, name, slug, category, variety, price_usd_kg, min_order_kg, is_featured, is_active, producer_id',
+    select: 'id, name, slug, category, variety, price_usd_kg, min_order_kg, is_featured, is_active, producer_id, description, caliber, packaging, price_cif_kg, price_range',
     filters: filters || {},
     orderBy: 'created_at',
   }),
@@ -88,11 +94,9 @@ export const productCertificationsService = {
   create: (data) => createRow('product_certifications', data),
   delete: (id) => deleteRow('product_certifications', id),
   deleteByProduct: async (productId) => {
-    const { data } = await fetchAll('product_certifications', { select: 'certification_id', filters: { product_id: productId }, orderBy: 'certification_id' });
-    for (const pc of data || []) {
-      await deleteRow('product_certifications', pc.id);
-    }
-    return { data, error: null };
+    const { error } = await supabase.from('product_certifications').delete().eq('product_id', productId);
+    if (error) console.error('[deleteByProduct]', error.message);
+    return { error };
   },
 };
 
@@ -154,15 +158,17 @@ export const productProducersService = {
     const toAdd = producerIds.filter((id) => !existingIds.includes(id));
     const toRemove = existingIds.filter((id) => !producerIds.includes(id));
 
-    for (const pid of toRemove) {
+    if (toRemove.length > 0) {
       await supabase
         .from('product_producers')
         .delete()
-        .eq('product_id', productId)
-        .eq('producer_id', pid);
+        .in('producer_id', toRemove)
+        .eq('product_id', productId);
     }
-    for (const pid of toAdd) {
-      await createRow('product_producers', { product_id: productId, producer_id: pid });
+    if (toAdd.length > 0) {
+      await supabase
+        .from('product_producers')
+        .insert(toAdd.map((pid) => ({ product_id: productId, producer_id: pid })));
     }
     return { error: null };
   },
