@@ -25,10 +25,10 @@ const menuItems = [
   { to: '/profiles', icon: Users, label: 'Perfiles' },
   { to: '/team', icon: UserCheck, label: 'Equipo' },
   { to: '/events', icon: Calendar, label: 'Eventos' },
+  { to: '/news', icon: Newspaper, label: 'Noticias' },
   { to: '/inquiries', icon: MessageSquare, label: 'Consultas' },
   { to: '/certifications', icon: Award, label: 'Certificaciones' },
   { to: '/documents', icon: FileText, label: 'Documentos' },
-  { to: '/news', icon: Newspaper, label: 'Noticias' },
 ];
 
 export default function Sidebar({ isMobile = false, isMobileOpen = false, onClose }) {
