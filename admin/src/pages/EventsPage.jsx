@@ -127,8 +127,8 @@ export default function EventsPage() {
     { header: 'Nombre', accessor: 'name', render: (r) => <span className="font-medium">{r.name}</span> },
     { header: 'Organizador', accessor: 'organizer' },
     { header: 'Ubicación', accessor: 'location' },
-    { header: 'Inicio', accessor: 'date', render: (r) => r.date ? new Date(r.date).toLocaleDateString('es-ES') : '-' },
-    { header: 'Fin', accessor: 'end_date', render: (r) => r.end_date ? new Date(r.end_date).toLocaleDateString('es-ES') : '-' },
+    { header: 'Inicio', accessor: 'date', render: (r) => r.date ? r.date.split('T')[0] : '-' },
+    { header: 'Fin', accessor: 'end_date', render: (r) => r.end_date ? r.end_date.split('T')[0] : '-' },
     { header: 'País', accessor: 'country' },
   ];
 
