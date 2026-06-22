@@ -133,8 +133,9 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
               <span className="sr-only">Anterior</span>
             </button>
             
-            {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
-              const page = i + 1;
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              const startPage = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
+              const page = startPage + i;
               return (
                 <button
                   key={page}

@@ -4,6 +4,7 @@ import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { newsService } from '../services';
 import { uploadImage } from '../lib/cloudinary';
+import { generateSlug } from '../lib/utils';
 
 const initialForm = { title: '', slug: '', summary: '', body: '', category: '', date: '', author: '', image: '', featured: false };
 
@@ -226,7 +227,7 @@ export default function NewsPage() {
 
           <div>
             <label className="admin-label">Título *</label>
-            <input className="admin-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+            <input className="admin-input" value={form.title} onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value, slug: generateSlug(e.target.value) }))} required />
           </div>
           <div>
             <label className="admin-label">Slug</label>

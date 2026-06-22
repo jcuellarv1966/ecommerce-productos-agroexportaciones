@@ -5,6 +5,7 @@ import CRUDModal from '../components/Tables/CRUDModal';
 import { productsService, producersService, productImagesService, certificationsService, productCertificationsService, productProducersService } from '../services';
 import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 import { supabase } from '../lib/supabase';
+import { generateSlug } from '../lib/utils';
 
 const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
 
@@ -34,23 +35,6 @@ export default function ProductsPage() {
   const [viewerIndex, setViewerIndex] = useState(0);
   const fileInputRef = useRef(null);
   const galleryFileInputRef = useRef(null);
-
-  const generateSlug = (name) => {
-    return name
-      .toLowerCase()
-      .trim()
-      .replace(/[áàäâ]/g, 'a')
-      .replace(/[éèëê]/g, 'e')
-      .replace(/[íìïî]/g, 'i')
-      .replace(/[óòöô]/g, 'o')
-      .replace(/[úùüû]/g, 'u')
-      .replace(/[ñ]/g, 'n')
-      .replace(/[ç]/g, 'c')
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
-  };
 
   const openViewer = (url, index = 0) => {
     setViewerImage(getProductImageUrl(url));
@@ -143,11 +127,11 @@ export default function ProductsPage() {
       price_range: productData.price_range || '',
     });
     const images = productData.product_images;
-    const existingImage = Array.isArray(images)
+    const mainImage = Array.isArray(images)
       ? images.find((img) => img.position === 0)
       : null;
-    const url = existingImage?.url;
-    setPreviewImage(url && url.startsWith('http') ? url : null);
+    const mainUrl = mainImage?.url;
+    setPreviewImage(mainUrl && mainUrl.startsWith('http') ? mainUrl : null);
     setProductImage(null);
     setSelectedProducers([]);
     if (row.id) {
@@ -212,19 +196,19 @@ export default function ProductsPage() {
 
     setUploadingGallery(true);
     try {
+      const uploaded = [];
       for (const file of files) {
         if (!file.type.startsWith('image/')) continue;
         if (file.size > 10 * 1024 * 1024) continue;
-
         const url = await uploadImage(file, 'products');
-        const newImage = {
+        uploaded.push({
           id: `temp-${Date.now()}-${Math.random()}`,
           url,
-          position: galleryImages.length,
+          position: 0,
           product_id: editing?.id,
-        };
-        setGalleryImages((prev) => [...prev, newImage]);
+        });
       }
+      setGalleryImages((prev) => [...prev, ...uploaded]);
     } catch (err) {
       alert(err.message || 'Error al subir las imágenes.');
     } finally {
@@ -380,14 +364,14 @@ export default function ProductsPage() {
             <label className="admin-label text-sm">Imagen del Producto</label>
             <div className="flex items-start gap-4">
               <div className="relative">
-                {(galleryImages[0]?.url || previewImage) ? (
+                {previewImage ? (
                   <img
-                    src={getProductImageUrl(galleryImages[0]?.url || previewImage)}
+                    src={getProductImageUrl(previewImage)}
                     alt="Preview"
                     className="w-24 h-24 rounded-lg object-cover border border-border"
                     onError={(e) => {
                       e.target.onerror = null;
-                      if (!galleryImages[0]?.url) setPreviewImage(null);
+                      setPreviewImage(null);
                     }}
                   />
                 ) : (
@@ -400,7 +384,7 @@ export default function ProductsPage() {
                     <Loader2 className="w-5 h-5 text-primary animate-spin" />
                   </div>
                 )}
-                {(galleryImages[0]?.url || previewImage) && !uploadingImage && (
+                {previewImage && !uploadingImage && (
                   <button
                     type="button"
                     onClick={removeImage}

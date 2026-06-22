@@ -31,13 +31,22 @@ export default function ProfilesPage() {
 
   useEffect(() => { loadProfiles(); }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => { loadProfiles(); }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
   async function loadProfiles() {
     setLoading(true);
-    const { data, error } = await profilesService.getAll({ search: searchTerm });
-    if (error) {
-      console.error('[ProfilesPage] Error loading profiles:', error);
+    try {
+      const { data, error } = await profilesService.getAll({ search: searchTerm });
+      if (error) {
+        console.error('[ProfilesPage] Error loading profiles:', error);
+      }
+      setProfiles(data || []);
+    } catch (err) {
+      console.error('[ProfilesPage] Unexpected error:', err);
     }
-    setProfiles(data || []);
     setLoading(false);
   }
 
@@ -166,7 +175,7 @@ export default function ProfilesPage() {
 
   const columns = [
     {
-      key: 'full_name',
+      accessor: 'full_name',
       header: 'Nombre',
       render: (profile) => {
         const avatarUrl = profile.avatar_url;
@@ -188,7 +197,7 @@ export default function ProfilesPage() {
       },
     },
     {
-      key: 'role',
+      accessor: 'role',
       header: 'Rol',
       render: (profile) => (
         <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(profile.role)}`}>
@@ -198,7 +207,7 @@ export default function ProfilesPage() {
       ),
     },
     {
-      key: 'company_name',
+      accessor: 'company_name',
       header: 'Empresa',
       render: (profile) => (
         <div className="flex items-center gap-1">
@@ -208,7 +217,7 @@ export default function ProfilesPage() {
       ),
     },
     {
-      key: 'country',
+      accessor: 'country',
       header: 'País',
       render: (profile) => (
         <div className="flex items-center gap-1">
@@ -218,7 +227,7 @@ export default function ProfilesPage() {
       ),
     },
     {
-      key: 'phone',
+      accessor: 'phone',
       header: 'Teléfono',
       render: (profile) => (
         <div className="flex items-center gap-1">
@@ -228,7 +237,7 @@ export default function ProfilesPage() {
       ),
     },
     {
-      key: 'is_verified',
+      accessor: 'is_verified',
       header: 'Verificado',
       render: (profile) => (
         <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${profile.is_verified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
@@ -238,7 +247,7 @@ export default function ProfilesPage() {
       ),
     },
     {
-      key: 'created_at',
+      accessor: 'created_at',
       header: 'Fecha de creación',
       render: (profile) => (
         <div className="flex items-center gap-1">
@@ -248,7 +257,7 @@ export default function ProfilesPage() {
       ),
     },
     {
-      key: 'actions',
+      accessor: 'id',
       header: 'Acciones',
       render: (profile) => (
         <div className="flex items-center gap-2">
@@ -313,7 +322,6 @@ export default function ProfilesPage() {
         <DataTable
           columns={columns}
           data={profiles}
-          emptyMessage="No hay perfiles disponibles"
           actions={false}
         />
       )}

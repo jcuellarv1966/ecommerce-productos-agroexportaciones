@@ -11,6 +11,7 @@ import {
   teamInterestsService,
 } from '../services';
 import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
+import { generateSlug } from '../lib/utils';
 
 const COLOR_OPTIONS = [
   { value: 'bg-primary', label: 'Azul primario' },
@@ -71,23 +72,6 @@ export default function TeamPage() {
   const [previewAvatar, setPreviewAvatar] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef(null);
-
-  const generateSlug = (text) => {
-    return text
-      .toLowerCase()
-      .trim()
-      .replace(/[áàäâ]/g, 'a')
-      .replace(/[éèëê]/g, 'e')
-      .replace(/[íìïî]/g, 'i')
-      .replace(/[óòöô]/g, 'o')
-      .replace(/[úùüû]/g, 'u')
-      .replace(/[ñ]/g, 'n')
-      .replace(/[ç]/g, 'c')
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
-  };
 
   const [expandedSub, setExpandedSub] = useState('');
 

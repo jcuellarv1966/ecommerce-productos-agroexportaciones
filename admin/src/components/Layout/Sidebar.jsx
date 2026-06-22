@@ -8,11 +8,8 @@ import {
   Calendar,
   FileText,
   Newspaper,
-  Settings,
-  ChevronLeft,
   Sprout,
   LogOut,
-  Menu,
   X,
   UserCheck,
 } from 'lucide-react';

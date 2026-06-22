@@ -4,6 +4,7 @@ import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { eventsService } from '../services';
 import { uploadImage } from '../lib/cloudinary';
+import { generateSlug } from '../lib/utils';
 
 const initialForm = { name: '', slug: '', organizer: '', location: '', country: '', sector: '', date: '', end_date: '', contact: '', image: '', description: '', featured: false };
 
@@ -18,23 +19,6 @@ export default function EventsPage() {
   const [previewImage, setPreviewImage] = useState(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef(null);
-
-  const generateSlug = (text) => {
-    return text
-      .toLowerCase()
-      .trim()
-      .replace(/[áàäâ]/g, 'a')
-      .replace(/[éèëê]/g, 'e')
-      .replace(/[íìïî]/g, 'i')
-      .replace(/[óòöô]/g, 'o')
-      .replace(/[úùüû]/g, 'u')
-      .replace(/[ñ]/g, 'n')
-      .replace(/[ç]/g, 'c')
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
-  };
 
   useEffect(() => { loadEvents(); }, []);
 
@@ -238,7 +222,7 @@ export default function EventsPage() {
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className="admin-label">Nombre *</label>
-              <input className="admin-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+              <input className="admin-input" value={form.name} onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value, slug: generateSlug(e.target.value) }))} required />
             </div>
             <div>
               <label className="admin-label">Slug</label>
@@ -246,10 +230,7 @@ export default function EventsPage() {
             </div>
             <div>
               <label className="admin-label">Organizador</label>
-              <input className="admin-input" value={form.organizer} onChange={(e) => {
-                const val = e.target.value;
-                setForm((prev) => ({ ...prev, organizer: val, slug: generateSlug(val) }));
-              }} />
+              <input className="admin-input" value={form.organizer} onChange={(e) => setForm({ ...form, organizer: e.target.value })} />
             </div>
             <div className="col-span-2">
               <label className="admin-label">Ubicación</label>

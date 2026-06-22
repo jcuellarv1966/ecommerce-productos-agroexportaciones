@@ -1,4 +1,4 @@
-import { Bell, Search, Menu, X, User, Settings, LogOut, ChevronDown, Camera, Loader2 } from 'lucide-react';
+import { Bell, Search, Menu, X, User, LogOut, ChevronDown, Camera, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';

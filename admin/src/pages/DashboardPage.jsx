@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, TrendingUp, Clock, ArrowRight } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
-import { BarChartWidget, LineChartWidget, PieChartWidget } from '../components/Dashboard/Charts';
 import { dashboardService } from '../services';
 
 const statusColors = {
@@ -59,8 +58,6 @@ export default function DashboardPage() {
         <StatsCard
           title="Productos"
           value={stats.products}
-          change={12}
-          changeType="up"
           icon={Package}
           color="purple"
           to="/products"
@@ -68,8 +65,6 @@ export default function DashboardPage() {
         <StatsCard
           title="Productores"
           value={stats.producers}
-          change={8}
-          changeType="up"
           icon={Users}
           color="pink"
           to="/producers"
@@ -80,8 +75,6 @@ export default function DashboardPage() {
           icon={UserCircle}
           color="blue"
           to="/profiles"
-          change={5}
-          changeType="up"
         />
         <StatsCard
           title="Equipo"
@@ -89,8 +82,6 @@ export default function DashboardPage() {
           icon={Users2}
           color="teal"
           to="/team"
-          change={3}
-          changeType="up"
         />
         <StatsCard
           title="Eventos"
@@ -98,8 +89,6 @@ export default function DashboardPage() {
           icon={Calendar}
           color="indigo"
           to="/events"
-          change={8}
-          changeType="up"
         />
         <StatsCard
           title="Noticias"
@@ -107,14 +96,10 @@ export default function DashboardPage() {
           icon={Newspaper}
           color="red"
           to="/news"
-          change={2}
-          changeType="up"
         />
         <StatsCard
           title="Consultas"
           value={stats.inquiries}
-          change={-3}
-          changeType="down"
           icon={MessageSquare}
           color="green"
           to="/inquiries"
