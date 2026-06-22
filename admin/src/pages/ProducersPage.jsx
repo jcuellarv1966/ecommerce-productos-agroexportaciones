@@ -2,8 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, Users, Camera, Loader2, X, Package, Award } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
+import Combobox from '../components/Combobox';
 import { producersService, profilesService, productsService, productProducersService, certificationsService, producerCertificationsService } from '../services';
 import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
+import { supabase } from '../lib/supabase';
 
 const ZONES = ['callejon_de_huaylas', 'santa', 'casma', 'huarmey', 'recuay', 'sihuas', 'corongo', 'maranon'];
 
@@ -24,6 +26,7 @@ export default function ProducersPage() {
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [allCertifications, setAllCertifications] = useState([]);
   const [selectedCertifications, setSelectedCertifications] = useState([]);
+  const [profileOwnerMap, setProfileOwnerMap] = useState({});
   const fileInputRef = useRef(null);
 
   useEffect(() => { loadProducers(); loadProfiles(); loadAllProducts(); loadCertifications(); }, []);
@@ -32,6 +35,11 @@ export default function ProducersPage() {
     setLoading(true);
     const { data } = await producersService.getAll();
     setProducers(data);
+    const ownerMap = {};
+    (data || []).forEach((p) => {
+      if (p.profile_id) ownerMap[p.profile_id] = p.farm_name;
+    });
+    setProfileOwnerMap(ownerMap);
     setLoading(false);
   }
 
@@ -102,8 +110,36 @@ export default function ProducersPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
+
+    // If reassigning a profile already owned by another producer, unlink it first
+    if (form.profile_id) {
+      const { data: conflict } = await supabase
+        .from('producers')
+        .select('id, farm_name')
+        .eq('profile_id', form.profile_id)
+        .neq('id', editing?.id || '00000000-0000-0000-0000-000000000000')
+        .maybeSingle();
+
+      if (conflict) {
+        const confirmado = window.confirm(
+          `El perfil seleccionado está asignado a "${conflict.farm_name}". ` +
+          `¿Estás seguro de reasignarlo a este productor? Se desvinculará automáticamente del productor actual.`
+        );
+        if (!confirmado) {
+          setSaving(false);
+          return;
+        }
+        // Unlink from previous owner
+        await supabase
+          .from('producers')
+          .update({ profile_id: null })
+          .eq('id', conflict.id);
+      }
+    }
+
     const payload = {
       ...form,
+      profile_id: form.profile_id || null,
       hectares: form.hectares ? parseFloat(form.hectares) : null,
       founded_year: form.founded_year ? parseInt(form.founded_year) : null,
       export_since: form.export_since ? parseInt(form.export_since) : null,
@@ -364,18 +400,25 @@ export default function ProducersPage() {
           </div>
           <div className="col-span-2">
             <label className="admin-label text-sm">Perfil asociado</label>
-            <select
-              className="admin-input text-sm"
+            <Combobox
+              options={profiles.map((p) => ({
+                label: `${p.full_name}${p.company_name ? ` (${p.company_name})` : ''} — ${p.role}`,
+                value: p.id,
+                disabled: !!profileOwnerMap[p.id] && p.id !== form.profile_id,
+                hint: profileOwnerMap[p.id] && p.id !== form.profile_id
+                  ? `Ya asignado a ${profileOwnerMap[p.id]}`
+                  : '',
+              }))}
               value={form.profile_id}
-              onChange={(e) => setForm({ ...form, profile_id: e.target.value })}
-            >
-              <option value="">— Seleccionar perfil —</option>
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.full_name} {p.company_name ? `(${p.company_name})` : ''} — {p.role}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setForm({ ...form, profile_id: val })}
+              placeholder="— Seleccionar perfil —"
+              searchPlaceholder="Buscar perfil..."
+            />
+            {form.profile_id && profileOwnerMap[form.profile_id] && (
+              <p className="text-xs text-ink-muted mt-1">
+                Perfil actualmente asignado a <strong>{profileOwnerMap[form.profile_id]}</strong>
+              </p>
+            )}
           </div>
           <div className="col-span-2">
             <label className="admin-label text-sm flex items-center gap-2">
