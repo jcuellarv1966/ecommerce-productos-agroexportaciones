@@ -101,6 +101,42 @@ export const productCertificationsService = {
 };
 
 // ============================================================
+// Producer Certifications (N:M junction)
+// ============================================================
+export const producerCertificationsService = {
+  getByProducer: (producerId) =>
+    fetchAll('producer_certifications', {
+      select: 'certification_id, certifications(id, name)',
+      filters: { producer_id: producerId },
+    }),
+
+  syncByProducer: async (producerId, certificationIds) => {
+    const { data: existing } = await supabase
+      .from('producer_certifications')
+      .select('certification_id')
+      .eq('producer_id', producerId);
+
+    const existingIds = (existing || []).map((e) => e.certification_id);
+    const toAdd = certificationIds.filter((id) => !existingIds.includes(id));
+    const toRemove = existingIds.filter((id) => !certificationIds.includes(id));
+
+    if (toRemove.length > 0) {
+      await supabase
+        .from('producer_certifications')
+        .delete()
+        .in('certification_id', toRemove)
+        .eq('producer_id', producerId);
+    }
+    if (toAdd.length > 0) {
+      await supabase
+        .from('producer_certifications')
+        .insert(toAdd.map((certId) => ({ producer_id: producerId, certification_id: certId })));
+    }
+    return { error: null };
+  },
+};
+
+// ============================================================
 // Product Producers (N:M junction)
 // ============================================================
 export const productProducersService = {

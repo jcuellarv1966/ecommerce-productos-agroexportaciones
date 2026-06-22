@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Users, Camera, Loader2, X, Package } from 'lucide-react';
+import { Plus, Users, Camera, Loader2, X, Package, Award } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
-import { producersService, profilesService, productsService, productProducersService } from '../services';
+import { producersService, profilesService, productsService, productProducersService, certificationsService, producerCertificationsService } from '../services';
 import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
 
 const ZONES = ['callejon_de_huaylas', 'santa', 'casma', 'huarmey', 'recuay', 'sihuas', 'corongo', 'maranon'];
@@ -22,9 +22,11 @@ export default function ProducersPage() {
   const [profiles, setProfiles] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [selectedProducts, setSelectedProducts] = useState([]);
+  const [allCertifications, setAllCertifications] = useState([]);
+  const [selectedCertifications, setSelectedCertifications] = useState([]);
   const fileInputRef = useRef(null);
 
-  useEffect(() => { loadProducers(); loadProfiles(); loadAllProducts(); }, []);
+  useEffect(() => { loadProducers(); loadProfiles(); loadAllProducts(); loadCertifications(); }, []);
 
   async function loadProducers() {
     setLoading(true);
@@ -46,6 +48,16 @@ export default function ProducersPage() {
     setAllProducts(data || []);
   }
 
+  async function loadCertifications() {
+    const { data } = await certificationsService.getAll();
+    setAllCertifications(data || []);
+  }
+
+  async function loadProducerCertifications(producerId) {
+    const { data } = await producerCertificationsService.getByProducer(producerId);
+    return (data || []).map((pc) => pc.certification_id).filter(Boolean);
+  }
+
   async function loadProducerProducts(producerId) {
     const { data, error } = await productProducersService.getByProducer(producerId);
     if (error) {
@@ -59,6 +71,7 @@ export default function ProducersPage() {
     setEditing(null);
     setForm(initialForm);
     setSelectedProducts([]);
+    setSelectedCertifications([]);
     setModalOpen(true);
   }
 
@@ -76,10 +89,13 @@ export default function ProducersPage() {
       logo_url: row.logo_url || '',
     });
     setSelectedProducts([]);
+    setSelectedCertifications([]);
     setModalOpen(true);
     if (row.id) {
       const productIds = await loadProducerProducts(row.id);
       setSelectedProducts(productIds);
+      const certIds = await loadProducerCertifications(row.id);
+      setSelectedCertifications(certIds);
     }
   }
 
@@ -106,6 +122,7 @@ export default function ProducersPage() {
     const producerId = editing?.id || result.data?.id;
     if (producerId) {
       await productProducersService.syncByProducer(producerId, selectedProducts);
+      await producerCertificationsService.syncByProducer(producerId, selectedCertifications);
     }
     setModalOpen(false);
     setSaving(false);
@@ -359,6 +376,34 @@ export default function ProducersPage() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="col-span-2">
+            <label className="admin-label text-sm flex items-center gap-2">
+              <Award className="w-4 h-4" />
+              Certificaciones
+            </label>
+            <div className="flex flex-wrap gap-3">
+              {allCertifications.map((cert) => (
+                <label key={cert.id} className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-lg cursor-pointer hover:bg-primary/5 hover:border-primary/30 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={selectedCertifications.includes(cert.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedCertifications((prev) => [...prev, cert.id]);
+                      } else {
+                        setSelectedCertifications((prev) => prev.filter((id) => id !== cert.id));
+                      }
+                    }}
+                    className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20"
+                  />
+                  <span className="text-sm font-medium text-ink">{cert.name}</span>
+                </label>
+              ))}
+              {allCertifications.length === 0 && (
+                <span className="text-ink-muted text-sm">No hay certificaciones disponibles</span>
+              )}
+            </div>
           </div>
           <div className="col-span-2">
             <label className="admin-label text-sm flex items-center gap-2">
