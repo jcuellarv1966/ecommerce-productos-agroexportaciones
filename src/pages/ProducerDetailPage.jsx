@@ -38,6 +38,7 @@ export default function ProducerDetailPage() {
         const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
         
         let producerData = null;
+        let producerCerts = [];
         
         if (!isUUID) {
           // Fallback para IDs de prueba (p1, p2, p6) que vienen del HomePage
@@ -60,6 +61,15 @@ export default function ProducerDetailPage() {
             .single();
             
           if (producerError) throw producerError;
+
+          const { data: pcData } = await supabase
+            .from('producer_certifications')
+            .select('certifications(name)')
+            .eq('producer_id', id);
+          producerCerts = (pcData || [])
+            .map(pc => pc.certifications?.name)
+            .filter(Boolean);
+
           producerData = {
             ...data,
             producer_name: data.farm_name,
@@ -67,7 +77,7 @@ export default function ProducerDetailPage() {
             estimated_members: null,
             total_monthly_volume: 0,
             products: [],
-            certifications: [],
+            certifications: producerCerts,
           };
         }
         
