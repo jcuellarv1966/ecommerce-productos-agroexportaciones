@@ -43,7 +43,7 @@ export default function ProductCard({ product, variant = 'default' }) {
           <span className="absolute top-3 left-3 badge-secondary">Destacado</span>
         )}
         <div className="absolute top-3 right-3 flex flex-col gap-1.5 items-end">
-          {(product.certifications || []).slice(0, 2).map(cert => (
+          {(product.certifications || []).map(cert => (
             <span key={cert} className="bg-white/95 backdrop-blur text-2xs font-semibold px-2 py-0.5 rounded text-primary-700 shadow-sm inline-flex items-center gap-1">
               <CheckCircle2 className="h-3 w-3" /> {cert}
             </span>

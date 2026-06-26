@@ -90,7 +90,7 @@ export default function CatalogPage() {
               .eq('position', 0),
             supabase
               .from('product_certifications')
-              .select('product_id, certifications(name)')
+              .select('product_id, certifications(name, logo_url)')
               .in('product_id', productIds),
           ]);
 

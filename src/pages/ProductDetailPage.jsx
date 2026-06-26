@@ -95,7 +95,7 @@ export default function ProductDetailPage() {
         // Fetch certifications
         const { data: certData } = await supabase
           .from('product_certifications')
-          .select('certification_id, certifications(name)')
+          .select('certification_id, certifications(name, logo_url)')
           .eq('product_id', productData.id);
 
         const certifications = certData?.map(c => c.certifications?.name).filter(Boolean) || [];
