@@ -34,7 +34,7 @@ export default function ProducersPage() {
         // Obtener productores desde Supabase (tabla producers directamente)
         const { data: producersData, error: producersError } = await supabase
           .from('producers')
-          .select('id, farm_name, zone, logo_url, hectares, is_active')
+          .select('id, farm_name, zone, logo_url, hectares, founded_year, is_active')
           .eq('is_active', true);
         if (producersError) throw producersError;
 
@@ -81,31 +81,23 @@ export default function ProducersPage() {
             productsByProducer.set(pid, { count, volume, names });
           });
 
-          const prodIds = allProducts.map((p) => p.id).filter(Boolean);
-          if (prodIds.length > 0) {
-            const { data: certsData } = await supabase
-              .from('product_certifications')
-              .select('product_id, certifications(name)')
-              .in('product_id', prodIds);
+          // Fetch producer-level certifications
+          const { data: producerCertsData } = await supabase
+            .from('producer_certifications')
+            .select('producer_id, certifications(name)')
+            .in('producer_id', producerIds);
 
-            const producerProductMap = new Map();
-            (ppData || []).forEach((pp) => {
-              producerProductMap.set(pp.product_id, pp.producer_id);
-            });
-            (certsData || []).forEach((c) => {
-              const pid = producerProductMap.get(c.product_id);
-              if (pid && c.certifications?.name) {
-                const existing = certsByProducer.get(pid) || new Set();
-                existing.add(c.certifications.name);
-                certsByProducer.set(pid, existing);
-              }
-            });
-          }
+          (producerCertsData || []).forEach((pc) => {
+            if (pc.producer_id && pc.certifications?.name) {
+              const existing = certsByProducer.get(pc.producer_id) || new Set();
+              existing.add(pc.certifications.name);
+              certsByProducer.set(pc.producer_id, existing);
+            }
+          });
         }
         
         const formattedProducers = (producersData || []).map(p => {
           const prodInfo = productsByProducer.get(p.id) || { count: 0, volume: 0, names: [] };
-          const certCount = certsByProducer.get(p.id)?.size || 0;
           return {
             id: p.id,
             name: p.farm_name,
@@ -114,8 +106,8 @@ export default function ProducersPage() {
             products: prodInfo.names || [],
             volume: prodInfo.volume || 0,
             certifications: Array.from(certsByProducer.get(p.id) || []),
-            founded: null,
-            members: null,
+            founded: p.founded_year,
+            members: p.hectares ? Math.max(1, Math.floor(p.hectares / 5)) : null,
             is_verified: true,
             logo_url: p.logo_url || null,
             logo: p.farm_name ? String(p.farm_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',

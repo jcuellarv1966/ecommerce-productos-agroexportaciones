@@ -35,10 +35,12 @@ export default function ProducerDetailPage() {
         setLoading(true);
         
         // Validar si el ID es un UUID válido (formato de Supabase)
-        const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+        const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
         
         let producerData = null;
-        let producerCerts = [];
+        let producerRes = null;
+        let ppRes = null;
+        let pcRes = null;
         
         if (!isUUID) {
           // Fallback para IDs de prueba (p1, p2, p6) que vienen del HomePage
@@ -52,31 +54,44 @@ export default function ProducerDetailPage() {
             throw new Error('Productor no encontrado o ID inválido');
           }
         } else {
-          // Fetch real producer details from Supabase (producers table directly)
-          const { data, error: producerError } = await supabase
-            .from('producers')
-            .select('id, farm_name, zone, logo_url, banner_url, hectares, is_active')
-            .eq('id', id)
-            .eq('is_active', true)
-            .single();
-            
-          if (producerError) throw producerError;
+          // Fetch real producer details + product IDs + certifications in parallel
+          [
+            producerRes,
+            ppRes,
+            pcRes,
+          ] = await Promise.all([
+            supabase.from('producers')
+              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, export_since, is_active')
+              .eq('id', id).eq('is_active', true).single(),
+            supabase.from('product_producers')
+              .select('product_id').eq('producer_id', id),
+            supabase.from('producer_certifications')
+              .select('certifications(name)').eq('producer_id', id),
+          ]);
 
-          const { data: pcData } = await supabase
-            .from('producer_certifications')
-            .select('certifications(name)')
-            .eq('producer_id', id);
-          producerCerts = (pcData || [])
-            .map(pc => pc.certifications?.name)
-            .filter(Boolean);
+          if (producerRes.error) throw producerRes.error;
+          const data = producerRes.data;
+          const prodIds = (ppRes.data || []).map((p) => p.product_id);
+
+          // Fetch volume from products
+          let totalVolume = 0;
+          if (prodIds.length > 0) {
+            const { data: volData } = await supabase
+              .from('products')
+              .select('monthly_volume').in('id', prodIds).eq('is_active', true);
+            totalVolume = (volData || []).reduce((sum, p) => sum + (Number(p.monthly_volume) || 0), 0);
+          }
+          // Solo certificaciones a nivel productor (producer_certifications)
+          const producerCerts = (pcRes.data || []).map(pc => pc.certifications?.name).filter(Boolean);
+
+          const membersEst = data.hectares ? Math.max(1, Math.floor(data.hectares / 5)) : null;
 
           producerData = {
             ...data,
             producer_name: data.farm_name,
-            founded_year: null,
-            estimated_members: null,
-            total_monthly_volume: 0,
-            products: [],
+            founded_year: data.founded_year,
+            estimated_members: membersEst,
+            total_monthly_volume: totalVolume,
             certifications: producerCerts,
           };
         }
@@ -89,7 +104,6 @@ export default function ProducerDetailPage() {
           founded: producerData.founded_year,
           members: producerData.estimated_members,
           volume: producerData.total_monthly_volume,
-          products: Array.isArray(producerData.products) ? producerData.products : [],
           certifications: Array.isArray(producerData.certifications) ? producerData.certifications : [],
           logo_url: producerData.logo_url || null,
           logo: producerData.producer_name ? String(producerData.producer_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
@@ -99,15 +113,7 @@ export default function ProducerDetailPage() {
 
         let formattedProducts = [];
         if (isUUID) {
-          // Fetch product IDs from junction table (N:M product_producers)
-          const { data: ppData, error: ppError } = await supabase
-            .from('product_producers')
-            .select('product_id')
-            .eq('producer_id', id);
-
-          if (ppError) throw ppError;
-
-          const prodIds = (ppData || []).map((p) => p.product_id);
+          const prodIds = (ppRes?.data || []).map((p) => p.product_id);
 
           // Fetch actual product data for those IDs
           let productsData = [];
@@ -201,6 +207,8 @@ export default function ProducerDetailPage() {
            }));
         }
         setProducts(formattedProducts);
+        // Update product count stat in producer state
+        setProducer(prev => ({ ...prev, products: formattedProducts.map(p => p.name) }));
 
         // Simulamos transacciones para la vista pública ya que las consultas (inquiries) reales
         // están protegidas por RLS y un usuario anónimo no tiene permisos (Error 401).
