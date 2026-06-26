@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Users, Camera, Loader2, X, Package, Award, ArrowUpDown } from 'lucide-react';
+import { Plus, Users, Camera, Loader2, X, Package, Award, ArrowUpDown, MapPin } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import Combobox from '../components/Combobox';
@@ -37,53 +37,68 @@ export default function ProducersPage() {
   const [selectedCertifications, setSelectedCertifications] = useState([]);
   const [profileOwnerMap, setProfileOwnerMap] = useState({});
   const [sortBy, setSortBy] = useState('name-asc');
+  const [filterZone, setFilterZone] = useState('');
+  const [allProducers, setAllProducers] = useState([]);
   const fileInputRef = useRef(null);
 
   useEffect(() => { loadProducers(); loadProfiles(); loadAllProducts(); loadCertifications(); }, []);
   useEffect(() => { loadProducers(); }, [sortBy]);
+  useEffect(() => { applyFilter(filterZone); }, [filterZone, allProducers]);
 
-  async function loadProducersWithSorting() {
-    setLoading(true);
-    const { data } = await producersService.getAll();
-    
-    const sorted = [...(data || [])].sort((a, b) => {
+  function sortData(data) {
+    return [...data].sort((a, b) => {
       switch (sortBy) {
         case 'name-asc':
           return a.farm_name.localeCompare(b.farm_name);
         case 'name-desc':
           return b.farm_name.localeCompare(a.farm_name);
-        case 'hectares-desc':
+        case 'hectares-desc': {
           const haA = a.hectares || 0;
           const haB = b.hectares || 0;
           return haB - haA;
-        case 'hectares-asc':
+        }
+        case 'hectares-asc': {
           const haA2 = a.hectares || 0;
           const haB2 = b.hectares || 0;
           return haA2 - haB2;
-        case 'founded_desc':
+        }
+        case 'founded_desc': {
           const fA = a.founded_year || 0;
           const fB = b.founded_year || 0;
           return fB - fA;
-        case 'founded_asc':
+        }
+        case 'founded_asc': {
           const fA2 = a.founded_year || 0;
           const fB2 = b.founded_year || 0;
           return fA2 - fB2;
+        }
         default:
           return 0;
       }
     });
-    
+  }
+
+  function applyFilter(zone) {
+    const filtered = zone
+      ? allProducers.filter((p) => p.zone === zone)
+      : allProducers;
+    const sorted = sortData(filtered);
     setProducers(sorted);
-    const ownerMap = {};
-    sorted.forEach((p) => {
-      if (p.profile_id) ownerMap[p.profile_id] = p.farm_name;
-    });
-    setProfileOwnerMap(ownerMap);
-    setLoading(false);
   }
 
   async function loadProducers() {
-    loadProducersWithSorting();
+    setLoading(true);
+    const { data } = await producersService.getAll();
+    const raw = data || [];
+    const ownerMap = {};
+    raw.forEach((p) => {
+      if (p.profile_id) ownerMap[p.profile_id] = p.farm_name;
+    });
+    setProfileOwnerMap(ownerMap);
+    setAllProducers(raw);
+    const filtered = filterZone ? raw.filter((p) => p.zone === filterZone) : raw;
+    setProducers(sortData(filtered));
+    setLoading(false);
   }
 
   async function loadProfiles() {
@@ -296,7 +311,11 @@ export default function ProducersPage() {
             </div>
             Productores
           </h1>
-          <p className="text-ink-muted text-sm mt-1">{producers.length} productores registrados</p>
+          <p className="text-ink-muted text-sm mt-1">
+            {filterZone
+              ? <>{producers.length} de {allProducers.length} productores · zona <span className="font-semibold text-primary capitalize">{filterZone.replace(/_/g, ' ')}</span></>
+              : <>{producers.length} productores registrados</>}
+          </p>
         </div>
         <button 
           onClick={openCreate} 
@@ -306,8 +325,9 @@ export default function ProducersPage() {
         </button>
       </div>
 
-      {/* Sort Control */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0.05s' }}>
+      {/* Controls: Sort + Filter */}
+      <div className="flex flex-wrap items-center gap-3 animate-slide-up" style={{ animationDelay: '0.05s' }}>
+        {/* Sort */}
         <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-lg shadow-sm">
           <ArrowUpDown className="w-4 h-4 text-ink-muted flex-shrink-0" />
           <label htmlFor="producers-sort" className="text-sm text-ink-muted font-medium whitespace-nowrap">
@@ -326,6 +346,40 @@ export default function ProducersPage() {
             ))}
           </select>
         </div>
+
+        {/* Zone Filter */}
+        <div className={`flex items-center gap-2 px-3 py-2 bg-white border rounded-lg shadow-sm transition-colors ${
+          filterZone ? 'border-primary/50 ring-1 ring-primary/20' : 'border-border'
+        }`}>
+          <MapPin className={`w-4 h-4 flex-shrink-0 ${filterZone ? 'text-primary' : 'text-ink-muted'}`} />
+          <label htmlFor="producers-filter-zone" className="text-sm text-ink-muted font-medium whitespace-nowrap">
+            Zona:
+          </label>
+          <select
+            id="producers-filter-zone"
+            value={filterZone}
+            onChange={(e) => setFilterZone(e.target.value)}
+            className="text-sm text-ink bg-transparent border-none outline-none cursor-pointer font-medium pr-1"
+          >
+            <option value="">Todas las zonas</option>
+            {ZONES.map((z) => (
+              <option key={z} value={z}>
+                {z.replace(/_/g, ' ')}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Clear filter badge */}
+        {filterZone && (
+          <button
+            onClick={() => setFilterZone('')}
+            className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary bg-primary/5 border border-primary/20 rounded-lg hover:bg-primary/10 transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+            Limpiar filtro
+          </button>
+        )}
       </div>
 
       {loading ? (
