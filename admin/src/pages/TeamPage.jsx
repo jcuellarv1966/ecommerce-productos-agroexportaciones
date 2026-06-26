@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, UserCheck, GraduationCap, Briefcase, Wrench, Trophy, Heart, X, PlusCircle, ChevronDown, ChevronUp, Loader2, Camera } from 'lucide-react';
+import { Plus, UserCheck, GraduationCap, Briefcase, Wrench, Trophy, Heart, X, PlusCircle, ChevronDown, ChevronUp, Loader2, Camera, ArrowUpDown, MapPin, Filter } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import {
@@ -43,6 +43,25 @@ function nextId() {
   return ++tempIdCounter;
 }
 
+const SORT_OPTIONS = [
+  { value: 'order-asc',  label: 'Nº Orden (ascendente)' },
+  { value: 'order-desc', label: 'Nº Orden (descendente)' },
+  { value: 'name-asc',  label: 'Nombre (A → Z)' },
+  { value: 'name-desc', label: 'Nombre (Z → A)' },
+];
+
+function applySort(data, criterion) {
+  return [...data].sort((a, b) => {
+    switch (criterion) {
+      case 'order-asc':  return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+      case 'order-desc': return (b.sort_order ?? 0) - (a.sort_order ?? 0);
+      case 'name-asc':   return (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' });
+      case 'name-desc':  return (b.name || '').localeCompare(a.name || '', 'es', { sensitivity: 'base' });
+      default:           return 0;
+    }
+  });
+}
+
 export default function TeamPage() {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +69,8 @@ export default function TeamPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
+  const [sortBy, setSortBy] = useState('order-asc');
+  const [filterLocation, setFilterLocation] = useState('');
 
   const [educationList, setEducationList] = useState([]);
   const [experienceList, setExperienceList] = useState([]);
@@ -74,6 +95,17 @@ export default function TeamPage() {
   const fileInputRef = useRef(null);
 
   const [expandedSub, setExpandedSub] = useState('');
+
+  // Ubicaciones únicas extraídas de los datos reales
+  const locationOptions = [...new Set(
+    members.map((m) => m.location).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+  // Filtro + ordenamiento combinados
+  const filteredMembers = filterLocation
+    ? members.filter((m) => m.location === filterLocation)
+    : members;
+  const displayedMembers = applySort(filteredMembers, sortBy);
 
   useEffect(() => { loadMembers(); }, []);
 
@@ -357,17 +389,73 @@ export default function TeamPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-2">
             <UserCheck className="w-6 h-6 text-primary" />
             Equipo
           </h1>
-          <p className="text-ink-muted text-sm mt-1">{members.length} miembros registrados</p>
+          <p className="text-ink-muted text-sm mt-1">
+            {filterLocation
+              ? <>{filteredMembers.length} de {members.length} miembros · ubicación <span className="font-semibold text-primary">{filterLocation}</span></>
+              : <>{members.length} miembros registrados</>}
+          </p>
         </div>
-        <button onClick={openCreate} className="admin-btn-primary">
-          <Plus className="w-4 h-4" /> Nuevo Miembro
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Combobox de filtro por ubicación */}
+          <div className={`flex items-center gap-2 px-3 py-2 bg-white border rounded-xl shadow-sm transition-colors ${
+            filterLocation ? 'border-primary/50 ring-1 ring-primary/20' : 'border-border'
+          }`}>
+            <MapPin className={`w-4 h-4 flex-shrink-0 ${filterLocation ? 'text-primary' : 'text-ink-muted'}`} />
+            <label htmlFor="team-filter-location" className="text-sm text-ink-muted font-medium whitespace-nowrap">
+              Ubicación:
+            </label>
+            <select
+              id="team-filter-location"
+              value={filterLocation}
+              onChange={(e) => setFilterLocation(e.target.value)}
+              className="text-sm text-ink bg-transparent border-none outline-none cursor-pointer font-medium pr-1"
+            >
+              <option value="">Todas las ubicaciones</option>
+              {locationOptions.map((loc) => (
+                <option key={loc} value={loc}>{loc}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Limpiar filtro */}
+          {filterLocation && (
+            <button
+              onClick={() => setFilterLocation('')}
+              className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary bg-primary/5 border border-primary/20 rounded-xl hover:bg-primary/10 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+              Limpiar filtro
+            </button>
+          )}
+
+          {/* Combobox de ordenamiento */}
+          <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-xl shadow-sm">
+            <ArrowUpDown className="w-4 h-4 text-ink-muted flex-shrink-0" />
+            <label htmlFor="team-sort" className="text-sm text-ink-muted font-medium whitespace-nowrap">
+              Ordenar por:
+            </label>
+            <select
+              id="team-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="text-sm text-ink bg-transparent border-none outline-none cursor-pointer font-medium pr-1"
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <button onClick={openCreate} className="admin-btn-primary">
+            <Plus className="w-4 h-4" /> Nuevo Miembro
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -375,7 +463,7 @@ export default function TeamPage() {
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <DataTable columns={columns} data={members} onEdit={openEdit} onDelete={handleDelete} />
+        <DataTable columns={columns} data={displayedMembers} onEdit={openEdit} onDelete={handleDelete} />
       )}
 
       <CRUDModal

@@ -1,12 +1,40 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Calendar, Camera, Loader2, X } from 'lucide-react';
+import { Plus, Calendar, Camera, Loader2, X, ArrowUpDown } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
+import Combobox from '../components/Combobox';
 import { eventsService } from '../services';
 import { uploadImage } from '../lib/cloudinary';
 import { generateSlug } from '../lib/utils';
 
 const initialForm = { name: '', slug: '', organizer: '', location: '', country: '', sector: '', date: '', end_date: '', contact: '', image: '', description: '', featured: false };
+
+const SORT_OPTIONS = [
+  { value: 'name-asc',       label: 'Nombre (A → Z)' },
+  { value: 'name-desc',      label: 'Nombre (Z → A)' },
+  { value: 'organizer-asc',  label: 'Organizador (A → Z)' },
+  { value: 'organizer-desc', label: 'Organizador (Z → A)' },
+  { value: 'date-asc',       label: 'Fecha Inicio (más antigua)' },
+  { value: 'date-desc',      label: 'Fecha Inicio (más reciente)' },
+  { value: 'country-asc',    label: 'País (A → Z)' },
+  { value: 'country-desc',   label: 'País (Z → A)' },
+];
+
+function applySort(data, criterion) {
+  return [...data].sort((a, b) => {
+    switch (criterion) {
+      case 'name-asc':       return (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' });
+      case 'name-desc':      return (b.name || '').localeCompare(a.name || '', 'es', { sensitivity: 'base' });
+      case 'organizer-asc':  return (a.organizer || '').localeCompare(b.organizer || '', 'es', { sensitivity: 'base' });
+      case 'organizer-desc': return (b.organizer || '').localeCompare(a.organizer || '', 'es', { sensitivity: 'base' });
+      case 'date-asc':       return new Date(a.date || 0) - new Date(b.date || 0);
+      case 'date-desc':      return new Date(b.date || 0) - new Date(a.date || 0);
+      case 'country-asc':    return (a.country || '').localeCompare(b.country || '', 'es', { sensitivity: 'base' });
+      case 'country-desc':   return (b.country || '').localeCompare(a.country || '', 'es', { sensitivity: 'base' });
+      default:               return 0;
+    }
+  });
+}
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -15,10 +43,27 @@ export default function EventsPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
+  const [sortBy, setSortBy] = useState('date-desc');
+  const [countryFilter, setCountryFilter] = useState('');
 
   const [previewImage, setPreviewImage] = useState(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Get unique countries for filtering (derived from events data)
+  const uniqueCountries = [...new Set(events.map(event => event.country))].filter(Boolean).sort();
+  
+  const countryOptions = [
+    { label: 'Todos los Países', value: '' },
+    ...uniqueCountries.map(country => ({ label: country, value: country }))
+  ];
+  
+  // Get filtered and sorted events
+  const filteredEvents = events.filter(event => 
+    !countryFilter || event.country === countryFilter
+  );
+  
+  const sortedEvents = applySort(filteredEvents, sortBy);
 
   useEffect(() => { loadEvents(); }, []);
 
@@ -119,7 +164,7 @@ export default function EventsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-2">
             <Calendar className="w-6 h-6 text-primary" />
@@ -127,9 +172,39 @@ export default function EventsPage() {
           </h1>
           <p className="text-ink-muted text-sm mt-1">{events.length} eventos registrados</p>
         </div>
-        <button onClick={openCreate} className="admin-btn-primary">
-          <Plus className="w-4 h-4" /> Nuevo Evento
-        </button>
+        <div className="flex items-center gap-3">
+          {/* Combobox de ordenamiento */}
+          <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-xl shadow-sm">
+            <ArrowUpDown className="w-4 h-4 text-ink-muted flex-shrink-0" />
+            <label htmlFor="events-sort" className="text-sm text-ink-muted font-medium whitespace-nowrap">
+              Ordenar por:
+            </label>
+            <select
+              id="events-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="text-sm text-ink bg-transparent border-none outline-none cursor-pointer font-medium pr-1"
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
+          <div className="w-48">
+            <Combobox
+              options={countryOptions}
+              value={countryFilter}
+              onChange={setCountryFilter}
+              placeholder="Filtrar por país..."
+              labelKey="label"
+              valueKey="value"
+              searchPlaceholder="Buscar país..."
+            />
+          </div>
+          <button onClick={openCreate} className="admin-btn-primary">
+            <Plus className="w-4 h-4" /> Nuevo Evento
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -137,7 +212,7 @@ export default function EventsPage() {
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <DataTable columns={columns} data={events} onEdit={openEdit} onDelete={handleDelete} />
+        <DataTable columns={columns} data={sortedEvents} onEdit={openEdit} onDelete={handleDelete} />
       )}
 
       <CRUDModal
