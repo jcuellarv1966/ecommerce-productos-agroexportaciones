@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, Package, Camera, Loader2, X, Image, Trash2, Upload, Eye, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
+import Combobox from '../components/Combobox';
 import { productsService, producersService, productImagesService, certificationsService, productCertificationsService, productProducersService } from '../services';
 import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 import { supabase } from '../lib/supabase';
@@ -40,6 +41,7 @@ export default function ProductsPage() {
   const [selectedProducers, setSelectedProducers] = useState([]);
   const [viewerImage, setViewerImage] = useState(null);
   const [viewerIndex, setViewerIndex] = useState(0);
+  const [sortBy, setSortBy] = useState('name-asc');
   const fileInputRef = useRef(null);
   const galleryFileInputRef = useRef(null);
 
@@ -72,15 +74,52 @@ export default function ProductsPage() {
     };
   }, [viewerImage, viewerIndex, galleryImages.length]);
 
+  const sortOptions = [
+    { label: 'Nombre (A-Z)', value: 'name-asc' },
+    { label: 'Nombre (Z-A)', value: 'name-desc' },
+    { label: 'Mínimo pedido (menor a mayor)', value: 'min-order-asc' },
+    { label: 'Mínimo pedido (mayor a menor)', value: 'min-order-desc' },
+  ];
+
   useEffect(() => {
-    loadProducts();
-    loadProducers();
-    loadCertifications();
-  }, []);
+    loadProductsWithSorting();
+  }, [sortBy]);
 
   async function loadCertifications() {
     const { data } = await certificationsService.getAll();
     setCertifications(data || []);
+  }
+
+  async function loadProducers() {
+    const { data } = await producersService.getAll();
+    setProducers(data || []);
+  }
+
+  async function loadProductsWithSorting() {
+    setLoading(true);
+    let { data } = await productsService.getAll();
+    
+    const sortedData = [...(data || [])].sort((a, b) => {
+      switch (sortBy) {
+        case 'name-asc':
+          return a.name.localeCompare(b.name);
+        case 'name-desc':
+          return b.name.localeCompare(a.name);
+        case 'min-order-asc':
+          const minA = a.min_order_kg || 0;
+          const minB = b.min_order_kg || 0;
+          return minA - minB;
+        case 'min-order-desc':
+          const minA2 = a.min_order_kg || 0;
+          const minB2 = b.min_order_kg || 0;
+          return minB2 - minA2;
+        default:
+          return 0;
+      }
+    });
+    
+    setProducts(sortedData);
+    setLoading(false);
   }
 
   async function loadProducts() {
@@ -357,12 +396,25 @@ export default function ProductsPage() {
           </h1>
           <p className="text-ink-muted text-sm mt-1">{products.length} productos registrados</p>
         </div>
-        <button 
-          onClick={openCreate} 
-          className="admin-btn-primary flex items-center gap-2 px-5 py-2.5 text-sm"
-        >
-          <Plus className="w-4 h-4" /> Nuevo
-        </button>
+        <div className="flex items-center gap-3">
+          <div className="w-48">
+            <Combobox
+              options={sortOptions}
+              value={sortBy}
+              onChange={setSortBy}
+              placeholder="Ordenar por..."
+              labelKey="label"
+              valueKey="value"
+              searchPlaceholder="Buscar orden..."
+            />
+          </div>
+          <button 
+            onClick={openCreate} 
+            className="admin-btn-primary flex items-center gap-2 px-5 py-2.5 text-sm"
+          >
+            <Plus className="w-4 h-4" /> Nuevo
+          </button>
+        </div>
       </div>
 
       {loading ? (
