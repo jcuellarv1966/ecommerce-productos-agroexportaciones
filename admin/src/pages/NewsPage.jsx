@@ -2,11 +2,41 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, Newspaper, Camera, Loader2, X } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
+import Combobox from '../components/Combobox';
 import { newsService } from '../services';
 import { uploadImage } from '../lib/cloudinary';
 import { generateSlug } from '../lib/utils';
 
 const initialForm = { title: '', slug: '', summary: '', body: '', category: '', date: '', author: '', image: '', featured: false };
+
+const SORT_OPTIONS = [
+  { value: 'title-asc',  label: 'Título (A → Z)' },
+  { value: 'title-desc', label: 'Título (Z → A)' },
+  { value: 'date-asc',   label: 'Fecha (más antigua)' },
+  { value: 'date-desc',  label: 'Fecha (más reciente)' },
+];
+
+const CATEGORY_OPTIONS = [
+  { label: 'Todas las Categorías', value: '' },
+  { label: 'Mercado', value: 'Mercado' },
+  { label: 'Regulación', value: 'Regulación' },
+  { label: 'Eventos', value: 'Eventos' },
+  { label: 'Certificación', value: 'Certificación' },
+  { label: 'Calidad', value: 'Calidad' },
+  { label: 'Informe', value: 'Informe' },
+];
+
+function applySort(data, criterion) {
+  return [...data].sort((a, b) => {
+    switch (criterion) {
+      case 'title-asc':  return (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' });
+      case 'title-desc': return (b.title || '').localeCompare(a.title || '', 'es', { sensitivity: 'base' });
+      case 'date-asc':   return new Date(a.date || 0) - new Date(b.date || 0);
+      case 'date-desc':  return new Date(b.date || 0) - new Date(a.date || 0);
+      default:           return 0;
+    }
+  });
+}
 
 export default function NewsPage() {
   const [news, setNews] = useState([]);
@@ -15,10 +45,28 @@ export default function NewsPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
+  const [sortBy, setSortBy] = useState('date-desc');
+  const [categoryFilter, setCategoryFilter] = useState('');
 
   const [previewImage, setPreviewImage] = useState(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Get unique categories for filtering (derived from news data)
+  const uniqueCategories = [...new Set(news.map(item => item.category))].filter(Boolean).sort();
+  
+  // Update CATEGORY_OPTIONS to include dynamic categories from data
+  const dynamicCategoryOptions = [
+    { label: 'Todas las Categorías', value: '' },
+    ...uniqueCategories.map(category => ({ label: category, value: category }))
+  ];
+  
+  // Get filtered and sorted news (filtered by category first, then sorted)
+  const filteredNews = news.filter(item => 
+    !categoryFilter || item.category === categoryFilter
+  );
+  
+  const sortedNews = applySort(filteredNews, sortBy);
 
   useEffect(() => { loadNews(); }, []);
 
@@ -107,6 +155,7 @@ export default function NewsPage() {
 
   const columns = [
     { header: 'Título', accessor: 'title', render: (r) => <span className="font-medium">{r.title}</span> },
+    { header: 'Fecha', accessor: 'date', render: (r) => r.date ? r.date.split('T')[0] : '-' },
     { header: 'Categoría', accessor: 'category', render: (r) => (
       <span className="admin-badge-primary">{r.category || '-'}</span>
     )},
@@ -125,26 +174,50 @@ export default function NewsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-2">
-            <Newspaper className="w-6 h-6 text-primary" />
-            Noticias
-          </h1>
-          <p className="text-ink-muted text-sm mt-1">{news.length} noticias registradas</p>
-        </div>
-        <button onClick={openCreate} className="admin-btn-primary">
-          <Plus className="w-4 h-4" /> Nueva Noticia
-        </button>
+  <div className="flex items-center justify-between">
+    <div>
+      <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-2">
+        <Newspaper className="w-6 h-6 text-primary" />
+        Noticias
+      </h1>
+      <p className="text-ink-muted text-sm mt-1">{news.length} noticias registradas</p>
+    </div>
+    <div className="flex items-center gap-3">
+      <div className="w-48">
+        <Combobox
+          options={SORT_OPTIONS}
+          value={sortBy}
+          onChange={setSortBy}
+          placeholder="Ordenar por..."
+          labelKey="label"
+          valueKey="value"
+          searchPlaceholder="Buscar orden..."
+        />
       </div>
+      <div className="w-48">
+        <Combobox
+          options={dynamicCategoryOptions}
+          value={categoryFilter}
+          onChange={setCategoryFilter}
+          placeholder="Filtrar por categoría..."
+          labelKey="label"
+          valueKey="value"
+          searchPlaceholder="Buscar categoría..."
+        />
+      </div>
+      <button onClick={openCreate} className="admin-btn-primary">
+        <Plus className="w-4 h-4" /> Nueva Noticia
+      </button>
+    </div>
+  </div>
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-        </div>
-      ) : (
-        <DataTable columns={columns} data={news} onEdit={openEdit} onDelete={handleDelete} />
-      )}
+  {loading ? (
+    <div className="flex justify-center py-12">
+      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  ) : (
+    <DataTable columns={columns} data={sortedNews} onEdit={openEdit} onDelete={handleDelete} />
+  )}
 
       <CRUDModal
         isOpen={modalOpen}
