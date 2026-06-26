@@ -42,6 +42,7 @@ export default function ProductsPage() {
   const [viewerImage, setViewerImage] = useState(null);
   const [viewerIndex, setViewerIndex] = useState(0);
   const [sortBy, setSortBy] = useState('name-asc');
+  const [categoryFilter, setCategoryFilter] = useState('');
   const fileInputRef = useRef(null);
   const galleryFileInputRef = useRef(null);
 
@@ -81,9 +82,14 @@ export default function ProductsPage() {
     { label: 'Mínimo pedido (mayor a menor)', value: 'min-order-desc' },
   ];
 
+  const categoryOptions = [
+    { label: 'Todas las categorías', value: '' },
+    ...CATEGORIES.map(cat => ({ label: cat.charAt(0).toUpperCase() + cat.slice(1), value: cat }))
+  ];
+
   useEffect(() => {
     loadProductsWithSorting();
-  }, [sortBy]);
+  }, [sortBy, categoryFilter]);
 
   async function loadCertifications() {
     const { data } = await certificationsService.getAll();
@@ -99,7 +105,14 @@ export default function ProductsPage() {
     setLoading(true);
     let { data } = await productsService.getAll();
     
-    const sortedData = [...(data || [])].sort((a, b) => {
+    let filteredData = [...(data || [])];
+    
+    // Filtrar por categoría si se seleccionó una
+    if (categoryFilter) {
+      filteredData = filteredData.filter(product => product.category === categoryFilter);
+    }
+    
+    const sortedData = filteredData.sort((a, b) => {
       switch (sortBy) {
         case 'name-asc':
           return a.name.localeCompare(b.name);
@@ -406,6 +419,17 @@ export default function ProductsPage() {
               labelKey="label"
               valueKey="value"
               searchPlaceholder="Buscar orden..."
+            />
+          </div>
+          <div className="w-48">
+            <Combobox
+              options={categoryOptions}
+              value={categoryFilter}
+              onChange={setCategoryFilter}
+              placeholder="Filtrar categoría..."
+              labelKey="label"
+              valueKey="value"
+              searchPlaceholder="Buscar categoría..."
             />
           </div>
           <button 
