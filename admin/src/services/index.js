@@ -81,7 +81,7 @@ export const productsService = {
 // Product Images
 // ============================================================
 export const productImagesService = {
-  getByProduct: (productId) => fetchAll('product_images', { select: '*', filters: { product_id: productId }, orderBy: 'position' }),
+  getByProduct: (productId) => fetchAll('product_images', { select: '*', filters: { product_id: productId }, orderBy: 'position', ascending: true }),
   create: (data) => createRow('product_images', data),
   delete: (id) => deleteRow('product_images', id),
 };

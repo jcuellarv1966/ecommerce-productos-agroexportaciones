@@ -9,10 +9,18 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(errorMsg);
 }
 
+const isDev = import.meta.env.DEV;
+const customFetch = isDev && supabaseUrl?.startsWith('http://')
+  ? async (url, options) => fetch(url, options)
+  : undefined;
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,
+  },
+  global: {
+    fetch: customFetch,
   },
 });

@@ -7,6 +7,13 @@ import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 import { supabase } from '../lib/supabase';
 import { generateSlug } from '../lib/utils';
 
+const FALLBACK_IMG = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22%3E%3Crect fill=%22%23f3f4f6%22 width=%22400%22 height=%22400%22/%3E%3Ctext x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%239ca3af%22 font-size=%2214%22 font-family=%22sans-serif%22%3EImagen no disponible%3C/text%3E%3C/svg%3E';
+
+const handleImageError = (e) => {
+  e.target.onerror = null;
+  e.target.src = FALLBACK_IMG;
+};
+
 const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
 
 const initialForm = {
@@ -101,8 +108,9 @@ export default function ProductsPage() {
 
   async function loadGalleryImages(productId) {
     const { data } = await productImagesService.getByProduct(productId);
-    const sorted = (data || []).sort((a, b) => (a.position || 0) - (b.position || 0));
-    setGalleryImages(sorted);
+    const images = data || [];
+    setGalleryImages(images);
+    return images;
   }
 
   async function openEdit(row) {
@@ -126,22 +134,32 @@ export default function ProductsPage() {
       price_cif_kg: productData.price_cif_kg || '',
       price_range: productData.price_range || '',
     });
-    const images = productData.product_images;
-    const mainImage = Array.isArray(images)
-      ? images.find((img) => img.position === 0)
-      : null;
-    const mainUrl = mainImage?.url;
-    setPreviewImage(mainUrl && mainUrl.startsWith('http') ? mainUrl : null);
     setProductImage(null);
     setSelectedProducers([]);
     if (row.id) {
-      loadGalleryImages(row.id);
-      loadProductCertifications(row.id);
-      loadProductProducers(row.id);
+      const [gallery] = await Promise.all([
+        loadGalleryImages(row.id),
+        loadProductCertifications(row.id),
+        loadProductProducers(row.id),
+      ]);
+      const images = productData.product_images;
+      const mainImage = Array.isArray(images)
+        ? images.find((img) => img.position === 0)
+        : null;
+      const mainUrl = mainImage?.url;
+      if (mainUrl && mainUrl.startsWith('http')) {
+        setPreviewImage(mainUrl);
+      } else if (gallery && gallery.length > 0) {
+        const first = gallery.find((img) => img.position === 0) || gallery[0];
+        setPreviewImage(first.url);
+      } else {
+        setPreviewImage(null);
+      }
     } else {
       setGalleryImages([]);
       setSelectedCertifications([]);
       setSelectedProducers([]);
+      setPreviewImage(null);
     }
     setModalOpen(true);
   }
@@ -185,7 +203,14 @@ export default function ProductsPage() {
     }
   };
 
-  const removeImage = () => {
+  const removeImage = async () => {
+    if (editing && previewImage && !window.confirm('¿Eliminar la imagen principal permanentemente?')) {
+      return;
+    }
+    if (editing && previewImage) {
+      await supabase.from('product_images').delete().eq('product_id', editing.id).eq('position', 0);
+      setGalleryImages((prev) => prev.filter((img) => img.position !== 0));
+    }
     setProductImage(null);
     setPreviewImage(null);
   };
@@ -262,6 +287,7 @@ export default function ProductsPage() {
     }
     if (productId) {
       if (productImage) {
+        await supabase.from('product_images').delete().eq('product_id', productId).eq('position', 0);
         await productImagesService.create({
           product_id: productId,
           url: productImage,
@@ -269,13 +295,16 @@ export default function ProductsPage() {
           position: 0,
         });
       }
+      const existingMax = galleryImages
+        .filter((img) => !img.id.startsWith('temp-'))
+        .reduce((max, img) => Math.max(max, img.position || 0), 0);
       const newGalleryImages = galleryImages.filter((img) => img.id.startsWith('temp-'));
       if (newGalleryImages.length > 0) {
         const galleryRows = newGalleryImages.map((img, i) => ({
           product_id: productId,
           url: img.url,
           alt_text: form.name,
-          position: i + 1,
+          position: existingMax + i + 1,
         }));
         await supabase.from('product_images').insert(galleryRows);
       }
@@ -369,10 +398,7 @@ export default function ProductsPage() {
                     src={getProductImageUrl(previewImage)}
                     alt="Preview"
                     className="w-24 h-24 rounded-lg object-cover border border-border"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      setPreviewImage(null);
-                    }}
+                    onError={handleImageError}
                   />
                 ) : (
                   <div className="w-24 h-24 rounded-lg bg-bg-subtle flex items-center justify-center border border-border border-dashed">
@@ -447,6 +473,7 @@ export default function ProductsPage() {
                       src={getProductImageUrl(img.url)}
                       alt={`${form.name} - ${idx + 1}`}
                       className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      onError={handleImageError}
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <button
@@ -694,28 +721,28 @@ export default function ProductsPage() {
           >
             <X className="w-6 h-6" />
           </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); navigateViewer(-1); }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors z-10 opacity-0 group-hover:opacity-100"
-            aria-label="Anterior"
-            disabled={galleryImages.length <= 1}
-          >
-            <ChevronLeft className="w-7 h-7" />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); navigateViewer(1); }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors z-10 opacity-0 group-hover:opacity-100"
-            aria-label="Siguiente"
-            disabled={galleryImages.length <= 1}
-          >
-            <ChevronRight className="w-7 h-7" />
-          </button>
-          <div className="relative max-w-[90vw] max-h-[90vh] group">
+          <div className="relative max-w-[90vw] max-h-[90vh] group" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={(e) => { e.stopPropagation(); navigateViewer(-1); }}
+              className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors z-10 opacity-0 group-hover:opacity-100"
+              aria-label="Anterior"
+              disabled={galleryImages.length <= 1}
+            >
+              <ChevronLeft className="w-7 h-7" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); navigateViewer(1); }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors z-10 opacity-0 group-hover:opacity-100"
+              aria-label="Siguiente"
+              disabled={galleryImages.length <= 1}
+            >
+              <ChevronRight className="w-7 h-7" />
+            </button>
             <img
               src={viewerImage}
               alt={`Vista ampliada ${viewerIndex + 1} de ${galleryImages.length}`}
               className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
+              onError={handleImageError}
             />
             {galleryImages.length > 1 && (
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium bg-black/30 px-3 py-1 rounded-full">
