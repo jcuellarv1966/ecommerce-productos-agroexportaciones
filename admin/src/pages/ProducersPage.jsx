@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Users, Camera, Loader2, X, Package, Award } from 'lucide-react';
+import { Plus, Users, Camera, Loader2, X, Package, Award, ArrowUpDown } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import Combobox from '../components/Combobox';
@@ -21,26 +21,69 @@ export default function ProducersPage() {
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  
+  const sortOptions = [
+    { label: 'Nombre (A-Z)', value: 'name-asc' },
+    { label: 'Nombre (Z-A)', value: 'name-desc' },
+    { label: 'Hectáreas (mayor a menor)', value: 'hectares-desc' },
+    { label: 'Hectáreas (menor a mayor)', value: 'hectares-asc' },
+    { label: 'Año fundación (más reciente)', value: 'founded_desc' },
+    { label: 'Año fundación (más antiguo)', value: 'founded_asc' },
+  ];
   const [profiles, setProfiles] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [allCertifications, setAllCertifications] = useState([]);
   const [selectedCertifications, setSelectedCertifications] = useState([]);
   const [profileOwnerMap, setProfileOwnerMap] = useState({});
+  const [sortBy, setSortBy] = useState('name-asc');
   const fileInputRef = useRef(null);
 
   useEffect(() => { loadProducers(); loadProfiles(); loadAllProducts(); loadCertifications(); }, []);
+  useEffect(() => { loadProducers(); }, [sortBy]);
 
-  async function loadProducers() {
+  async function loadProducersWithSorting() {
     setLoading(true);
     const { data } = await producersService.getAll();
-    setProducers(data);
+    
+    const sorted = [...(data || [])].sort((a, b) => {
+      switch (sortBy) {
+        case 'name-asc':
+          return a.farm_name.localeCompare(b.farm_name);
+        case 'name-desc':
+          return b.farm_name.localeCompare(a.farm_name);
+        case 'hectares-desc':
+          const haA = a.hectares || 0;
+          const haB = b.hectares || 0;
+          return haB - haA;
+        case 'hectares-asc':
+          const haA2 = a.hectares || 0;
+          const haB2 = b.hectares || 0;
+          return haA2 - haB2;
+        case 'founded_desc':
+          const fA = a.founded_year || 0;
+          const fB = b.founded_year || 0;
+          return fB - fA;
+        case 'founded_asc':
+          const fA2 = a.founded_year || 0;
+          const fB2 = b.founded_year || 0;
+          return fA2 - fB2;
+        default:
+          return 0;
+      }
+    });
+    
+    setProducers(sorted);
     const ownerMap = {};
-    (data || []).forEach((p) => {
+    sorted.forEach((p) => {
       if (p.profile_id) ownerMap[p.profile_id] = p.farm_name;
     });
     setProfileOwnerMap(ownerMap);
     setLoading(false);
+  }
+
+  async function loadProducers() {
+    loadProducersWithSorting();
   }
 
   async function loadProfiles() {
@@ -261,6 +304,28 @@ export default function ProducersPage() {
         >
           <Plus className="w-4 h-4" /> Nuevo
         </button>
+      </div>
+
+      {/* Sort Control */}
+      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0.05s' }}>
+        <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-lg shadow-sm">
+          <ArrowUpDown className="w-4 h-4 text-ink-muted flex-shrink-0" />
+          <label htmlFor="producers-sort" className="text-sm text-ink-muted font-medium whitespace-nowrap">
+            Ordenar por:
+          </label>
+          <select
+            id="producers-sort"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="text-sm text-ink bg-transparent border-none outline-none cursor-pointer font-medium pr-1"
+          >
+            {sortOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {loading ? (
