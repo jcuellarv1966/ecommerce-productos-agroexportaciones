@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera, ArrowUpDown } from 'lucide-react';
+import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera, ArrowUpDown, Filter } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { profilesService } from '../services';
@@ -29,6 +29,7 @@ export default function ProfilesPage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [sortBy, setSortBy] = useState('name-asc');
   const [allProfiles, setAllProfiles] = useState([]);
+  const [filterRole, setFilterRole] = useState('');
   const fileInputRef = useRef(null);
 
   const sortOptions = [
@@ -38,19 +39,21 @@ export default function ProfilesPage() {
     { label: 'Empresa (Z-A)', value: 'company-desc' },
   ];
 
-  function sortProfiles(data, criterion) {
-    return [...data].sort((a, b) => {
+  const roleOptions = [
+    { label: 'Administrador', value: 'admin' },
+    { label: 'Productor', value: 'producer' },
+    { label: 'Comprador', value: 'buyer' },
+  ];
+
+  function applyFilterAndSort(data, role, criterion) {
+    const filtered = role ? data.filter((p) => p.role === role) : data;
+    return [...filtered].sort((a, b) => {
       switch (criterion) {
-        case 'name-asc':
-          return (a.full_name || '').localeCompare(b.full_name || '');
-        case 'name-desc':
-          return (b.full_name || '').localeCompare(a.full_name || '');
-        case 'company-asc':
-          return (a.company_name || '').localeCompare(b.company_name || '');
-        case 'company-desc':
-          return (b.company_name || '').localeCompare(a.company_name || '');
-        default:
-          return 0;
+        case 'name-asc':  return (a.full_name || '').localeCompare(b.full_name || '');
+        case 'name-desc': return (b.full_name || '').localeCompare(a.full_name || '');
+        case 'company-asc':  return (a.company_name || '').localeCompare(b.company_name || '');
+        case 'company-desc': return (b.company_name || '').localeCompare(a.company_name || '');
+        default: return 0;
       }
     });
   }
@@ -63,8 +66,8 @@ export default function ProfilesPage() {
   }, [searchTerm]);
 
   useEffect(() => {
-    setProfiles(sortProfiles(allProfiles, sortBy));
-  }, [sortBy]);
+    setProfiles(applyFilterAndSort(allProfiles, filterRole, sortBy));
+  }, [sortBy, filterRole]);
 
   async function loadProfiles() {
     setLoading(true);
@@ -75,7 +78,7 @@ export default function ProfilesPage() {
       }
       const raw = data || [];
       setAllProfiles(raw);
-      setProfiles(sortProfiles(raw, sortBy));
+      setProfiles(applyFilterAndSort(raw, filterRole, sortBy));
     } catch (err) {
       console.error('[ProfilesPage] Unexpected error:', err);
     }
@@ -319,7 +322,11 @@ export default function ProfilesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display font-bold text-ink">Perfiles</h1>
-          <p className="text-ink-muted text-sm mt-1">Gestiona los perfiles de usuarios (administradores, productores, compradores)</p>
+          <p className="text-ink-muted text-sm mt-1">
+            {filterRole
+              ? <>{profiles.length} de {allProfiles.length} perfiles · rol <span className="font-semibold text-primary">{roleOptions.find(r => r.value === filterRole)?.label}</span></>
+              : <>Gestiona los perfiles de usuarios (administradores, productores, compradores)</>}
+          </p>
         </div>
         <button
           onClick={handleCreate}
@@ -331,7 +338,7 @@ export default function ProfilesPage() {
         </button>
       </div>
 
-      {/* Search + Sort Controls */}
+      {/* Search + Sort + Filter Controls */}
       <div className="flex flex-wrap gap-3 items-center">
         {/* Search */}
         <div className="flex-1 min-w-[220px] bg-white rounded-xl border border-line p-3">
@@ -348,7 +355,7 @@ export default function ProfilesPage() {
         </div>
 
         {/* Sort */}
-        <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-xl shadow-sm h-full">
+        <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-xl shadow-sm">
           <ArrowUpDown className="w-4 h-4 text-ink-muted flex-shrink-0" />
           <label htmlFor="profiles-sort" className="text-sm text-ink-muted font-medium whitespace-nowrap">
             Ordenar por:
@@ -366,6 +373,40 @@ export default function ProfilesPage() {
             ))}
           </select>
         </div>
+
+        {/* Role Filter */}
+        <div className={`flex items-center gap-2 px-3 py-2 bg-white border rounded-xl shadow-sm transition-colors ${
+          filterRole ? 'border-primary/50 ring-1 ring-primary/20' : 'border-border'
+        }`}>
+          <Filter className={`w-4 h-4 flex-shrink-0 ${filterRole ? 'text-primary' : 'text-ink-muted'}`} />
+          <label htmlFor="profiles-filter-role" className="text-sm text-ink-muted font-medium whitespace-nowrap">
+            Rol:
+          </label>
+          <select
+            id="profiles-filter-role"
+            value={filterRole}
+            onChange={(e) => setFilterRole(e.target.value)}
+            className="text-sm text-ink bg-transparent border-none outline-none cursor-pointer font-medium pr-1"
+          >
+            <option value="">Todos los roles</option>
+            {roleOptions.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Clear filter */}
+        {filterRole && (
+          <button
+            onClick={() => setFilterRole('')}
+            className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary bg-primary/5 border border-primary/20 rounded-xl hover:bg-primary/10 transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+            Limpiar filtro
+          </button>
+        )}
       </div>
 
       {/* Data Table */}

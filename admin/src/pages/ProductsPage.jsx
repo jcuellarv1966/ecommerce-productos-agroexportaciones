@@ -91,6 +91,14 @@ export default function ProductsPage() {
     loadProductsWithSorting();
   }, [sortBy, categoryFilter]);
 
+  useEffect(() => {
+    const loadData = async () => {
+      await loadCertifications();
+      await loadProducers();
+    };
+    loadData();
+  }, []);
+
   async function loadCertifications() {
     const { data } = await certificationsService.getAll();
     setCertifications(data || []);
