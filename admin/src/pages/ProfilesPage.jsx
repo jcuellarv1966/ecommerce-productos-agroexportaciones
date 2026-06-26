@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera } from 'lucide-react';
+import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera, ArrowUpDown } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { profilesService } from '../services';
@@ -27,7 +27,33 @@ export default function ProfilesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [previewAvatar, setPreviewAvatar] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [sortBy, setSortBy] = useState('name-asc');
+  const [allProfiles, setAllProfiles] = useState([]);
   const fileInputRef = useRef(null);
+
+  const sortOptions = [
+    { label: 'Nombre (A-Z)', value: 'name-asc' },
+    { label: 'Nombre (Z-A)', value: 'name-desc' },
+    { label: 'Empresa (A-Z)', value: 'company-asc' },
+    { label: 'Empresa (Z-A)', value: 'company-desc' },
+  ];
+
+  function sortProfiles(data, criterion) {
+    return [...data].sort((a, b) => {
+      switch (criterion) {
+        case 'name-asc':
+          return (a.full_name || '').localeCompare(b.full_name || '');
+        case 'name-desc':
+          return (b.full_name || '').localeCompare(a.full_name || '');
+        case 'company-asc':
+          return (a.company_name || '').localeCompare(b.company_name || '');
+        case 'company-desc':
+          return (b.company_name || '').localeCompare(a.company_name || '');
+        default:
+          return 0;
+      }
+    });
+  }
 
   useEffect(() => { loadProfiles(); }, []);
 
@@ -36,6 +62,10 @@ export default function ProfilesPage() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
+  useEffect(() => {
+    setProfiles(sortProfiles(allProfiles, sortBy));
+  }, [sortBy]);
+
   async function loadProfiles() {
     setLoading(true);
     try {
@@ -43,7 +73,9 @@ export default function ProfilesPage() {
       if (error) {
         console.error('[ProfilesPage] Error loading profiles:', error);
       }
-      setProfiles(data || []);
+      const raw = data || [];
+      setAllProfiles(raw);
+      setProfiles(sortProfiles(raw, sortBy));
     } catch (err) {
       console.error('[ProfilesPage] Unexpected error:', err);
     }
@@ -299,19 +331,42 @@ export default function ProfilesPage() {
         </button>
       </div>
 
-       {/* Search */}
-       <div className="bg-white rounded-xl border border-line p-4">
-         <div className="relative">
-           <input
-             type="text"
-             placeholder="Buscar perfiles por nombre, empresa o país..."
-             value={searchTerm}
-             onChange={(e) => setSearchTerm(e.target.value)}
-             className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-           />
-           <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
-         </div>
-       </div>
+      {/* Search + Sort Controls */}
+      <div className="flex flex-wrap gap-3 items-center">
+        {/* Search */}
+        <div className="flex-1 min-w-[220px] bg-white rounded-xl border border-line p-3">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Buscar perfiles por nombre, empresa o país..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm"
+            />
+            <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
+          </div>
+        </div>
+
+        {/* Sort */}
+        <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-xl shadow-sm h-full">
+          <ArrowUpDown className="w-4 h-4 text-ink-muted flex-shrink-0" />
+          <label htmlFor="profiles-sort" className="text-sm text-ink-muted font-medium whitespace-nowrap">
+            Ordenar por:
+          </label>
+          <select
+            id="profiles-sort"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="text-sm text-ink bg-transparent border-none outline-none cursor-pointer font-medium pr-1"
+          >
+            {sortOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
 
       {/* Data Table */}
       {loading ? (
