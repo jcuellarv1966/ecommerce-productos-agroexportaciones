@@ -415,7 +415,7 @@ export const teamInterestsService = {
 // ============================================================
 export const dashboardService = {
   getStats: async () => {
-    const [products, producers, inquiries, profiles, teamMembers, events, news] = await Promise.all([
+    const [products, producers, inquiries, profiles, teamMembers, events, news, certifications, documents] = await Promise.all([
       countRows('products'),
       countRows('producers'),
       countRows('inquiries'),
@@ -423,6 +423,8 @@ export const dashboardService = {
       countRows('team_members'),
       countRows('events'),
       countRows('news'),
+      countRows('certifications'),
+      countRows('documents'),
     ]);
     return {
       products: products.count,
@@ -432,6 +434,8 @@ export const dashboardService = {
       team: teamMembers.count,
       events: events.count,
       news: news.count,
+      certifications: certifications.count,
+      documents: documents.count,
     };
   },
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
 
@@ -20,7 +20,7 @@ const statusLabels = {
 };
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0 });
+  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0, certifications: 0, documents: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -97,15 +97,29 @@ export default function DashboardPage() {
           color="red"
           to="/news"
         />
-        <StatsCard
-          title="Consultas"
-          value={stats.inquiries}
-          icon={MessageSquare}
-          color="green"
-          to="/inquiries"
-        />
+          <StatsCard
+            title="Consultas"
+            value={stats.inquiries}
+            icon={MessageSquare}
+            color="green"
+            to="/inquiries"
+          />
+          <StatsCard
+            title="Certificaciones"
+            value={stats.certifications}
+            icon={Award}
+            color="orange"
+            to="/certifications"
+          />
+          <StatsCard
+            title="Documentos"
+            value={stats.documents}
+            icon={FileText}
+            color="orange"
+            to="/documents"
+          />
 
-      </div>
+        </div>
 
       {/* Recent Inquiries */}
       <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.2s' }}>
