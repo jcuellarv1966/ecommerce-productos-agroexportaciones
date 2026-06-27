@@ -1,4 +1,4 @@
-import { Eye, Edit, Trash2, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Eye, Edit, Trash2, Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useMemo } from 'react';
 
 export default function DataTable({ columns, data, onEdit, onDelete, onView, actions = true, pageSize = 10 }) {
@@ -32,8 +32,16 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
             placeholder="Buscar..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            className="admin-input pl-10 text-sm"
+            className="admin-input pl-10 pr-8 text-sm"
           />
+          {search && (
+            <button
+              onClick={() => { setSearch(''); setCurrentPage(1); }}
+              className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-ink-soft hover:text-ink transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
         <div className="text-sm text-ink-muted whitespace-nowrap">
           {filteredData.length} {filteredData.length === 1 ? 'registro' : 'registros'}
