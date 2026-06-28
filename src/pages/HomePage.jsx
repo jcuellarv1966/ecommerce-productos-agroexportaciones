@@ -1025,7 +1025,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {featuredNews.map(n => (
+            {featuredNews.slice(0, 1).map(n => (
               <div key={n.id} className="lg:col-span-7">
                 <NewsCard news={n} variant="featured" />
               </div>

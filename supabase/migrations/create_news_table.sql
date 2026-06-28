@@ -65,6 +65,11 @@ CREATE POLICY "news_delete_admin" ON public.news
     EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
   );
 
+-- ============================================================
+-- NOTA: Los 6 registros adicionales (n7–n12) se insertan
+-- en la migración 45_populate_news_ancash.sql
+-- ============================================================
+
 -- Datos iniciales
 INSERT INTO public.news (id, slug, title, summary, body, category, date, author, image, fallback, featured) VALUES
   (

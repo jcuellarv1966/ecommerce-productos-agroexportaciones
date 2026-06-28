@@ -487,6 +487,19 @@ export const dashboardService = {
       .map(([name, value]) => ({ name, value }));
   },
 
+  getRecentNews: async () => {
+    const { data, error } = await supabase
+      .from('news')
+      .select('id, slug, title, summary, image, fallback, category, date, author')
+      .order('date', { ascending: false })
+      .limit(4);
+    if (error) {
+      console.error('[getRecentNews]', error.message);
+      return [];
+    }
+    return data || [];
+  },
+
   getWeeklyQuotes: async () => {
     const { data, error } = await supabase
       .from('products')

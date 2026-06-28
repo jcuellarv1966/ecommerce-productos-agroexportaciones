@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
 
@@ -23,18 +23,21 @@ export default function DashboardPage() {
   const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0, certifications: 0, documents: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
   const [weeklyQuotes, setWeeklyQuotes] = useState([]);
+  const [recentNews, setRecentNews] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
-      const [s, recent, quotes] = await Promise.all([
+      const [s, recent, quotes, news] = await Promise.all([
         dashboardService.getStats(),
         dashboardService.getRecentInquiries(),
         dashboardService.getWeeklyQuotes(),
+        dashboardService.getRecentNews(),
       ]);
       setStats(s);
       setRecentInquiries(recent);
       setWeeklyQuotes(quotes);
+      setRecentNews(news);
       setLoading(false);
     }
     load();
@@ -186,6 +189,81 @@ export default function DashboardPage() {
           </table>
         </div>
       </div>
+
+      {/* Noticias del sector */}
+      {recentNews.length > 0 && (
+        <div className="animate-slide-up" style={{ animationDelay: '0.16s' }}>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-display font-bold text-ink flex items-center gap-2">
+              <Newspaper className="w-4 h-4 text-primary" />
+              Noticias del sector
+            </h3>
+            <a href="/news" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
+              Ver todas <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-3 gap-4">
+            {/* Main news — left column, spans all 3 rows */}
+            {recentNews[0] && (
+              <a
+                href={recentNews[0].slug ? `/news/${recentNews[0].slug}` : '#'}
+                className="relative rounded-xl overflow-hidden group block md:col-span-2 md:row-span-3"
+              >
+                <div className="h-full min-h-[280px] bg-gradient-to-br from-primary/20 to-primary/5">
+                  <img
+                    src={recentNews[0].image || recentNews[0].fallback}
+                    alt={recentNews[0].title}
+                    className="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-5">
+                    <span className="inline-block text-2xs font-semibold uppercase tracking-wider text-white/80 mb-2 bg-white/20 px-2 py-0.5 rounded">
+                      {recentNews[0].category}
+                    </span>
+                    <h4 className="text-white font-bold text-lg leading-snug line-clamp-2">
+                      {recentNews[0].title}
+                    </h4>
+                    <p className="text-white/70 text-xs mt-1.5 line-clamp-2">
+                      {recentNews[0].summary}
+                    </p>
+                    <div className="flex items-center gap-3 mt-2 text-2xs text-white/50">
+                      <span>{recentNews[0].author}</span>
+                      <span>{new Date(recentNews[0].date).toLocaleDateString('es-ES')}</span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            )}
+            {/* Right column — 3 items, one per grid row */}
+            {recentNews.slice(1, 4).map((item) => (
+              <a
+                key={item.id}
+                href={item.slug ? `/news/${item.slug}` : '#'}
+                className="flex gap-3 p-3 rounded-xl bg-white border border-line hover:border-primary/30 hover:shadow-sm transition-all group md:row-span-1"
+              >
+                <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-bg-subtle">
+                  <img
+                    src={item.image || item.fallback}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-primary/70">
+                    {item.category}
+                  </span>
+                  <h4 className="text-sm font-medium text-ink leading-snug line-clamp-2 mt-0.5 group-hover:text-primary transition-colors">
+                    {item.title}
+                  </h4>
+                  <span className="text-2xs text-ink-muted mt-1 block">
+                    {new Date(item.date).toLocaleDateString('es-ES')}
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Recent Inquiries */}
       <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.2s' }}>
