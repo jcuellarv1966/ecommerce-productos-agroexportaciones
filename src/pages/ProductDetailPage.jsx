@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Check, MapPin, Calendar,
@@ -13,7 +13,6 @@ import QuoteModal from '../components/QuoteModal';
 import SafeImage from '../components/SafeImage';
 import { formatPrice } from '../utils/format';
 import { supabase } from '../lib/supabase';
-import { PRICE_HISTORY } from '../data/mockData';
 
 const TABS = [
   { id: 'specs', label: 'Especificaciones' },
@@ -32,6 +31,7 @@ export default function ProductDetailPage() {
   const [tab, setTab] = useState('specs');
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [priceHistory, setPriceHistory] = useState([]);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -100,6 +100,22 @@ export default function ProductDetailPage() {
 
         const certifications = certData?.map(c => c.certifications?.name).filter(Boolean) || [];
 
+        // Fetch price history
+        const { data: priceHistoryData } = await supabase
+          .from('product_price_history')
+          .select('price_usd_kg, changed_at')
+          .eq('product_id', productData.id)
+          .order('changed_at', { ascending: true });
+
+        if (priceHistoryData && priceHistoryData.length > 0) {
+          setPriceHistory(
+            priceHistoryData.map((entry) => ({
+              value: entry.price_usd_kg,
+              month: new Date(entry.changed_at).getMonth(),
+            }))
+          );
+        }
+
         const mainImage = mainImageData?.url;
         const gallery = galleryData?.map(g => g.url) || (mainImage ? [mainImage] : []);
 
@@ -148,10 +164,6 @@ export default function ProductDetailPage() {
 
     fetchProduct();
   }, [slug]);
-
-  const priceHistory = useMemo(() => {
-    return (PRICE_HISTORY[product?.slug] || []).map((v, i) => ({ value: v, month: i }));
-  }, [product]);
 
   // Para productos relacionados - SIEMPRE se ejecuta (Regla de Hooks)
   useEffect(() => {
@@ -510,7 +522,7 @@ export default function ProductDetailPage() {
               <h3 className="font-display font-semibold text-lg text-ink inline-flex items-center gap-2">
                 <TrendingUp className="h-5 w-5 text-primary" /> Tendencia de precio
               </h3>
-              <span className="text-2xs text-ink-soft">USD/kg · 12 meses</span>
+              <span className="text-2xs text-ink-soft">USD/kg · {priceHistory.length} meses</span>
             </div>
             <PriceChart data={priceHistory} color="#1F4D2A" height={200} />
           </div>
