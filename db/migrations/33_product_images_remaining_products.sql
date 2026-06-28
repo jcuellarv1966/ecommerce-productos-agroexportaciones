@@ -16,7 +16,7 @@ BEGIN
   SELECT id INTO v_id FROM public.products WHERE slug = 'mango-kent-iqf-chavin';
   IF FOUND THEN
     INSERT INTO public.product_images (product_id, url, alt_text, position) VALUES
-      (v_id, 'https://images.pexels.com/photos/33108107/pexels-photo-33108107.jpeg', 'Mango Kent IQF Chavín - Cubos de mango', 0),
+      (v_id, 'https://images.pexels.com/photos/2935021/pexels-photo-2935021.jpeg', 'Mango Kent IQF Chavín - Cubos de mango', 0),
       (v_id, 'https://images.pexels.com/photos/5750463/pexels-photo-5750463.jpeg', 'Mango Kent IQF Chavín - Mango en rodajas', 1),
       (v_id, 'https://images.pexels.com/photos/19873091/pexels-photo-19873091.jpeg', 'Mango Kent IQF Chavín - Mangos frescos', 2),
       (v_id, 'https://images.pexels.com/photos/36988387/pexels-photo-36988387.jpeg', 'Mango Kent IQF Chavín - Empaque de mango', 3)
