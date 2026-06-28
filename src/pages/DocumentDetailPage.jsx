@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, FileText, Calendar, User, Building2, Tag, Download, FileCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileText, Calendar, User, Building2, Tag, Download, FileCheck, ExternalLink } from 'lucide-react';
 import { getDocumentById } from '../backend';
 
 export default function DocumentDetailPage() {
@@ -210,9 +210,18 @@ export default function DocumentDetailPage() {
               <div className="flex items-center gap-2 text-sm text-ink-muted">
                 <FileCheck className="h-4 w-4" /> Última actualización: <span className="font-medium text-ink">12 de mayo de 2026</span>
               </div>
-              <button className="btn-primary inline-flex items-center gap-2">
-                <Download className="h-4 w-4" /> Descargar PDF completo
-              </button>
+              {document.file_url ? (
+                <a
+                  href={document.file_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary inline-flex items-center gap-2"
+                >
+                  <Download className="h-4 w-4" /> Descargar documento
+                </a>
+              ) : (
+                <span className="text-sm text-ink-muted italic">Documento no disponible para descarga</span>
+              )}
             </div>
           </div>
         </div>

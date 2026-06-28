@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Plus, FileText } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, FileText, ExternalLink } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { documentsService } from '../services';
 
-const initialForm = { title: '', code: '', type: '', date: '' };
+const initialForm = { title: '', code: '', type: '', date: '', file_url: '' };
 
 export default function DocumentsPage() {
+  const navigate = useNavigate();
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -36,6 +38,7 @@ export default function DocumentsPage() {
       code: row.code || '',
       type: row.type || '',
       date: row.date ? row.date.split('T')[0] : '',
+      file_url: row.file_url || '',
     });
     setModalOpen(true);
   }
@@ -53,6 +56,10 @@ export default function DocumentsPage() {
     loadDocuments();
   }
 
+  function handleView(row) {
+    navigate(`/about/document/${row.id}`);
+  }
+
   async function handleDelete(row) {
     if (window.confirm(`¿Eliminar documento "${row.title}"?`)) {
       await documentsService.delete(row.id);
@@ -65,6 +72,7 @@ export default function DocumentsPage() {
     { header: 'Título', accessor: 'title', render: (r) => <span className="font-medium">{r.title}</span> },
     { header: 'Tipo', accessor: 'type', render: (r) => r.type ? <span className="admin-badge-primary">{r.type}</span> : '-' },
     { header: 'Fecha', accessor: 'date', render: (r) => r.date ? new Date(r.date).toLocaleDateString('es-ES') : '-' },
+    { header: 'Documento', accessor: 'file_url', render: (r) => r.file_url ? <a href={r.file_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline text-sm"><ExternalLink className="w-3.5 h-3.5" /> Ver</a> : <span className="text-ink-soft text-sm">Sin archivo</span> },
   ];
 
   return (
@@ -87,7 +95,7 @@ export default function DocumentsPage() {
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <DataTable columns={columns} data={documents} onEdit={openEdit} onDelete={handleDelete} />
+        <DataTable columns={columns} data={documents} onView={handleView} onEdit={openEdit} onDelete={handleDelete} />
       )}
 
       <CRUDModal
@@ -119,6 +127,10 @@ export default function DocumentsPage() {
           <div>
             <label className="admin-label">Fecha</label>
             <input type="date" className="admin-input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          </div>
+          <div>
+            <label className="admin-label">URL del documento (file_url)</label>
+            <input className="admin-input" value={form.file_url} onChange={(e) => setForm({ ...form, file_url: e.target.value })} placeholder="https://..." />
           </div>
         </div>
       </CRUDModal>

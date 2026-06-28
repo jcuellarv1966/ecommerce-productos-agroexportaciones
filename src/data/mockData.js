@@ -689,12 +689,12 @@ export const NEWS = [
 ];
 
 export const DOCUMENTS = [
-  { id: 'd1', code: 'SENASA · ANEXO 1.1.A', title: 'Lineamientos de Manejo Integrado de Plagas (MIP) en lugares de producción', date: '2026-04-10', type: 'Protocolo MIP' },
-  { id: 'd2', code: 'SENASA · ANEXO 1.1.B', title: 'Lineamientos MIP específicos para espárrago de exportación', date: '2026-04-10', type: 'Protocolo MIP' },
-  { id: 'd3', code: 'SENASA · ANEXO 1.1.C', title: 'Declaración Jurada de cumplimiento MIP por el productor', date: '2026-04-10', type: 'Formato SENASA' },
-  { id: 'd4', code: 'SENASA · ANEXO 1.2.A', title: 'Registro de Manejo Fitosanitario del lugar de producción', date: '2026-04-10', type: 'Formato SENASA' },
-  { id: 'd5', code: 'SENASA · ANEXO 2.1', title: 'Condiciones y requisitos de tránsito interno de productos vegetales', date: '2026-04-10', type: 'Reglamento' },
-  { id: 'd6', code: 'SENASA · ANEXO 3.1', title: 'Procedimiento de inspección fitosanitaria en centros de empaque', date: '2026-04-10', type: 'Procedimiento' },
+  { id: 'd1', code: 'SENASA · ANEXO 1.1.A', title: 'Lineamientos de Manejo Integrado de Plagas (MIP) en lugares de producción', date: '2026-04-10', type: 'Protocolo MIP', file_url: 'https://www.gob.pe/institucion/senasa/informes-publicaciones/7625394-anexo-1-1-a-lineamientos-para-la-implementacion-del-manejo-integrado-de-plagas-mip' },
+  { id: 'd2', code: 'SENASA · ANEXO 1.1.B', title: 'Lineamientos MIP específicos para espárrago de exportación', date: '2026-04-10', type: 'Protocolo MIP', file_url: 'https://www.gob.pe/institucion/senasa/informes-publicaciones/7626242-anexo-1-1-b-lineamientos-mip-esparragos' },
+  { id: 'd3', code: 'SENASA · ANEXO 1.1.C', title: 'Declaración Jurada de cumplimiento MIP por el productor', date: '2026-04-10', type: 'Formato SENASA', file_url: 'https://cdn.www.gob.pe/uploads/document/file/9297545/7625407-anexo-1-1-c-dj.pdf' },
+  { id: 'd4', code: 'SENASA · ANEXO 1.2.A', title: 'Registro de Manejo Fitosanitario del lugar de producción', date: '2026-04-10', type: 'Formato SENASA', file_url: 'https://www.gob.pe/institucion/senasa/informes-publicaciones/7625627-anexo-1-2-a-registro-de-manejo-fitosanitario-y-check-list-de-evaluacion-y-supervision-de-lugar-de-produccion-certificado' },
+  { id: 'd5', code: 'SENASA · ANEXO 2.1', title: 'Condiciones y requisitos de tránsito interno de productos vegetales', date: '2026-04-10', type: 'Reglamento', file_url: 'https://www.gob.pe/institucion/senasa/informes-publicaciones/7626252-anexo-2-1-condiciones-para-el-transito-de-productos-vegetales-destinados-a-la-exportacion' },
+  { id: 'd6', code: 'SENASA · ANEXO 3.1', title: 'Procedimiento de inspección fitosanitaria en centros de empaque', date: '2026-04-10', type: 'Procedimiento', file_url: 'https://www.gob.pe/institucion/senasa/campañas/135283-medidas-fitosanitarias-para-la-exportacion-de-productos-vegetales' },
 ];
 
 export const BUYERS = [
