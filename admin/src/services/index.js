@@ -486,4 +486,22 @@ export const dashboardService = {
       .slice(-6)
       .map(([name, value]) => ({ name, value }));
   },
+
+  getWeeklyQuotes: async () => {
+    const { data, error } = await supabase
+      .from('products')
+      .select(`
+        id, name, slug, variety, price_usd_kg, price_cif_kg,
+        price_range, weekly_change, monthly_volume,
+        producer_id, producers!inner(farm_name, zone)
+      `)
+      .eq('is_active', true)
+      .not('price_usd_kg', 'is', null)
+      .order('name', { ascending: true });
+    if (error) {
+      console.error('[getWeeklyQuotes]', error.message);
+      return [];
+    }
+    return data || [];
+  },
 };

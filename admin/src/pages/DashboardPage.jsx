@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
 
@@ -22,16 +22,19 @@ const statusLabels = {
 export default function DashboardPage() {
   const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0, certifications: 0, documents: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
+  const [weeklyQuotes, setWeeklyQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
-      const [s, recent] = await Promise.all([
+      const [s, recent, quotes] = await Promise.all([
         dashboardService.getStats(),
         dashboardService.getRecentInquiries(),
+        dashboardService.getWeeklyQuotes(),
       ]);
       setStats(s);
       setRecentInquiries(recent);
+      setWeeklyQuotes(quotes);
       setLoading(false);
     }
     load();
@@ -120,6 +123,69 @@ export default function DashboardPage() {
           />
 
         </div>
+
+      {/* Cotizaciones de la Semana */}
+      <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.15s' }}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-display font-bold text-ink flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-primary" />
+            Cotizaciones de la Semana
+          </h3>
+          <span className="text-2xs text-ink-muted font-mono">Fuentes: MIDAGRI · PROMPERÚ · Agrodataperu</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-border/50">
+                <th className="text-left py-2 pr-2 font-medium text-ink-muted">Producto</th>
+                <th className="text-left py-2 pr-2 font-medium text-ink-muted">Origen</th>
+                <th className="text-right py-2 pr-2 font-medium text-ink-muted">FOB</th>
+                <th className="text-right py-2 pr-2 font-medium text-ink-muted">Rango</th>
+                <th className="text-right py-2 pr-2 font-medium text-ink-muted">Var.</th>
+                <th className="text-right py-2 font-medium text-ink-muted">Vol. (t)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {weeklyQuotes.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="text-center py-8 text-ink-muted text-sm">
+                    No hay cotizaciones disponibles
+                  </td>
+                </tr>
+              ) : (
+                weeklyQuotes.map((p) => {
+                  const trend = p.weekly_change > 0 ? 'up' : p.weekly_change < 0 ? 'down' : 'flat';
+                  const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
+                  const trendClass =
+                    trend === 'up' ? 'text-success' :
+                    trend === 'down' ? 'text-danger' :
+                    'text-ink-muted';
+                  return (
+                    <tr key={p.id} className="border-b border-border/30 hover:bg-bg-subtle/50 transition-colors">
+                      <td className="py-2 pr-2">
+                        <span className="font-medium text-ink">{p.name}</span>
+                        <span className="block text-2xs text-ink-soft">{p.variety}</span>
+                      </td>
+                      <td className="py-2 pr-2 text-ink-muted capitalize">{p.producers?.zone?.replace(/_/g, ' ')}</td>
+                      <td className="py-2 pr-2 text-right font-mono font-medium text-ink">${Number(p.price_usd_kg).toFixed(2)}</td>
+                      <td className="py-2 pr-2 text-right font-mono text-ink-muted text-2xs">{p.price_range}</td>
+                      <td className="py-2 pr-2 text-right">
+                        <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${trendClass}`}>
+                          <TrendIcon className="h-3 w-3" />
+                          {Math.abs(p.weekly_change).toFixed(1)}%
+                        </span>
+                      </td>
+                      <td className="py-2 text-right font-mono text-ink-muted">
+                        {Number(p.monthly_volume).toLocaleString()}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {/* Recent Inquiries */}
       <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.2s' }}>
