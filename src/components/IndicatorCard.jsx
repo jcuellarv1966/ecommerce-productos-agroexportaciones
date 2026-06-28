@@ -1,7 +1,7 @@
-import { ArrowUp, ArrowDown, TrendingUp } from 'lucide-react';
-import { formatPrice } from '../utils/format';
+import { ArrowUp, ArrowDown, TrendingUp, Package } from 'lucide-react';
+import { formatPrice, formatNumber } from '../utils/format';
 
-export default function IndicatorCard({ label, value, unit, change, range, footnote }) {
+export default function IndicatorCard({ label, value, unit, change, range, volume, source }) {
   const up = change > 0;
   const down = change < 0;
   const TrendIcon = up ? ArrowUp : down ? ArrowDown : TrendingUp;
@@ -22,13 +22,18 @@ export default function IndicatorCard({ label, value, unit, change, range, footn
         </div>
         {unit && <div className="text-sm text-ink-soft">{unit}</div>}
       </div>
-      {range && (
-        <div className="mt-2 flex items-center gap-2 text-2xs font-mono text-ink-soft">
-          <span>Rango:</span>
-          <span>{range}</span>
-        </div>
-      )}
-      {footnote && <div className="mt-3 pt-3 border-t border-line/70 text-xs text-ink-muted">{footnote}</div>}
+      <div className="mt-2 flex items-center justify-between text-2xs font-mono text-ink-soft">
+        {range && (
+          <span>Rango: {range}</span>
+        )}
+        {volume > 0 && (
+          <span className="inline-flex items-center gap-1">
+            <Package className="h-3 w-3" />
+            {formatNumber(volume)} t
+          </span>
+        )}
+      </div>
+      {source && <div className="mt-3 pt-3 border-t border-line/70 text-xs text-ink-muted">Fuente: {source}</div>}
     </div>
   );
 }

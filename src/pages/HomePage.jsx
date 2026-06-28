@@ -224,6 +224,8 @@ export default function HomePage() {
             name: ind.label.split(' · ')[0],
             variety: ind.label.split(' · ')[1] || '',
             origin: ind.label.includes('Callao') ? 'Callao' : 'Paita',
+            is_featured: false,
+            source: ind.source || 'AgroAncash',
             pricePerKg: {
               fob: ind.value || 0,
               range: ind.range || '—'
@@ -262,6 +264,7 @@ export default function HomePage() {
               id,
               name,
               variety,
+              is_featured,
               price_usd_kg,
               price_cif_kg,
               price_range,
@@ -271,11 +274,11 @@ export default function HomePage() {
               is_active
             `)
             .eq('is_active', true)
-            .eq('is_featured', true)
             .not('price_usd_kg', 'is', null)
             .order('monthly_volume', { ascending: false, nullsLast: true });
 
           if (!indicatorsError && indicatorsData && indicatorsData.length > 0) {
+            const productIds = indicatorsData.map(p => p.id);
             const producerIds = [...new Set(indicatorsData.map(p => p.producer_id).filter(Boolean))];
             let prodsMap = new Map();
             if (producerIds.length > 0) {
@@ -286,12 +289,29 @@ export default function HomePage() {
               prodsMap = new Map((prods || []).map(p => [p.id, p]));
             }
 
+            let sourceMap = new Map();
+            if (productIds.length > 0) {
+              const { data: txns } = await supabase
+                .from('market_transactions')
+                .select('product_id, source')
+                .in('product_id', productIds)
+                .order('date', { ascending: false });
+              if (txns) {
+                for (const t of txns) {
+                  if (!sourceMap.has(t.product_id)) {
+                    sourceMap.set(t.product_id, t.source);
+                  }
+                }
+              }
+            }
+
             const enrichedData = indicatorsData.map(p => {
               const producer = prodsMap.get(p.producer_id);
               return {
                 ...p,
                 zone: producer?.zone || '',
                 farm_name: producer?.farm_name || '',
+                source: sourceMap.get(p.id) || '—',
               };
             });
 
@@ -566,6 +586,8 @@ export default function HomePage() {
       name: p.name,
       variety: p.variety,
       origin: getPortForZone(p.zone),
+      is_featured: p.is_featured,
+      source: p.source || '—',
       pricePerKg: {
         fob: p.price_usd_kg || 0,
         range: p.price_range || '—'
@@ -661,8 +683,8 @@ export default function HomePage() {
                 <span className="text-2xs font-mono text-white/50">{formatDate('2026-06-05')}</span>
               </div>
               <div className="space-y-2">
-                  {indicators.slice(0, 12).length > 0 ? (
-                    indicators.slice(0, 12).map(ind => {
+                  {indicators.filter(ind => ind.is_featured).slice(0, 12).length > 0 ? (
+                    indicators.filter(ind => ind.is_featured).slice(0, 12).map(ind => {
                     const up = ind.change >= 0;
                     return (
                       <div key={ind.label} className="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
@@ -754,7 +776,8 @@ export default function HomePage() {
                   unit={ind.unit}
                   change={ind.change || 0}
                   range={ind.range}
-                  footnote="Fuente: Supabase · v_catalog"
+                  volume={ind.monthlyVolume || 0}
+                  source={ind.source}
                 />
               ))
             ) : (
