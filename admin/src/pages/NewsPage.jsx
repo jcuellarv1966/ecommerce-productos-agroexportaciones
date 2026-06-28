@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Newspaper, Camera, Loader2, X } from 'lucide-react';
-import DataTable from '../components/Tables/DataTable';
+import { Plus, Newspaper, Camera, Loader2, X, Edit2, Trash2, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import CRUDModal from '../components/Tables/CRUDModal';
 import Combobox from '../components/Combobox';
 import { newsService } from '../services';
@@ -8,6 +7,7 @@ import { uploadImage } from '../lib/cloudinary';
 import { generateSlug } from '../lib/utils';
 
 const initialForm = { title: '', slug: '', summary: '', body: '', category: '', date: '', author: '', image: '', featured: false };
+const PAGE_SIZE = 12;
 
 const SORT_OPTIONS = [
   { value: 'title-asc',  label: 'Título (A → Z)' },
@@ -48,6 +48,7 @@ export default function NewsPage() {
   const [sortBy, setSortBy] = useState('date-desc');
   const [categoryFilter, setCategoryFilter] = useState('');
 
+  const [currentPage, setCurrentPage] = useState(1);
   const [previewImage, setPreviewImage] = useState(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef(null);
@@ -67,8 +68,11 @@ export default function NewsPage() {
   );
   
   const sortedNews = applySort(filteredNews, sortBy);
+  const totalPages = Math.ceil(sortedNews.length / PAGE_SIZE);
+  const paginatedNews = sortedNews.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   useEffect(() => { loadNews(); }, []);
+  useEffect(() => { setCurrentPage(1); }, [categoryFilter, sortBy]);
 
   async function loadNews() {
     setLoading(true);
@@ -215,8 +219,100 @@ export default function NewsPage() {
     <div className="flex justify-center py-12">
       <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
     </div>
+  ) : paginatedNews.length === 0 ? (
+    <div className="text-center py-12 text-ink-muted">No se encontraron noticias.</div>
   ) : (
-    <DataTable columns={columns} data={sortedNews} onEdit={openEdit} onDelete={handleDelete} />
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {paginatedNews.map((item) => (
+          <div
+            key={item.id}
+            className="group relative bg-white rounded-xl border border-line overflow-hidden hover:shadow-md hover:border-primary/30 transition-all"
+          >
+            {/* Image */}
+            <div className="aspect-[16/9] bg-bg-subtle overflow-hidden">
+              {item.image ? (
+                <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-ink-muted/30">
+                  <Newspaper className="w-10 h-10" />
+                </div>
+              )}
+            </div>
+            {/* Body */}
+            <div className="p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-2xs font-semibold uppercase tracking-wider text-primary/70 bg-primary/5 px-2 py-0.5 rounded">
+                  {item.category || 'Sin categoría'}
+                </span>
+                {item.featured && (
+                  <span className="inline-flex items-center gap-1 text-2xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+                    <Star className="w-3 h-3" /> Destacada
+                  </span>
+                )}
+              </div>
+              <h3 className="text-sm font-semibold text-ink leading-snug line-clamp-2">{item.title}</h3>
+              <p className="text-xs text-ink-muted mt-1.5 line-clamp-2">{item.summary}</p>
+              <p className="text-2xs text-ink-muted mt-2">{item.date ? item.date.split('T')[0] : '-'}</p>
+            </div>
+            {/* Actions overlay */}
+            <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button
+                onClick={() => openEdit(item)}
+                className="w-7 h-7 bg-white rounded-full flex items-center justify-center shadow hover:bg-bg-subtle transition-colors"
+                title="Editar"
+              >
+                <Edit2 className="w-3.5 h-3.5 text-ink" />
+              </button>
+              <button
+                onClick={() => handleDelete(item)}
+                className="w-7 h-7 bg-white rounded-full flex items-center justify-center shadow hover:bg-red-50 transition-colors"
+                title="Eliminar"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-danger" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between pt-4">
+          <p className="text-sm text-ink-muted">
+            Página {currentPage} de {totalPages} ({sortedNews.length} noticias)
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="admin-btn-outline p-2 disabled:opacity-30"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+              <button
+                key={p}
+                onClick={() => setCurrentPage(p)}
+                className={`w-8 h-8 text-sm rounded-lg transition-colors ${
+                  p === currentPage
+                    ? 'bg-primary text-white'
+                    : 'bg-bg-subtle text-ink-muted hover:bg-bg-subtle/80'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+            <button
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="admin-btn-outline p-2 disabled:opacity-30"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   )}
 
       <CRUDModal
