@@ -109,10 +109,17 @@ export default function ProductDetailPage() {
 
         if (priceHistoryData && priceHistoryData.length > 0) {
           setPriceHistory(
-            priceHistoryData.map((entry) => ({
-              value: entry.price_usd_kg,
-              month: new Date(entry.changed_at).getMonth(),
-            }))
+            priceHistoryData.map((entry) => {
+              const d = new Date(entry.changed_at);
+              const month = d.getMonth();
+              const day = d.getDate();
+              const year = d.getFullYear();
+              return {
+                value: entry.price_usd_kg,
+                month,
+                date: `${String(month + 1).padStart(2, '0')}/${String(day).padStart(2, '0')}/${year}`,
+              };
+            })
           );
         }
 
