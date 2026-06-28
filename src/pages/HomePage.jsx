@@ -271,6 +271,7 @@ export default function HomePage() {
               is_active
             `)
             .eq('is_active', true)
+            .eq('is_featured', true)
             .not('price_usd_kg', 'is', null)
             .order('monthly_volume', { ascending: false, nullsLast: true });
 
@@ -473,19 +474,25 @@ export default function HomePage() {
               });
             }
 
-            const colors = ['bg-primary-700', 'bg-secondary-600', 'bg-primary'];
-            const formattedProducers = producersData.slice(0, 3).map((p, i) => {
-              const prodInfo = productsByProducer.get(p.id) || { count: 0, volume: 0, names: [] };
-              const certCount = certsByProducer.get(p.id)?.size || 0;
-              return {
-                id: p.id,
-                name: p.farm_name,
-                volume: prodInfo.volume || 0,
-                products: prodInfo.names.slice(0, 3).join(' · ') || 'Productos agrícolas',
-                certs: certCount,
-                color: colors[i % colors.length]
-              };
-            });
+            const colors = ['bg-primary-700', 'bg-secondary-600', 'bg-primary', 'bg-amber-600', 'bg-emerald-600', 'bg-sky-600'];
+            const formattedProducers = producersData
+              .map(p => {
+                const prodInfo = productsByProducer.get(p.id) || { count: 0, volume: 0, names: [] };
+                return { p, prodInfo };
+              })
+              .sort((a, b) => (b.prodInfo.volume || 0) - (a.prodInfo.volume || 0))
+              .slice(0, 6)
+              .map(({ p, prodInfo }, i) => {
+                const certCount = certsByProducer.get(p.id)?.size || 0;
+                return {
+                  id: p.id,
+                  name: p.farm_name,
+                  volume: prodInfo.volume || 0,
+                  products: prodInfo.names.slice(0, 3).join(' · ') || 'Productos agrícolas',
+                  certs: certCount,
+                  color: colors[i % colors.length]
+                };
+              });
             setProducers(formattedProducers);
           } else if (producersError) {
             console.warn('No se pudo cargar la tabla de productores de Supabase, usando mockData:', producersError.message);
