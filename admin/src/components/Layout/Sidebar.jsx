@@ -12,12 +12,14 @@ import {
   LogOut,
   X,
   UserCheck,
+  Tags,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const menuItems = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/products', icon: Package, label: 'Productos' },
+  { to: '/categories', icon: Tags, label: 'Categorías' },
   { to: '/producers', icon: Users, label: 'Productores' },
   { to: '/profiles', icon: Users, label: 'Perfiles' },
   { to: '/team', icon: UserCheck, label: 'Equipo' },

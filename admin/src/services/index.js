@@ -411,6 +411,18 @@ export const teamInterestsService = {
 };
 
 // ============================================================
+// Categories
+// ============================================================
+export const categoriesService = {
+  getAll: () => fetchAll('categories', { orderBy: 'display_order', ascending: true }),
+  getById: (id) => fetchById('categories', id),
+  create: (data) => createRow('categories', data),
+  update: (id, data) => updateRow('categories', id, data),
+  delete: (id) => deleteRow('categories', id),
+  count: () => countRows('categories'),
+};
+
+// ============================================================
 // Dashboard Stats
 // ============================================================
 export const dashboardService = {

@@ -3,7 +3,7 @@ import { Plus, Package, Camera, Loader2, X, Image, Trash2, Upload, Eye, ChevronL
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import Combobox from '../components/Combobox';
-import { productsService, producersService, productImagesService, certificationsService, productCertificationsService, productProducersService } from '../services';
+import { productsService, producersService, productImagesService, certificationsService, productCertificationsService, productProducersService, categoriesService } from '../services';
 import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 import { supabase } from '../lib/supabase';
 import { generateSlug } from '../lib/utils';
@@ -15,8 +15,6 @@ const handleImageError = (e) => {
   e.target.src = FALLBACK_IMG;
 };
 
-const CATEGORIES = ['frutas', 'hortalizas', 'granos', 'tuberculos', 'otros'];
-
 const initialForm = {
   name: '', slug: '', category: 'frutas', variety: '', price_usd_kg: '',
   min_order_kg: '', is_featured: false, is_active: true,
@@ -26,6 +24,7 @@ const initialForm = {
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [producers, setProducers] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [certifications, setCertifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -84,7 +83,7 @@ export default function ProductsPage() {
 
   const categoryOptions = [
     { label: 'Todas las categorías', value: '' },
-    ...CATEGORIES.map(cat => ({ label: cat.charAt(0).toUpperCase() + cat.slice(1), value: cat }))
+    ...categories.map(cat => ({ label: cat.name, value: cat.name }))
   ];
 
   useEffect(() => {
@@ -93,11 +92,17 @@ export default function ProductsPage() {
 
   useEffect(() => {
     const loadData = async () => {
+      await loadCategories();
       await loadCertifications();
       await loadProducers();
     };
     loadData();
   }, []);
+
+  async function loadCategories() {
+    const { data } = await categoriesService.getAll();
+    setCategories(data || []);
+  }
 
   async function loadCertifications() {
     const { data } = await certificationsService.getAll();
@@ -157,7 +162,7 @@ export default function ProductsPage() {
 
   function openCreate() {
     setEditing(null);
-    setForm(initialForm);
+    setForm({ ...initialForm, category: categories.length > 0 ? categories[0].name : '' });
     setProductImage(null);
     setPreviewImage(null);
     setGalleryImages([]);
@@ -653,8 +658,8 @@ export default function ProductsPage() {
               value={form.category} 
               onChange={(e) => setForm({ ...form, category: e.target.value })}
             >
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
+              {categories.map((c) => (
+                <option key={c.slug} value={c.name}>{c.name}</option>
               ))}
             </select>
           </div>

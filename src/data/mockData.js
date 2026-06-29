@@ -1,11 +1,11 @@
 export const CATEGORIES = [
   { id: 'all', label: 'Todos' },
-  { id: 'frutas', label: 'Frutas' },
-  { id: 'hortalizas', label: 'Hortalizas' },
-  { id: 'granos', label: 'Granos andinos' },
-  { id: 'cafes', label: 'Cafés y cacao' },
-  { id: 'superfoods', label: 'Superfoods' },
-  { id: 'tuberculos', label: 'Tubérculos' },
+  { id: 'Frutas', label: 'Frutas' },
+  { id: 'Hortalizas', label: 'Hortalizas' },
+  { id: 'Granos andinos', label: 'Granos andinos' },
+  { id: 'Cafés y cacao', label: 'Cafés y cacao' },
+  { id: 'Superfoods', label: 'Superfoods' },
+  { id: 'Tubérculos', label: 'Tubérculos' },
 ];
 
 export const VALLEYS = [

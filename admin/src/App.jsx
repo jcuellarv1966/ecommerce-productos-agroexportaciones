@@ -4,6 +4,7 @@ import AdminLayout from './components/Layout/AdminLayout';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import ProductsPage from './pages/ProductsPage';
+import CategoriesPage from './pages/CategoriesPage';
 import ProducersPage from './pages/ProducersPage';
 import ProfilesPage from './pages/ProfilesPage';
 import InquiriesPage from './pages/InquiriesPage';
@@ -24,6 +25,7 @@ export default function App() {
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="products" element={<ProductsPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
             <Route path="producers" element={<ProducersPage />} />
             <Route path="profiles" element={<ProfilesPage />} />
             <Route path="team" element={<TeamPage />} />
