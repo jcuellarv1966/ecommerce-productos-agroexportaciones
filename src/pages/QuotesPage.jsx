@@ -269,8 +269,8 @@ export default function QuotesPage() {
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Monto total</div>
-              <div className="font-display font-bold text-xl text-ink mt-1 truncate" title={formatPrice(summary.total)}>
-                {formatPrice(summary.total)}
+              <div className="font-display font-bold text-xl text-ink mt-1 truncate" title={formatPrice(summary.total, currency)}>
+                {formatPrice(summary.total, currency)}
               </div>
             </div>
             <div className="card p-5">
@@ -310,7 +310,7 @@ export default function QuotesPage() {
               <span className="badge-primary">{catalogProducts.length} productos</span>
             </div>
             {catalogProducts.length > 0 ? (
-              <MarketTable data={catalogProducts.map(p => ({
+              <MarketTable currency={currency} data={catalogProducts.map(p => ({
                 ...p,
                 origin: p.zone,
                 weeklyChange: Number(p.calculated_weekly_change) || 0,
@@ -365,8 +365,8 @@ export default function QuotesPage() {
                     <th>Comprador</th>
                     <th>Producto</th>
                     <th>Volumen</th>
-                    <th>Precio</th>
-                    <th className="text-right">Monto USD</th>
+                    <th>Precio ({currency}/kg)</th>
+                    <th className="text-right">Monto ({currency})</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -382,8 +382,8 @@ export default function QuotesPage() {
                       <td className="text-ink">{t.buyer_anonymized}</td>
                       <td className="text-ink-muted">{t.products?.name}</td>
                       <td className="font-mono">{formatNumber(t.volume_kg)} kg</td>
-                      <td className="font-mono">{formatPrice(t.price_usd_kg)}<span className="text-ink-soft text-xs">/kg</span></td>
-                      <td className="font-mono text-right font-semibold">{formatPrice(t.total_usd)}</td>
+                      <td className="font-mono">{formatPrice(t.price_usd_kg, currency)}<span className="text-ink-soft text-xs">/kg</span></td>
+                      <td className="font-mono text-right font-semibold">{formatPrice(t.total_usd, currency)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -392,7 +392,7 @@ export default function QuotesPage() {
                     <td colSpan={5} className="text-ink">Total</td>
                     <td className="font-mono">{formatNumber(summary.volume)} kg</td>
                     <td></td>
-                    <td className="font-mono text-right text-ink">{formatPrice(summary.total)}</td>
+                    <td className="font-mono text-right text-ink">{formatPrice(summary.total, currency)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -428,7 +428,7 @@ export default function QuotesPage() {
             </div>
           </div>
           <div className="card p-6">
-            <h3 className="font-display font-bold text-xl text-ink mb-4">Top compradores 2026 (USD)</h3>
+            <h3 className="font-display font-bold text-xl text-ink mb-4">Top compradores 2026 ({currency})</h3>
             <div className="space-y-3">
               {topBuyers.map((b, i) => (
                 <div key={b.name} className="flex items-center gap-3 pb-3 border-b border-line/70 last:border-0">
@@ -439,7 +439,7 @@ export default function QuotesPage() {
                     <div className="text-sm font-medium text-ink truncate">{b.name}</div>
                     <div className="text-xs text-ink-soft">Acumulado real · 2026</div>
                   </div>
-                  <span className="font-mono text-sm font-semibold text-ink">{formatPrice(b.totalUsd)}</span>
+                  <span className="font-mono text-sm font-semibold text-ink">{formatPrice(b.totalUsd, currency)}</span>
                 </div>
               ))}
             </div>

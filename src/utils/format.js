@@ -31,12 +31,26 @@ export function formatCurrency(value, currency = 'USD') {
   }).format(value);
 }
 
-export function formatPrice(value) {
+export function formatPrice(value, currency = 'USD') {
   if (value === undefined || value === null) return '$0.00';
+  
+  let rate = 1;
+  let styleCurrency = 'USD';
+  
+  if (currency === 'EUR') {
+    rate = 0.92;
+    styleCurrency = 'EUR';
+  } else if (currency === 'PEN') {
+    rate = 3.80;
+    styleCurrency = 'PEN';
+  }
+
+  const convertedValue = value * rate;
+
   return new Intl.NumberFormat('es-PE', {
     style: 'currency',
-    currency: 'USD',
+    currency: styleCurrency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(value);
+  }).format(convertedValue);
 }

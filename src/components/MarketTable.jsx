@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUp, ArrowDown, Minus, MapPin, ArrowRight } from 'lucide-react';
 import { formatPrice } from '../utils/format';
 
-export default function MarketTable({ data, showProduct = true, compact = false }) {
+export default function MarketTable({ data, showProduct = true, compact = false, currency = 'USD' }) {
   return (
     <div className={`overflow-x-auto ${compact ? '' : '-mx-4 sm:mx-0'}`}>
       <table className="data-table min-w-[640px]">
@@ -41,7 +41,10 @@ export default function MarketTable({ data, showProduct = true, compact = false 
                     <MapPin className="h-3.5 w-3.5" /> {p.origin}
                   </span>
                 </td>
-                <td className="font-mono font-medium text-ink">{formatPrice(p.pricePerKg.fob)}<span className="text-ink-soft text-xs">/kg</span></td>
+                <td className="font-mono font-medium text-ink">
+                  {formatPrice(p.pricePerKg.fob, currency)}
+                  <span className="text-ink-soft text-xs">/kg</span>
+                </td>
                 <td className="text-ink-muted text-xs font-mono">{p.pricePerKg.range}</td>
                 <td>
                   <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold ${trendClass}`}>
