@@ -10,8 +10,8 @@ import MarketTable from '../components/MarketTable';
 import { formatPrice, formatNumber, formatDate } from '../utils/format';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { INDICATORS as MOCK_INDICATORS, SECTOR_2026 } from '../data/mockData';
-import { getSectorKPI } from '../backend';
+import { SECTOR_2026 } from '../data/mockData';
+import { getSectorKPI, getTopProductsYTD } from '../backend';
 const PERIODS = ['Hoy', '7 días', '30 días', 'YTD'];
 
 const CURRENCIES = [
@@ -30,6 +30,7 @@ export default function QuotesPage() {
   const [sectorData, setSectorData] = useState(null);
   const [catalogProducts, setCatalogProducts] = useState([]);
   const [adminInquiries, setAdminInquiries] = useState([]);
+  const [topExports, setTopExports] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -71,6 +72,16 @@ export default function QuotesPage() {
         } catch (err) {
           console.warn('Sector KPI failed, usando mock:', err);
           sectorResult = { data: null, error: null };
+        }
+
+        // Top productos YTD desde la BD (datos institucionales)
+        try {
+          const topResult = await getTopProductsYTD(2026, 3);
+          if (topResult.data) {
+            setTopExports(topResult.data);
+          }
+        } catch (err) {
+          console.warn('Top products YTD query failed:', err);
         }
 
         if (!ignore) {
@@ -368,7 +379,7 @@ export default function QuotesPage() {
           <div className="card p-6">
             <h3 className="font-display font-bold text-xl text-ink mb-4">Top productos YTD</h3>
             <div className="space-y-4">
-              {MOCK_INDICATORS.topExports.map((t, i) => (
+              {topExports.length > 0 ? topExports.map((t, i) => (
                 <div key={t.product}>
                   <div className="flex items-center justify-between text-sm mb-1.5">
                     <span className="font-medium text-ink"><span className="text-ink-soft font-mono mr-2">#{i + 1}</span>{t.product}</span>
@@ -378,7 +389,12 @@ export default function QuotesPage() {
                     <div className="h-full bg-gradient-to-r from-primary to-primary-light" style={{ width: `${t.share * 3}%` }} />
                   </div>
                 </div>
-              ))}
+              )) : (
+                <div className="text-center py-4 text-ink-muted text-sm">
+                  <Activity className="h-5 w-5 mx-auto mb-1 text-primary" />
+                  <p>Cargando datos YTD...</p>
+                </div>
+              )}
             </div>
           </div>
           <div className="card p-6">

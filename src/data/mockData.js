@@ -800,12 +800,12 @@ export const INDICATORS = {
     { label: 'Café Verde · FOB Callao', value: 6.80, unit: 'USD/kg', change: +0.4, range: '6.40 - 7.80' },
   ],
   topExports: [
-    { product: 'Palta Hass', volume: 18500, share: 32, ytd: '+7%' },
-    { product: 'Mango Kent', volume: 12800, share: 22, ytd: '+8%' },
-    { product: 'Espárragos', volume: 9800, share: 17, ytd: '+4%' },
-    { product: 'Arándanos', volume: 7200, share: 13, ytd: '+11%' },
-    { product: 'Quinua', volume: 5400, share: 9, ytd: '+15%' },
-    { product: 'Otros', volume: 4100, share: 7, ytd: '+6%' },
+    { product: 'Uvas frescas', volume: 260700, share: 25.3, ytd: '+14%' },
+    { product: 'Arándanos frescos', volume: 161400, share: 15.7, ytd: '+40%' },
+    { product: 'Mangos frescos', volume: 115800, share: 11.2, ytd: '+21%' },
+    { product: 'Paltas frescas', volume: 104365, share: 8.7, ytd: '+36%' },
+    { product: 'Cacao y derivados', volume: 84200, share: 8.2, ytd: '-50%' },
+    { product: 'Café en grano', volume: 58600, share: 5.7, ytd: '+72%' },
   ],
   topDestinations: [
     { country: 'Países Bajos', share: 47.17, product: 'Palta Hass' },

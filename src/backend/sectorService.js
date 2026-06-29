@@ -71,3 +71,64 @@ export const getSectorIndicators = async (indicatorType = 'transactions', period
   // Fallback a datos mock - por ahora retorna null
   return { data: null, error: null };
 };
+
+/**
+ * Obtiene el ranking YTD de productos agroexportados.
+ * Primero intenta desde la tabla top_products_ytd (datos curados
+ * de fuentes institucionales), luego desde la vista dinámica
+ * v_top_products_ytd (market_transactions), y finalmente fallback
+ * a mock data.
+ * @param {number} year - Año (default: 2026).
+ * @param {number} monthPeriod - Mes de corte (default: 3 = Q1).
+ * @returns {Promise<{data: Array, error: object}>}
+ */
+export const getTopProductsYTD = async (year = 2026, monthPeriod = 3) => {
+  // 1. Intentar desde tabla curada con datos institucionales
+  try {
+    const { data, error } = await supabase
+      .from('top_products_ytd')
+      .select('*')
+      .eq('year', year)
+      .eq('month_period', monthPeriod)
+      .eq('is_active', true)
+      .order('rank', { ascending: true });
+
+    if (!error && data && data.length > 0) {
+      return {
+        data: data.map(p => ({
+          product: p.product_name,
+          volume: Number(p.volume_tons) || 0,
+          share: Number(p.share_pct) || 0,
+          ytd: `${p.ytd_growth_pct >= 0 ? '+' : ''}${p.ytd_growth_pct}%`,
+        })),
+        error: null,
+      };
+    }
+  } catch {
+    // Fallback al siguiente intento
+  }
+
+  // 2. Fallback: intentar desde vista dinámica v_top_products_ytd
+  try {
+    const { data, error } = await supabase
+      .from('v_top_products_ytd')
+      .select('*')
+      .order('rank', { ascending: true });
+
+    if (!error && data && data.length > 0) {
+      return {
+        data: data.map(p => ({
+          product: p.product_name,
+          volume: Number(p.volume_tons) || 0,
+          share: Number(p.share_pct) || 0,
+          ytd: '—',
+        })),
+        error: null,
+      };
+    }
+  } catch {
+    // Fallback a mock
+  }
+
+  return { data: null, error: null };
+};
