@@ -15,19 +15,38 @@ import { SECTOR_KPIS } from '../data/mockData';
  */
 export const getSectorKPI = async (quarter = 'Q1', year = 2026) => {
   try {
-    const { data, error } = await supabase
-      .from('sector_highlights')
-      .select('*')
-      .eq('quarter', quarter)
-      .eq('year', year)
-      .eq('is_active', true)
-      .maybeSingle();
+    const [highlightsRes, topCompaniesRes, partnershipsRes] = await Promise.all([
+      supabase
+        .from('sector_highlights')
+        .select('*')
+        .eq('quarter', quarter)
+        .eq('year', year)
+        .eq('is_active', true)
+        .order('total_exports_usd_bn', { ascending: false, nullsFirst: false })
+        .limit(1),
+      supabase
+        .from('sector_top_companies')
+        .select('*')
+        .eq('quarter', quarter)
+        .eq('year', year)
+        .eq('is_active', true)
+        .order('rank', { ascending: true }),
+      supabase
+        .from('sector_partnerships')
+        .select('*')
+        .eq('is_active', true)
+    ]);
 
-    if (!error && data) {
-      return { data, error: null };
+    if (!highlightsRes.error && highlightsRes.data && highlightsRes.data.length > 0) {
+      const result = {
+        ...highlightsRes.data[0],
+        top_companies: topCompaniesRes.data || [],
+        ancash_partnerships: partnershipsRes.data || []
+      };
+      return { data: result, error: null };
     }
-  } catch {
-    // Supabase no disponible o tabla inexistente — usar fallback
+  } catch (err) {
+    console.warn('Error fetching real sector KPIs, falling back to mock:', err);
   }
 
   // Fallback a datos mock

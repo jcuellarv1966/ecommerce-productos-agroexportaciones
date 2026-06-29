@@ -178,22 +178,33 @@ export default function QuotesPage() {
     }
   }, [loading, location.hash]);
 
+  const filteredTransactions = useMemo(() => {
+    const now = new Date('2026-06-29');
+    const cutoff = new Date(now);
+    if (period === 'Hoy') cutoff.setDate(cutoff.getDate() - 1);
+    else if (period === '7 días') cutoff.setDate(cutoff.getDate() - 7);
+    else if (period === '30 días') cutoff.setDate(cutoff.getDate() - 30);
+    else if (period === 'YTD') cutoff.setFullYear(cutoff.getFullYear() - 1);
+    return transactions.filter(t => new Date(t.date) >= cutoff);
+  }, [transactions, period]);
+
   const summary = useMemo(() => {
-    const total = transactions.reduce((s, t) => s + Number(t.total_usd || t.totalUsd || 0), 0);
-    const volume = transactions.reduce((s, t) => s + Number(t.volume_kg || t.volumeKg || 0), 0);
-    return { total, count: transactions.length, volume };
-  }, [transactions]);
+    const total = filteredTransactions.reduce((s, t) => s + Number(t.total_usd || t.totalUsd || 0), 0);
+    const volume = filteredTransactions.reduce((s, t) => s + Number(t.volume_kg || t.volumeKg || 0), 0);
+    return { total, count: filteredTransactions.length, volume };
+  }, [filteredTransactions]);
 
   const topBuyers = useMemo(() => {
     const map = {};
-    transactions.forEach(t => {
-      map[t.buyer] = (map[t.buyer] || 0) + Number(t.total_usd || t.totalUsd || 0);
+    filteredTransactions.forEach(t => {
+      const buyerName = t.buyer_anonymized || 'Comprador';
+      map[buyerName] = (map[buyerName] || 0) + Number(t.total_usd || t.totalUsd || 0);
     });
     return Object.entries(map)
       .map(([name, totalUsd]) => ({ name, totalUsd }))
       .sort((a, b) => b.totalUsd - a.totalUsd)
       .slice(0, 5);
-  }, [transactions]);
+  }, [filteredTransactions]);
 
   if (loading) {
     return (
@@ -252,36 +263,20 @@ export default function QuotesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Volumen transado</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">
-                {dailySummary?.volume_tons
-                  ? formatNumber(Math.round(dailySummary.volume_tons))
-                  : formatNumber(Math.round(summary.volume / 1000))} t
+              <div className="font-display font-bold text-xl text-ink mt-1 truncate" title={`${new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.volume / 1000)} t`}>
+                {new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.volume / 1000)} t
               </div>
-              {dailySummary?.volume_vs_yesterday_pct != null && (
-                <div className={`text-xs font-semibold mt-2 inline-flex items-center gap-0.5 ${dailySummary.volume_vs_yesterday_pct >= 0 ? 'text-success' : 'text-danger'}`}>
-                  {dailySummary.volume_vs_yesterday_pct >= 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
-                  {dailySummary.volume_vs_yesterday_pct >= 0 ? '+' : ''}{dailySummary.volume_vs_yesterday_pct}% vs ayer
-                </div>
-              )}
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Monto total</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">
-                {dailySummary?.total_usd_m
-                  ? formatPrice(dailySummary.total_usd_m * 1_000_000)
-                  : formatPrice(summary.total / 1_000_000)}M
+              <div className="font-display font-bold text-xl text-ink mt-1 truncate" title={formatPrice(summary.total)}>
+                {formatPrice(summary.total)}
               </div>
-              {dailySummary?.total_vs_yesterday_pct != null && (
-                <div className={`text-xs font-semibold mt-2 inline-flex items-center gap-0.5 ${dailySummary.total_vs_yesterday_pct >= 0 ? 'text-success' : 'text-danger'}`}>
-                  {dailySummary.total_vs_yesterday_pct >= 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
-                  {dailySummary.total_vs_yesterday_pct >= 0 ? '+' : ''}{dailySummary.total_vs_yesterday_pct}% vs ayer
-                </div>
-              )}
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Operaciones</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">
-                {dailySummary?.transaction_count ?? summary.count}
+              <div className="font-display font-bold text-xl text-ink mt-1 truncate">
+                {summary.count}
               </div>
               <div className="text-xs text-ink-soft mt-2">
                 {dailySummary?.active_products_count ?? indicators.length} productos activos
@@ -289,7 +284,7 @@ export default function QuotesPage() {
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Cobertura Áncash</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">
+              <div className="font-display font-bold text-xl text-ink mt-1 truncate">
                 {dailySummary?.active_valleys_count ?? 5} valles
               </div>
               <div className="text-xs text-ink-soft mt-2">
@@ -328,8 +323,8 @@ export default function QuotesPage() {
               }))} />
             ) : (
               <div className="p-8 text-center text-ink-muted">
-                <Activity className="h-6 w-6 mx-auto mb-2 animate-spin text-primary" />
-                <p>Cargando cotizaciones...</p>
+                <Activity className="h-6 w-6 mx-auto mb-2 text-ink-soft" />
+                <p>No hay cotizaciones disponibles en este momento.</p>
               </div>
             )}
           </div>
@@ -375,7 +370,7 @@ export default function QuotesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((t) => (
+                  {filteredTransactions.map((t) => (
                     <tr key={t.id}>
                       <td className="font-mono text-xs text-ink-soft">{t.code}</td>
                       <td className="font-mono text-xs">{formatDate(t.date)}</td>
