@@ -82,6 +82,67 @@ export const getSectorIndicators = async (indicatorType = 'transactions', period
  * @param {number} monthPeriod - Mes de corte (default: 3 = Q1).
  * @returns {Promise<{data: Array, error: object}>}
  */
+/**
+ * Obtiene el resumen diario de la plataforma.
+ * Primero intenta desde la tabla daily_summary (datos curados
+ * de fuentes institucionales), luego desde la vista dinámica
+ * v_daily_coverage (productores activos), y finalmente fallback
+ * a mock data.
+ * @returns {Promise<{data: object, error: object}>}
+ */
+export const getDailySummary = async () => {
+  // 1. Intentar desde tabla curada con datos institucionales
+  try {
+    const { data, error } = await supabase
+      .from('daily_summary')
+      .select('*')
+      .eq('is_active', true)
+      .order('reference_date', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!error && data) {
+      return { data, error: null };
+    }
+  } catch {
+    // Fallback al siguiente intento
+  }
+
+  // 2. Fallback: cobertura desde productores activos
+  try {
+    const [covResult, txResult] = await Promise.all([
+      supabase.from('v_daily_coverage').select('*').maybeSingle(),
+      supabase.from('market_transactions').select('*', { count: 'exact', head: true }),
+    ]);
+
+    const coverage = covResult.data || { total_valleys: 0, valley_names: [], total_producers: 0 };
+    const txCount = txResult.count || 0;
+
+    if (coverage.total_valleys > 0) {
+      return {
+        data: {
+          reference_date: new Date().toISOString().split('T')[0],
+          volume_tons: null,
+          total_usd_m: null,
+          transaction_count: txCount,
+          volume_vs_yesterday_pct: null,
+          total_vs_yesterday_pct: null,
+          active_valleys_count: coverage.total_valleys,
+          active_valley_names: coverage.valley_names || [],
+          active_producers_count: coverage.total_producers,
+          active_products_count: null,
+          source: 'AgroAncash (en vivo)',
+        },
+        error: null,
+      };
+    }
+  } catch {
+    // Fallback a mock
+  }
+
+  return { data: null, error: null };
+};
+
 export const getTopProductsYTD = async (year = 2026, monthPeriod = 3) => {
   // 1. Intentar desde tabla curada con datos institucionales
   try {

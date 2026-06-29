@@ -11,7 +11,7 @@ import { formatPrice, formatNumber, formatDate } from '../utils/format';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { SECTOR_2026 } from '../data/mockData';
-import { getSectorKPI, getTopProductsYTD } from '../backend';
+import { getSectorKPI, getTopProductsYTD, getDailySummary } from '../backend';
 const PERIODS = ['Hoy', '7 días', '30 días', 'YTD'];
 
 const CURRENCIES = [
@@ -31,6 +31,7 @@ export default function QuotesPage() {
   const [catalogProducts, setCatalogProducts] = useState([]);
   const [adminInquiries, setAdminInquiries] = useState([]);
   const [topExports, setTopExports] = useState([]);
+  const [dailySummary, setDailySummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -82,6 +83,16 @@ export default function QuotesPage() {
           }
         } catch (err) {
           console.warn('Top products YTD query failed:', err);
+        }
+
+        // Resumen del día desde la BD (datos institucionales)
+        try {
+          const dsResult = await getDailySummary();
+          if (dsResult.data) {
+            setDailySummary(dsResult.data);
+          }
+        } catch (err) {
+          console.warn('Daily summary query failed:', err);
         }
 
         if (!ignore) {
@@ -235,33 +246,57 @@ export default function QuotesPage() {
             <h2 className="font-display font-bold text-2xl text-ink">Resumen del día</h2>
             <span className="text-sm text-ink-soft flex items-center gap-1.5">
               <Activity className="h-3.5 w-3.5 text-success animate-pulse-dot" />
-              Sesión activa · {formatDate('2026-06-05')}
+              Sesión activa · {formatDate(dailySummary?.reference_date || new Date().toISOString().split('T')[0])}
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Volumen transado</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">{formatNumber(Math.round(summary.volume / 1000))} t</div>
-              <div className="text-xs text-success font-semibold mt-2 inline-flex items-center gap-0.5">
-                <ArrowUp className="h-3 w-3" /> +12% vs ayer
+              <div className="font-display font-bold text-3xl text-ink mt-1">
+                {dailySummary?.volume_tons
+                  ? formatNumber(Math.round(dailySummary.volume_tons))
+                  : formatNumber(Math.round(summary.volume / 1000))} t
               </div>
+              {dailySummary?.volume_vs_yesterday_pct != null && (
+                <div className={`text-xs font-semibold mt-2 inline-flex items-center gap-0.5 ${dailySummary.volume_vs_yesterday_pct >= 0 ? 'text-success' : 'text-danger'}`}>
+                  {dailySummary.volume_vs_yesterday_pct >= 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+                  {dailySummary.volume_vs_yesterday_pct >= 0 ? '+' : ''}{dailySummary.volume_vs_yesterday_pct}% vs ayer
+                </div>
+              )}
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Monto total</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">{formatPrice(summary.total / 1_000_000)}M</div>
-              <div className="text-xs text-success font-semibold mt-2 inline-flex items-center gap-0.5">
-                <ArrowUp className="h-3 w-3" /> +18% vs ayer
+              <div className="font-display font-bold text-3xl text-ink mt-1">
+                {dailySummary?.total_usd_m
+                  ? formatPrice(dailySummary.total_usd_m * 1_000_000)
+                  : formatPrice(summary.total / 1_000_000)}M
               </div>
+              {dailySummary?.total_vs_yesterday_pct != null && (
+                <div className={`text-xs font-semibold mt-2 inline-flex items-center gap-0.5 ${dailySummary.total_vs_yesterday_pct >= 0 ? 'text-success' : 'text-danger'}`}>
+                  {dailySummary.total_vs_yesterday_pct >= 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+                  {dailySummary.total_vs_yesterday_pct >= 0 ? '+' : ''}{dailySummary.total_vs_yesterday_pct}% vs ayer
+                </div>
+              )}
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Operaciones</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">{summary.count}</div>
-              <div className="text-xs text-ink-soft mt-2">{indicators.length} productos activos</div>
+              <div className="font-display font-bold text-3xl text-ink mt-1">
+                {dailySummary?.transaction_count ?? summary.count}
+              </div>
+              <div className="text-xs text-ink-soft mt-2">
+                {dailySummary?.active_products_count ?? indicators.length} productos activos
+              </div>
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Cobertura Áncash</div>
-              <div className="font-display font-bold text-3xl text-ink mt-1">5 valles</div>
-              <div className="text-xs text-ink-soft mt-2">Santa · Casma · Huarmey · Huaylas · Conchucos</div>
+              <div className="font-display font-bold text-3xl text-ink mt-1">
+                {dailySummary?.active_valleys_count ?? 5} valles
+              </div>
+              <div className="text-xs text-ink-soft mt-2">
+                {dailySummary?.active_valley_names?.length
+                  ? dailySummary.active_valley_names.join(' · ')
+                  : 'Santa · Casma · Huarmey · Huaylas · Conchucos'}
+              </div>
             </div>
           </div>
         </div>
