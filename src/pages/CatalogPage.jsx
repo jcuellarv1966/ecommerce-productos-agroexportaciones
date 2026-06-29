@@ -306,7 +306,11 @@ export default function CatalogPage() {
               className="input input-lg pl-11 pr-10"
             />
             {search && (
-              <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary-50">
+              <button
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-soft hover:text-ink transition-colors"
+                title="Borrar búsqueda"
+              >
                 <X className="h-4 w-4" />
               </button>
             )}

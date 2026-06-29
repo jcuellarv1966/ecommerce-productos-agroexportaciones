@@ -269,6 +269,7 @@ export default function HomePage() {
             .from('products')
             .select(`
               id,
+              slug,
               name,
               variety,
               is_featured,
@@ -596,6 +597,7 @@ export default function HomePage() {
       unit: 'USD/kg',
       change: p.weekly_change || 0,
       range: p.price_range || '—',
+      slug: p.slug,
       name: p.name,
       variety: p.variety,
       origin: getPortForZone(p.zone),
@@ -753,7 +755,7 @@ export default function HomePage() {
             {indicators.length > 0 ? (
               <MarketTable data={indicators.map((ind, i) => ({
                 id: ind.id || `ind-${i}`,
-                slug: ind.name?.toLowerCase().replace(/\s+/g, '-') || `ind-${i}`,
+                slug: ind.slug || ind.name?.toLowerCase().replace(/\s+/g, '-') || `ind-${i}`,
                 name: ind.name,
                 variety: ind.variety,
                 origin: ind.origin,

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, TrendingUp, ArrowUp, Users, Building2, MapPin, Award } from 'lucide-react';
+import { Search, TrendingUp, ArrowUp, Users, Building2, MapPin, Award, X } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import { formatNumber } from '../utils/format';
 import { supabase } from '../lib/supabase';
@@ -221,8 +221,17 @@ export default function ProducersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar productor, valle o producto..."
-              className="input pl-10"
+              className="input pl-10 pr-10"
             />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink transition-colors"
+                title="Borrar búsqueda"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
           <select value={valley} onChange={(e) => setValley(e.target.value)} className="input md:max-w-[200px]">
             <option value="all">Todos los valles</option>

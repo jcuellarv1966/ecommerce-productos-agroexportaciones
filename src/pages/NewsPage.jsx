@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import NewsCard from '../components/NewsCard';
 import { getNews } from '../backend';
@@ -52,8 +52,17 @@ export default function NewsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar noticias..."
-              className="input pl-10"
+              className="input pl-10 pr-10"
             />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink transition-colors"
+                title="Borrar búsqueda"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 
