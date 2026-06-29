@@ -48,7 +48,7 @@ export default function QuotesPage() {
         try {
           txResult = await supabase
             .from('market_transactions')
-            .select('*')
+            .select('*, producers!inner(farm_name), products!inner(name)')
             .order('date', { ascending: false });
         } catch (err) {
           console.warn('Transactions query failed, usando mock:', err);
@@ -243,7 +243,7 @@ export default function QuotesPage() {
         {/* Resumen del día */}
         <div id="indicadores" className="mt-8">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-bold text-2xl text-ink">Resumen del día</h2>
+            <h2 className="font-display font-bold text-2xl text-ink">Resumen del día · Áncash</h2>
             <span className="text-sm text-ink-soft flex items-center gap-1.5">
               <Activity className="h-3.5 w-3.5 text-success animate-pulse-dot" />
               Sesión activa · {formatDate(dailySummary?.reference_date || new Date().toISOString().split('T')[0])}
@@ -381,11 +381,11 @@ export default function QuotesPage() {
                       <td className="font-mono text-xs">{formatDate(t.date)}</td>
                       <td className="text-ink">
                         <Link to={`/producers/${t.producer_id}`} className="hover:text-primary">
-                          {t.producer_name}
+                          {t.producers?.farm_name}
                         </Link>
                       </td>
-                      <td className="text-ink">{t.buyer}</td>
-                      <td className="text-ink-muted">{t.product_name}</td>
+                      <td className="text-ink">{t.buyer_anonymized}</td>
+                      <td className="text-ink-muted">{t.products?.name}</td>
                       <td className="font-mono">{formatNumber(t.volume_kg)} kg</td>
                       <td className="font-mono">{formatPrice(t.price_usd_kg)}<span className="text-ink-soft text-xs">/kg</span></td>
                       <td className="font-mono text-right font-semibold">{formatPrice(t.total_usd)}</td>

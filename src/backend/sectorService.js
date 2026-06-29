@@ -131,7 +131,7 @@ export const getDailySummary = async () => {
           active_valley_names: coverage.valley_names || [],
           active_producers_count: coverage.total_producers,
           active_products_count: null,
-          source: 'AgroAncash (en vivo)',
+          source: 'AgroAncash · Áncash (en vivo)',
         },
         error: null,
       };

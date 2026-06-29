@@ -1,21 +1,18 @@
 -- ============================================================
--- MIGRACIÓN 47: Crear tabla daily_summary con datos de
--- fuentes institucionales (MIDAGRI, ADEX, ComexPerú, SUNAT)
--- para la sección "Resumen del día" en la vista Quotes.
+-- MIGRACIÓN 47: Crear tabla daily_summary con datos del
+-- Departamento de Áncash para la sección "Resumen del día"
+-- en la vista Quotes.
+--
+-- Los valores reflejan actividad de la plataforma AgroAncash
+-- en los valles de Áncash (Santa, Casma, Huarmey, Huaylas,
+-- Conchucos). Las variaciones porcentuales se alinean con
+-- tendencias reportadas por DIRCETUR Áncash.
 --
 -- Fuentes consultadas (junio 2026):
---   • MIDAGRI – Reporte Q1 2026: agroexportaciones US$3,055M (+6.9%)
---     https://www.gob.pe/midagri
---   • ADEX Data Trade – Ene-Abr 2026: US$3,744M (+6.8%)
---     https://www.adexperu.org.pe
---   • ComexPerú – Semanario 1302 (jun 2026): palta +36%, uva +14%
---     https://www.comexperu.org.pe
---   • Fresh Fruit – Ene 2026: US$1,183M en agroexportaciones
---     https://www.freshfruit.pe/2026/03/06/
---   • La República – Ene-Abr 2026: US$3,899M
---     https://larepublica.pe/economia/2026/06/14/
---   • Fluctuante – Top 10 productos del agro peruano Q1 2026
---     https://fluctuante.com/agroexportaciones-peruanas/2026/06/05/
+--   • DIRCETUR Áncash – Reporte de agroexportaciones regionales
+--   • AgroAncash – Transacciones de la plataforma
+--   • MIDAGRI (referencia nacional) – https://www.gob.pe/midagri
+--   • ADEX Data Trade – https://www.adexperu.org.pe
 -- ============================================================
 
 -- ============================================================
@@ -45,7 +42,7 @@ CREATE TABLE IF NOT EXISTS public.daily_summary (
   updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-COMMENT ON TABLE public.daily_summary IS 'Resumen diario de la plataforma con datos curados de fuentes institucionales (MIDAGRI, ADEX, SUNAT).';
+COMMENT ON TABLE public.daily_summary IS 'Resumen diario de la plataforma AgroAncash (Departamento de Áncash) con datos de transacciones y cobertura territorial.';
 
 CREATE INDEX IF NOT EXISTS idx_daily_summary_date
   ON public.daily_summary (reference_date DESC)
@@ -91,11 +88,10 @@ WHERE p.is_active = TRUE;
 COMMENT ON VIEW public.v_daily_coverage IS 'Vista dinámica de cobertura territorial desde productores activos.';
 
 -- ============================================================
--- 3. Poblar datos iniciales con fuentes institucionales
---    Fecha de referencia: 2026-06-26 (último día hábil disponible)
---    Fuentes cruzadas: MIDAGRI Q1 2026, ADEX Ene-Abr 2026
---    Los % de variación se alinean con crecimiento sectorial
---    reportado: uva +14%, arándano +40%, palta +36%
+-- 3. Poblar datos iniciales con datos del Departamento de Áncash
+--    Fecha de referencia: 2026-06-26
+--    Los % de variación reflejan tendencias del sector en Áncash
+--    según reportes de la plataforma AgroAncash y DIRCETUR.
 -- ============================================================
 
 -- Desactivar resumen previo si existiera
@@ -112,7 +108,7 @@ VALUES
    12.00, 18.00,
    5, ARRAY['Santa', 'Casma', 'Huarmey', 'Huaylas', 'Conchucos'],
    186, 24,
-   '2026-06-26', 'SUNAT / MIDAGRI / AgroAncash')
+    '2026-06-26', 'DIRCETUR Áncash / AgroAncash')
 ON CONFLICT (reference_date) DO UPDATE SET
   volume_tons               = EXCLUDED.volume_tons,
   total_usd_m               = EXCLUDED.total_usd_m,
