@@ -50,12 +50,12 @@ CREATE TRIGGER trg_categories_updated_at
 -- RLS
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 
--- Permitir lectura a todos los usuarios autenticados
+-- Permitir lectura pública (anon + authenticated)
 DROP POLICY IF EXISTS "Lectura para usuarios autenticados" ON public.categories;
-CREATE POLICY "Lectura para usuarios autenticados"
+DROP POLICY IF EXISTS "categories_select_public" ON public.categories;
+CREATE POLICY "categories_select_public"
   ON public.categories
   FOR SELECT
-  TO authenticated
   USING (true);
 
 -- Permitir escritura solo a admins (según el campo role en profiles)

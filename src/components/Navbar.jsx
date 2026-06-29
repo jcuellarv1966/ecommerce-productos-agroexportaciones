@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Sprout, ChevronDown, Search, UserCircle, LayoutDashboard, LogOut, X, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getAvatarUrl } from '../lib/cloudinary';
+import { supabase } from '../lib/supabase';
 
 const NAV = [
   {
@@ -17,11 +18,7 @@ const NAV = [
   {
     label: 'Productos',
     to: '/catalog',
-    children: [
-      { label: 'Catálogo completo', to: '/catalog', desc: 'Frutas, hortalizas, granos, cafés' },
-      { label: 'Quinua y granos andinos', to: '/catalog?cat=granos', desc: 'Origen Conchucos' },
-      { label: 'Cafés especiales', to: '/catalog?cat=cafes', desc: 'Taza 84+ SCA certificado' },
-    ],
+    children: [], // se llena dinámicamente desde la tabla categories
   },
   {
     label: 'Productores',
@@ -49,11 +46,18 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [categories, setCategories] = useState([]);
   const userMenuRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const [lastPath, setLastPath] = useState(location.pathname);
   const { session, profile, signOut } = useAuth();
+
+  useEffect(() => {
+    supabase.from('categories').select('name').order('display_order').then(({ data }) => {
+      if (data) setCategories(data);
+    });
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -112,11 +116,16 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1" onMouseLeave={() => setOpenMenu(null)}>
-          {NAV.map((item) => (
+          {NAV.map((item) => {
+            const productChildren = item.label === 'Productos'
+              ? [{ label: 'Catálogo', to: '/catalog', desc: 'Todos los productos disponibles' },
+                 ...categories.map(c => ({ label: c.name, to: `/catalog?cat=${encodeURIComponent(c.name)}`, desc: '' }))]
+              : item.children;
+            return (
             <div
               key={item.label}
               className="relative"
-              onMouseEnter={() => setOpenMenu(item.children ? item.label : null)}
+              onMouseEnter={() => setOpenMenu(productChildren?.length ? item.label : null)}
             >
               <NavLink
                 to={item.to}
@@ -127,12 +136,12 @@ export default function Navbar() {
                 }
               >
                 {item.label}
-                {item.children && <ChevronDown className="h-3.5 w-3.5 opacity-60" />}
+                {productChildren?.length > 0 && <ChevronDown className="h-3.5 w-3.5 opacity-60" />}
               </NavLink>
-                  {item.children && openMenu === item.label && (
+                  {productChildren?.length > 0 && openMenu === item.label && (
                     <div className="absolute left-0 top-full pt-2 w-80">
                       <div className="bg-white border border-line rounded-xl shadow-pop p-2 animate-slide-down">
-                        {item.children.map(child => (
+                        {productChildren.map(child => (
                           <Link
                             key={child.label}
                             to={child.to}
@@ -140,14 +149,15 @@ export default function Navbar() {
                             className="block px-3 py-2.5 rounded-lg hover:bg-primary-50/60 group"
                           >
                             <div className="text-sm font-medium text-ink group-hover:text-primary">{child.label}</div>
-                            <div className="text-xs text-ink-soft mt-0.5">{child.desc}</div>
+                            {child.desc && <div className="text-xs text-ink-soft mt-0.5">{child.desc}</div>}
                           </Link>
                         ))}
                       </div>
                     </div>
                   )}
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -244,7 +254,12 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="lg:hidden border-t border-line bg-white animate-slide-down max-h-[80vh] overflow-y-auto">
           <div className="container-page py-4 space-y-1">
-            {NAV.map((item) => (
+            {NAV.map((item) => {
+              const productChildren = item.label === 'Productos'
+                ? [{ label: 'Catálogo', to: '/catalog' },
+                   ...categories.map(c => ({ label: c.name, to: `/catalog?cat=${encodeURIComponent(c.name)}` }))]
+                : item.children;
+              return (
               <div key={item.label} className="border-b border-line/60 last:border-0">
                 <NavLink
                   to={item.to}
@@ -255,9 +270,9 @@ export default function Navbar() {
                 >
                   {item.label}
                 </NavLink>
-                {item.children && (
+                {productChildren && (
                   <div className="pl-4 pb-3 space-y-1">
-                    {item.children.map(c => (
+                    {productChildren.map(c => (
                       <Link
                         key={c.label}
                         to={c.to}
@@ -270,7 +285,8 @@ export default function Navbar() {
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
             <div className="flex flex-col gap-2 pt-4">
               <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-outline justify-center">Acceder B2B</Link>
               <Link to="/contact" onClick={() => setMobileOpen(false)} className="btn-primary justify-center">Solicitar Cotización</Link>
