@@ -56,13 +56,20 @@ export default function HomePage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const shouldScroll = location.state?.scrollTo === 'cooperatives';
-    if (shouldScroll) window.history.replaceState({}, document.title);
+    const shouldScrollToCooperatives = location.state?.scrollTo === 'cooperatives';
+    const shouldScrollToDestacados = location.state?.scrollTo === 'before-destacados';
+    if (shouldScrollToCooperatives || shouldScrollToDestacados) window.history.replaceState({}, document.title);
 
     if (dataLoaded.current) {
-      if (shouldScroll) {
+      if (shouldScrollToCooperatives) {
         requestAnimationFrame(() => {
           const el = document.getElementById('cooperatives');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+      if (shouldScrollToDestacados) {
+        requestAnimationFrame(() => {
+          const el = document.getElementById('before-destacados');
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       }
@@ -557,9 +564,15 @@ export default function HomePage() {
       } finally {
         setLoading(false);
         dataLoaded.current = true;
-        if (shouldScroll) {
+        if (shouldScrollToCooperatives) {
           requestAnimationFrame(() => {
             const el = document.getElementById('cooperatives');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+        if (shouldScrollToDestacados) {
+          requestAnimationFrame(() => {
+            const el = document.getElementById('before-destacados');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         }
@@ -910,6 +923,7 @@ export default function HomePage() {
       </section>
 
       {/* Productos destacados */}
+      <span id="before-destacados" />
       <section className="py-16 md:py-24 bg-stone-50/50">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">

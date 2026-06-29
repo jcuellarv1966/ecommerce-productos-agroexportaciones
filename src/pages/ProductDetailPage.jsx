@@ -299,9 +299,9 @@ export default function ProductDetailPage() {
           <span className="text-ink font-medium">{product.name}</span>
         </nav>
 
-        <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-primary mb-6">
+        <Link to="/" state={{ scrollTo: 'before-destacados' }} className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-primary mb-6">
           <ArrowLeft className="h-4 w-4" /> Volver
-        </button>
+        </Link>
 
         {/* Hero */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
@@ -417,7 +417,12 @@ export default function ProductDetailPage() {
               <button onClick={() => setQuoteOpen(true)} className="btn-primary flex-1">
                 <MessageSquare className="h-4 w-4" /> Solicitar cotización
               </button>
-              <a href="#" className="btn-outline flex-1">
+              <a
+                href={`/fichas-tecnicas/${product.slug}.pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline flex-1"
+              >
                 <Download className="h-4 w-4" /> Ficha técnica PDF
               </a>
             </div>
