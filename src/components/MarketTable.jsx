@@ -12,7 +12,8 @@ export default function MarketTable({ data, showProduct = true, compact = false,
             <th>Origen</th>
             <th>Precio FOB</th>
             <th>Rango</th>
-            <th>Var. Sem.</th>
+            <th>Vs. Ref.</th>
+            <th>Últ. Txn</th>
             <th>Volumen (t)</th>
             <th className="text-right">Acción</th>
           </tr>
@@ -50,6 +51,11 @@ export default function MarketTable({ data, showProduct = true, compact = false,
                   <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold ${trendClass}`}>
                     <TrendIcon className="h-3 w-3" /> {Math.abs(p.weeklyChange).toFixed(1)}%
                   </span>
+                </td>
+                <td className="font-mono text-ink-muted text-xs whitespace-nowrap">
+                  {p.daysSinceLastTx != null
+                    ? `hace ${p.daysSinceLastTx}d`
+                    : '\u2014'}
                 </td>
                 <td className="font-mono text-ink-muted">{p.monthlyVolume}</td>
                 <td className="text-right">

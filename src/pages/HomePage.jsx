@@ -238,6 +238,7 @@ export default function HomePage() {
               range: ind.range || '—'
             },
             weeklyChange: ind.change || 0,
+            days_since_last_tx: null,
             monthlyVolume: 0,
           }));
         };
@@ -247,26 +248,26 @@ export default function HomePage() {
           if (!productsData || productsData.length === 0) return [];
           
           // Calculate total volume across all products
-          const totalVolume = productsData.reduce((sum, p) => sum + (Number(p.monthly_volume) || 0), 0);
+          const totalVolume = productsData.reduce((sum, p) => sum + (Number(p.calculated_monthly_volume) || 0), 0);
           
           return productsData
-            .filter(p => (Number(p.monthly_volume) || 0) > 0)
-            .sort((a, b) => (Number(b.monthly_volume) || 0) - (Number(a.monthly_volume) || 0))
+            .filter(p => (Number(p.calculated_monthly_volume) || 0) > 0)
+            .sort((a, b) => (Number(b.calculated_monthly_volume) || 0) - (Number(a.calculated_monthly_volume) || 0))
             .slice(0, 6)
             .map((p, i) => ({
               product: p.name,
               variety: p.variety,
-              volume: Number(p.monthly_volume) || 0,
-              share: totalVolume > 0 ? Math.round(((Number(p.monthly_volume) || 0) / totalVolume) * 100) : 0,
+              volume: Number(p.calculated_monthly_volume) || 0,
+              share: totalVolume > 0 ? Math.round(((Number(p.calculated_monthly_volume) || 0) / totalVolume) * 100) : 0,
               ytd: '+0%', // Placeholder - would need historical data for real YoY
               rank: i + 1,
             }));
         };
 
-        // 2. Obtener indicadores de mercado desde tabla products + producers
+        // 2. Obtener indicadores de mercado desde vista v_market_indicators
         try {
           const { data: indicatorsData, error: indicatorsError } = await supabase
-            .from('products')
+            .from('v_market_indicators')
             .select(`
               id,
               slug,
@@ -276,52 +277,20 @@ export default function HomePage() {
               price_usd_kg,
               price_cif_kg,
               price_range,
-              weekly_change,
-              monthly_volume,
+              calculated_weekly_change,
+              calculated_monthly_volume,
+              days_since_last_tx,
               producer_id,
-              is_active
+              is_active,
+              zone,
+              farm_name
             `)
             .eq('is_active', true)
             .not('price_usd_kg', 'is', null)
-            .order('monthly_volume', { ascending: false, nullsLast: true });
+            .order('calculated_monthly_volume', { ascending: false, nullsLast: true });
 
           if (!indicatorsError && indicatorsData && indicatorsData.length > 0) {
-            const productIds = indicatorsData.map(p => p.id);
-            const producerIds = [...new Set(indicatorsData.map(p => p.producer_id).filter(Boolean))];
-            let prodsMap = new Map();
-            if (producerIds.length > 0) {
-              const { data: prods } = await supabase
-                .from('producers')
-                .select('id, farm_name, zone')
-                .in('id', producerIds);
-              prodsMap = new Map((prods || []).map(p => [p.id, p]));
-            }
-
-            let sourceMap = new Map();
-            if (productIds.length > 0) {
-              const { data: txns } = await supabase
-                .from('market_transactions')
-                .select('product_id, source')
-                .in('product_id', productIds)
-                .order('date', { ascending: false });
-              if (txns) {
-                for (const t of txns) {
-                  if (!sourceMap.has(t.product_id)) {
-                    sourceMap.set(t.product_id, t.source);
-                  }
-                }
-              }
-            }
-
-            const enrichedData = indicatorsData.map(p => {
-              const producer = prodsMap.get(p.producer_id);
-              return {
-                ...p,
-                zone: producer?.zone || '',
-                farm_name: producer?.farm_name || '',
-                source: sourceMap.get(p.id) || '—',
-              };
-            });
+            const enrichedData = indicatorsData;
 
             setIndicators(transformToIndicators(enrichedData));
             setTopExports(transformToTopExports(enrichedData));
@@ -595,20 +564,21 @@ export default function HomePage() {
       label: `${p.name} · FOB ${getPortForZone(p.zone)}`,
       value: p.price_usd_kg || 0,
       unit: 'USD/kg',
-      change: p.weekly_change || 0,
+      change: p.calculated_weekly_change || 0,
       range: p.price_range || '—',
       slug: p.slug,
       name: p.name,
       variety: p.variety,
-      origin: getPortForZone(p.zone),
+      origin: p.zone || getPortForZone(p.zone),
       is_featured: p.is_featured,
-      source: p.source || '—',
+      source: '—',
+      days_since_last_tx: p.days_since_last_tx,
       pricePerKg: {
         fob: p.price_usd_kg || 0,
         range: p.price_range || '—'
       },
-      weeklyChange: p.weekly_change || 0,
-      monthlyVolume: p.monthly_volume || 0,
+      weeklyChange: p.calculated_weekly_change || 0,
+      monthlyVolume: p.calculated_monthly_volume || 0,
     }));
   };
 
@@ -761,6 +731,7 @@ export default function HomePage() {
                 origin: ind.origin,
                 pricePerKg: { fob: ind.value || 0, range: ind.range },
                 weeklyChange: ind.change || 0,
+                daysSinceLastTx: ind.days_since_last_tx,
                 monthlyVolume: ind.monthlyVolume || 0,
               }))} />
             ) : (

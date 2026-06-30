@@ -1,13 +1,14 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowUp, ArrowDown, Activity, Calendar, ChevronRight,
-  Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp
+  Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp, FileText
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import IndicatorCard from '../components/IndicatorCard';
 import MarketTable from '../components/MarketTable';
 import { formatPrice, formatNumber, formatDate } from '../utils/format';
+import { exportToCSV, exportToExcel } from '../utils/export';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { SECTOR_2026 } from '../data/mockData';
@@ -18,6 +19,32 @@ const CURRENCIES = [
   { id: 'USD', label: 'Dólar (USD)' },
   { id: 'EUR', label: 'Euro (EUR)' },
   { id: 'PEN', label: 'Sol (PEN)' },
+];
+
+// Columnas para exportar cotizaciones (tabla de precios por producto)
+const COLS_COTIZACIONES = [
+  { key: 'name',          label: 'Producto' },
+  { key: 'variety',       label: 'Variedad' },
+  { key: 'zone',          label: 'Origen' },
+  { key: 'price_usd_kg',  label: 'Precio FOB (USD/kg)' },
+  { key: 'price_cif_kg',  label: 'Precio CIF (USD/kg)' },
+  { key: 'price_range',   label: 'Rango de precios' },
+  { key: 'calculated_weekly_change', label: 'Vs. Ref. (%)' },
+  { key: 'days_since_last_tx', label: 'Últ. Txn' },
+  { key: 'calculated_monthly_volume', label: 'Volumen mensual (t)' },
+];
+
+// Columnas para exportar transacciones históricas
+const COLS_TRANSACCIONES = [
+  { key: 'code',              label: 'Código' },
+  { key: 'date',              label: 'Fecha' },
+  { key: 'producer_name',     label: 'Productor / Asociación' },
+  { key: 'buyer_anonymized',  label: 'Comprador' },
+  { key: 'product_name',      label: 'Producto' },
+  { key: 'volume_kg',         label: 'Volumen (kg)' },
+  { key: 'price_usd_kg',      label: 'Precio USD/kg' },
+  { key: 'total_usd',         label: 'Monto total (USD)' },
+  { key: 'source',            label: 'Fuente' },
 ];
 
 export default function QuotesPage() {
@@ -33,6 +60,45 @@ export default function QuotesPage() {
   const [topExports, setTopExports] = useState([]);
   const [dailySummary, setDailySummary] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportBtnRef = useRef(null);
+
+  // Cerrar dropdown al hacer clic fuera
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (exportBtnRef.current && !exportBtnRef.current.contains(e.target)) {
+        setExportMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Exportar cotizaciones por producto
+  const handleExportCotizaciones = (format) => {
+    setExportMenuOpen(false);
+    const filename = `cotizaciones-ancash-${new Date().toISOString().slice(0,10)}`;
+    if (format === 'csv') exportToCSV(catalogProducts, COLS_COTIZACIONES, filename);
+    else exportToExcel(catalogProducts, COLS_COTIZACIONES, filename, 'Cotizaciones');
+  };
+
+  // Exportar historial de transacciones (período actual)
+  const handleExportTransacciones = (format) => {
+    const rows = filteredTransactions.map(t => ({
+      code: t.code,
+      date: t.date,
+      producer_name: t.producers?.farm_name || '',
+      buyer_anonymized: t.buyer_anonymized,
+      product_name: t.products?.name || '',
+      volume_kg: t.volume_kg,
+      price_usd_kg: t.price_usd_kg,
+      total_usd: t.total_usd,
+      source: t.source || 'SUNAT / MIDAGRI',
+    }));
+    const filename = `transacciones-ancash-${period.replace(' ', '')}-${new Date().toISOString().slice(0,10)}`;
+    if (format === 'csv') exportToCSV(rows, COLS_TRANSACCIONES, filename);
+    else exportToExcel(rows, COLS_TRANSACCIONES, filename, `Transacciones ${period}`);
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -59,7 +125,7 @@ export default function QuotesPage() {
         try {
           catResult = await supabase
             .from('v_market_indicators')
-            .select('id, slug, name, variety, category, price_usd_kg, price_cif_kg, price_range, calculated_weekly_change, calculated_monthly_volume, is_active, producer_id, zone')
+            .select('id, slug, name, variety, category, price_usd_kg, price_cif_kg, price_range, calculated_weekly_change, days_since_last_tx, calculated_monthly_volume, is_active, producer_id, zone')
             .eq('is_active', true)
             .order('name', { ascending: true });
         } catch (err) {
@@ -245,9 +311,32 @@ export default function QuotesPage() {
             <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="input py-1.5 text-sm">
               {CURRENCIES.map(c => <option key={c.id}>{c.id}</option>)}
             </select>
-            <button className="btn-outline btn-sm">
-              <Download className="h-3.5 w-3.5" /> Exportar
-            </button>
+            {/* Botón Exportar cotizaciones con dropdown */}
+            <div className="relative" ref={exportBtnRef}>
+              <button
+                onClick={() => setExportMenuOpen(v => !v)}
+                className="btn-outline btn-sm"
+              >
+                <Download className="h-3.5 w-3.5" /> Exportar
+              </button>
+              {exportMenuOpen && (
+                <div className="absolute right-0 top-full mt-1.5 w-44 bg-white border border-line rounded-lg shadow-pop z-50 overflow-hidden">
+                  <p className="px-3 pt-2.5 pb-1 text-2xs uppercase tracking-wider text-ink-soft font-semibold">Cotizaciones</p>
+                  <button
+                    onClick={() => handleExportCotizaciones('csv')}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
+                  >
+                    <FileText className="h-4 w-4 text-primary" /> Exportar CSV
+                  </button>
+                  <button
+                    onClick={() => handleExportCotizaciones('excel')}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
+                  >
+                    <FileSpreadsheet className="h-4 w-4 text-success" /> Exportar Excel
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -314,6 +403,7 @@ export default function QuotesPage() {
                 ...p,
                 origin: p.zone,
                 weeklyChange: Number(p.calculated_weekly_change) || 0,
+                daysSinceLastTx: p.days_since_last_tx,
                 monthlyVolume: Number(p.calculated_monthly_volume) || 0,
                 pricePerKg: { 
                   fob: Number(p.price_usd_kg) || 0, 
@@ -350,9 +440,20 @@ export default function QuotesPage() {
               <h2 className="font-display font-bold text-2xl text-ink">Histórico de transacciones 2026</h2>
               <p className="text-sm text-ink-muted mt-1">Operaciones reales con respaldo SUNAT, MIDAGRI Agromercado y aliados comerciales.</p>
             </div>
-            <button className="btn-outline btn-sm">
-              <FileSpreadsheet className="h-3.5 w-3.5" /> Descargar Excel
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleExportTransacciones('csv')}
+                className="btn-outline btn-sm"
+              >
+                <FileText className="h-3.5 w-3.5" /> CSV
+              </button>
+              <button
+                onClick={() => handleExportTransacciones('excel')}
+                className="btn-outline btn-sm text-success border-success/30 hover:bg-success/5"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" /> Excel
+              </button>
+            </div>
           </div>
           <div className="card-flat overflow-hidden">
             <div className="overflow-x-auto">
