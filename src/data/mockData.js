@@ -6,16 +6,26 @@ export const CATEGORIES = [
   { id: 'Cafés y cacao', label: 'Cafés y cacao' },
   { id: 'Superfoods', label: 'Superfoods' },
   { id: 'Tubérculos', label: 'Tubérculos' },
+  { id: 'Otros', label: 'Otros' },
 ];
 
-export const VALLEYS = [
-  { id: 'santa', label: 'Valle del Santa' },
-  { id: 'casma', label: 'Casma' },
-  { id: 'huarmey', label: 'Huarmey' },
-  { id: 'callejon_de_huaylas', label: 'Callejón de Huaylas' },
-  { id: 'marañon', label: 'Conchucos / Marañón' },
-  { id: 'recuay', label: 'Recuay' },
-];
+export const ZONE_LABELS = {
+  callejon_de_huaylas: 'Callejón de Huaylas',
+  santa: 'Valle del Santa',
+  casma: 'Casma',
+  huarmey: 'Huarmey',
+  recuay: 'Recuay',
+  sihuas: 'Sihuas',
+  corongo: 'Corongo',
+  marañon: 'Conchucos / Marañón',
+};
+
+export const VALLEYS = Object.entries(ZONE_LABELS).map(([id, label]) => ({ id, label }));
+
+export function getCategoryLabel(categoryId) {
+  const found = CATEGORIES.find(c => c.id === categoryId);
+  return found ? found.label : categoryId;
+}
 
 export const CERTIFICATIONS = [
   'Global GAP',
@@ -219,11 +229,11 @@ export const PRODUCTS = [
     slug: 'palta-hass',
     name: 'Palta Hass',
     variety: 'Hass Orgánica',
-    category: 'frutas',
+    category: 'Frutas',
     description: 'Palta Hass de calidad exportación, cultivada en el valle de Santa. Calibre 12-14, ideal para el mercado europeo.',
     longDescription: 'Nuestra Palta Hass proviene de fundos certificados en el valle del Santa, donde las condiciones de suelo y clima permiten un nivel de materia seca óptimo (24-28%) que garantiza una excelente maduración en destino. Cosechada manualmente y seleccionada por calibre y peso, cumple con los más altos estándares de exportación a Europa, Norteamérica y Asia.',
     origin: 'Valle del Santa',
-    valley: 'Valle del Santa',
+    valley: 'santa',
     image: 'https://images.unsplash.com/photo-1601039641847-7857b994d704?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1519162808019-7de1683fa2ad?auto=format&fit=crop&w=1200&q=80',
     gallery: [
@@ -254,11 +264,11 @@ export const PRODUCTS = [
     slug: 'mango-kent',
     name: 'Mango Kent',
     variety: 'Kent Exportación',
-    category: 'frutas',
+    category: 'Frutas',
     description: 'Mangos Kent con coloración superior y grados Brix óptimos. Provenientes del valle de Casma.',
     longDescription: 'Mango Kent de pulpa jugosa, sin fibra y con grados Brix entre 14-16°, cultivado en la irrigación de Casma. Tratamiento hidrotérmico certificado para acceso a mercados de EE.UU., Japón y Chile. Empacado en cajas de 4 kg con almohadilla y tratada con fungicida post-cosecha.',
     origin: 'Casma',
-    valley: 'Casma',
+    valley: 'casma',
     image: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1591073113125-e46713c829ed?auto=format&fit=crop&w=1200&q=80',
     gallery: [
@@ -289,11 +299,11 @@ export const PRODUCTS = [
     slug: 'arandanos-biloxi',
     name: 'Arándanos',
     variety: 'Biloxi',
-    category: 'frutas',
+    category: 'Frutas',
     description: 'Arándanos frescos, calibre jumbo. Excelente firmeza y vida de anaquel para envíos marítimos.',
     longDescription: 'Arándanos Biloxi de calibre jumbo (18mm+), firmeza superior a 200 g/mm y vida de anaquel extendida. Cosechados a mano en el Callejón de Huaylas, con cadena de frío continua desde campo hasta puerto de embarque. Ideales para el mercado asiático y europeo.',
     origin: 'Callejón de Huaylas',
-    valley: 'Callejón de Huaylas',
+    valley: 'callejon_de_huaylas',
     image: 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=1200&q=80',
     gallery: [
@@ -324,11 +334,11 @@ export const PRODUCTS = [
     slug: 'esparragos-verdes',
     name: 'Espárragos Verdes',
     variety: 'UC-157',
-    category: 'hortalizas',
+    category: 'Hortalizas',
     description: 'Espárrago verde fresco, calibres L y XL. Corte fresco para mercado norteamericano.',
     longDescription: 'Espárrago verde variedad UC-157, calibres L (12-16mm) y XL (16mm+), cortado en fresco y seleccionado manualmente. Empaque en manojos de 1 lb con banda de identificación y empacado en cajas de 5 kg. Mantenimiento de cadena de frío a 2°C para preservar frescura durante tránsito transpacífico.',
     origin: 'Huarmey',
-    valley: 'Huarmey',
+    valley: 'huarmey',
     image: 'https://images.unsplash.com/photo-1515471209610-dae1c92d8777?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?auto=format&fit=crop&w=1200&q=80',
     gallery: [
@@ -358,11 +368,11 @@ export const PRODUCTS = [
     slug: 'quinua-blanca',
     name: 'Quinua Blanca',
     variety: 'INIA 433 - Santa Ana',
-    category: 'granos',
+    category: 'Granos andinos',
     description: 'Quinua blanca orgánica, variedad INIA 433. Grano grande, alto contenido de saponina ya removida.',
     longDescription: 'Quinua blanca orgánica de la variedad INIA 433 "Santa Ana", cultivada en los Andes de Ancash a más de 3,200 msnm. Granos de 2.0-2.2 mm, contenido de saponina < 0.06%, humedad < 10%. Certificada para exportación a EE.UU., Europa y Canadá como producto orgánico y fair trade.',
     origin: 'Conchucos',
-    valley: 'Conchucos',
+    valley: 'marañon',
     image: 'https://images.unsplash.com/photo-1623428187969-5da2dcea5ebf?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1200&q=80',
     gallery: [
@@ -392,11 +402,11 @@ export const PRODUCTS = [
     slug: 'cafe-organico',
     name: 'Café Orgánico',
     variety: 'Típica y Caturra',
-    category: 'cafes',
+    category: 'Cafés y cacao',
     description: 'Café de altura arábigo, tostado medio, notas a chocolate y nueces. Taza 84+ SCA.',
     longDescription: 'Café arábigo cultivado bajo sombra a 1,800 msnm en la selva de Ancash. Tueste medio con perfil de notas a chocolate, caramelo y nuez, puntuación SCA 84-86. Disponible en grano entero, molido, o verde para tostado en destino. Certificaciones Orgánico, Fair Trade y Rainforest Alliance.',
     origin: 'Selva de Ancash',
-    valley: 'Conchucos',
+    valley: 'marañon',
     image: 'https://images.unsplash.com/photo-1497515114629-f71d768fd07c?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=1200&q=80',
     gallery: [
@@ -426,11 +436,11 @@ export const PRODUCTS = [
     slug: 'cacao-fino',
     name: 'Cacao Fino',
     variety: 'Criollo y Trinitario',
-    category: 'cafes',
+    category: 'Cafés y cacao',
     description: 'Cacao fino de aroma, fermentado 6 días. Granos seleccionados para bean-to-bar premium.',
     longDescription: 'Cacao fino de aroma, mezcla de variedades Criollo y Trinitario, fermentado durante 6 días en cajas de madera y secado al sol hasta 7% de humedad. Perfil sensorial floral, frutal y nuez. Ideal para chocolatería bean-to-bar premium. Certificación Orgánico y trazabilidad por lote.',
     origin: 'Selva de Ancash',
-    valley: 'Conchucos',
+    valley: 'marañon',
     image: 'https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1481391319762-47dff72954d9?auto=format&fit=crop&w=1200&q=80',
     gallery: [
@@ -460,11 +470,11 @@ export const PRODUCTS = [
     slug: 'chia-organica',
     name: 'Chía Orgánica',
     variety: 'Negra - Salvia hispanica',
-    category: 'superfoods',
+    category: 'Superfoods',
     description: 'Semilla de chía negra orgánica, alto contenido Omega 3. Origen Conchucos.',
     longDescription: 'Chía negra orgánica (Salvia hispanica) cultivada en los Andes de Conchucos, a 3,000 msnm. Semilla con 92% de pureza, humedad < 8%, alto contenido de Omega 3 (ALA > 18g/100g) y antioxidantes. Certificada Orgánica EU/USDA para mercados de Norteamérica, Europa y Oceanía.',
     origin: 'Conchucos',
-    valley: 'Conchucos',
+    valley: 'marañon',
     image: 'https://images.unsplash.com/photo-1623428187969-5da2dcea5ebf?auto=format&fit=crop&w=1200&q=80',
     fallback: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1200&q=80',
     gallery: [

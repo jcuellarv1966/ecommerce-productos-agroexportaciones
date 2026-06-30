@@ -16,7 +16,7 @@ const handleImageError = (e) => {
 };
 
 const initialForm = {
-  name: '', slug: '', category: 'frutas', variety: '', price_usd_kg: '',
+  name: '', slug: '', category: '', variety: '', price_usd_kg: '',
   min_order_kg: '', is_featured: false, is_active: true,
   description: '', caliber: '', packaging: '', price_cif_kg: '', price_range: '',
 };
@@ -187,7 +187,7 @@ export default function ProductsPage() {
     setForm({
       name: productData.name || '',
       slug: productData.slug || '',
-      category: productData.category || 'frutas',
+      category: productData.category || '',
       variety: productData.variety || '',
       price_usd_kg: productData.price_usd_kg || '',
       min_order_kg: productData.min_order_kg || '',

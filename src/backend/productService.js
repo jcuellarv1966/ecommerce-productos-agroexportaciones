@@ -21,7 +21,7 @@ export const getProducts = async (filters = {}) => {
     `)
     .eq('is_active', true);
 
-  if (filters.category && filters.category !== 'todos') {
+  if (filters.category && filters.category !== 'all') {
     query = query.eq('category', filters.category);
   }
 

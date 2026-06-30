@@ -13,6 +13,7 @@ import QuoteModal from '../components/QuoteModal';
 import SafeImage from '../components/SafeImage';
 import { formatPrice } from '../utils/format';
 import { supabase } from '../lib/supabase';
+import { getCategoryLabel } from '../data/mockData';
 
 const TABS = [
   { id: 'specs', label: 'Especificaciones' },
@@ -92,6 +93,13 @@ export default function ProductDetailPage() {
           .eq('product_id', productData.id)
           .order('position');
 
+        // Fetch Var. Referencial (last tx vs weighted yearly average)
+        const { data: varRefData } = await supabase
+          .from('v_var_referencial')
+          .select('variation_percent, last_tx_date')
+          .eq('slug', slug)
+          .maybeSingle();
+
         // Fetch certifications
         const { data: certData } = await supabase
           .from('product_certifications')
@@ -143,7 +151,8 @@ export default function ProductDetailPage() {
             cif: productData.price_cif_kg || (productData.price_usd_kg ? productData.price_usd_kg * 1.1 : 0), 
             range: productData.price_range || '' 
           },
-          weeklyChange: productData.weekly_change || 0,
+          weeklyChange: varRefData?.variation_percent,
+          lastTxDate: varRefData?.last_tx_date,
           monthlyVolume: productData.monthly_volume || 0,
           featured: productData.is_featured,
           origin: producerData?.farm_name ? `${producerData.farm_name}, ${producerData.zone}` : producerData?.zone,
@@ -294,7 +303,7 @@ export default function ProductDetailPage() {
           <ChevronRight className="h-3 w-3" />
           <Link to="/catalog" className="hover:text-primary">Catálogo</Link>
           <ChevronRight className="h-3 w-3" />
-          <span className="text-ink capitalize">{product.category}</span>
+          <span className="text-ink">{getCategoryLabel(product.category)}</span>
           <ChevronRight className="h-3 w-3" />
           <span className="text-ink font-medium">{product.name}</span>
         </nav>
@@ -381,7 +390,9 @@ export default function ProductDetailPage() {
                   trend === 'up' ? 'text-success bg-green-50' : trend === 'down' ? 'text-danger bg-red-50' : 'text-ink-muted bg-stone-50'
                 }`}>
                   {trend === 'up' ? <ArrowUp className="h-3.5 w-3.5" /> : trend === 'down' ? <ArrowDown className="h-3.5 w-3.5" /> : null}
-                  {Math.abs(product.weeklyChange).toFixed(1)}% sem.
+                  {product.weeklyChange != null
+                    ? `${Math.abs(product.weeklyChange).toFixed(1)}% Var.Ref.`
+                    : '—'}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3 text-sm">
@@ -546,9 +557,11 @@ export default function ProductDetailPage() {
                 <dd className="font-mono font-semibold text-ink">{product.monthlyVolume} t</dd>
               </div>
               <div className="flex justify-between border-b border-line pb-2">
-                <dt className="text-ink-soft">Variación semanal</dt>
-                <dd className={`font-mono font-semibold ${trend === 'up' ? 'text-success' : 'text-danger'}`}>
-                  {trend === 'up' ? '+' : ''}{product.weeklyChange.toFixed(2)}%
+                <dt className="text-ink-soft">Var. Referencial</dt>
+                <dd className={`font-mono font-semibold ${trend === 'up' ? 'text-success' : trend === 'down' ? 'text-danger' : 'text-ink-muted'}`}>
+                  {product.weeklyChange != null
+                    ? `${trend === 'up' ? '+' : ''}${product.weeklyChange.toFixed(2)}%`
+                    : 'Sin datos'}
                 </dd>
               </div>
               <div className="flex justify-between border-b border-line pb-2">
@@ -557,7 +570,7 @@ export default function ProductDetailPage() {
               </div>
               <div className="flex justify-between border-b border-line pb-2">
                 <dt className="text-ink-soft">Categoría</dt>
-                <dd className="font-medium text-ink capitalize">{product.category}</dd>
+                <dd className="font-medium text-ink">{getCategoryLabel(product.category)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-soft">Temporada</dt>
@@ -575,7 +588,7 @@ export default function ProductDetailPage() {
                 eyebrow="Productos relacionados"
                 title="También en esta categoría"
               />
-              <Link to={`/catalog?cat=${product.category}`} className="btn-outline btn-sm self-end">
+              <Link to={`/catalog?cat=${encodeURIComponent(product.category)}`} className="btn-outline btn-sm self-end">
                 Ver más <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>

@@ -5,17 +5,7 @@ import SectionHeader from '../components/SectionHeader';
 import { formatNumber } from '../utils/format';
 import { supabase } from '../lib/supabase';
 import { getCurrentSectorKPI } from '../backend';
-
-const ZONE_LABELS = {
-  callejon_de_huaylas: 'Callejón de Huaylas',
-  santa: 'Valle del Santa',
-  casma: 'Casma',
-  huarmey: 'Huarmey',
-  recuay: 'Recuay',
-  sihuas: 'Sihuas',
-  corongo: 'Corongo',
-  marañon: 'Conchucos / Marañón',
-};
+import { ZONE_LABELS } from '../data/mockData';
 
 export default function ProducersPage() {
   const [search, setSearch] = useState('');
