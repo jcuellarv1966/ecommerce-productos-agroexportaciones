@@ -62,6 +62,8 @@ export default function QuotesPage() {
   const [loading, setLoading] = useState(true);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const exportBtnRef = useRef(null);
+  const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
+  const [filters, setFilters] = useState({ producer: '', buyer: '', product: '' });
 
   // Cerrar dropdown al hacer clic fuera
   useEffect(() => {
@@ -82,9 +84,9 @@ export default function QuotesPage() {
     else exportToExcel(catalogProducts, COLS_COTIZACIONES, filename, 'Cotizaciones');
   };
 
-  // Exportar historial de transacciones (período actual)
+  // Exportar historial de transacciones (período actual con filtros)
   const handleExportTransacciones = (format) => {
-    const rows = filteredTransactions.map(t => ({
+    const rows = sortedTransactions.map(t => ({
       code: t.code,
       date: t.date,
       producer_name: t.producers?.farm_name || '',
@@ -254,11 +256,27 @@ export default function QuotesPage() {
     return transactions.filter(t => new Date(t.date) >= cutoff);
   }, [transactions, period]);
 
+  const sortedTransactions = useMemo(() => {
+    let sortable = filteredTransactions.filter(t => {
+      if (filters.producer && !(t.producers?.farm_name || '').toLowerCase().includes(filters.producer.toLowerCase())) return false;
+      if (filters.buyer && !(t.buyer_anonymized || '').toLowerCase().includes(filters.buyer.toLowerCase())) return false;
+      if (filters.product && !(t.products?.name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
+      return true;
+    });
+
+    sortable.sort((a, b) => {
+      if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return sortable;
+  }, [filteredTransactions, sortConfig, filters]);
+
   const summary = useMemo(() => {
-    const total = filteredTransactions.reduce((s, t) => s + Number(t.total_usd || t.totalUsd || 0), 0);
-    const volume = filteredTransactions.reduce((s, t) => s + Number(t.volume_kg || t.volumeKg || 0), 0);
-    return { total, count: filteredTransactions.length, volume };
-  }, [filteredTransactions]);
+    const total = sortedTransactions.reduce((s, t) => s + Number(t.total_usd || t.totalUsd || 0), 0);
+    const volume = sortedTransactions.reduce((s, t) => s + Number(t.volume_kg || t.volumeKg || 0), 0);
+    return { total, count: sortedTransactions.length, volume };
+  }, [sortedTransactions]);
 
   const topBuyers = useMemo(() => {
     const map = {};
@@ -289,7 +307,7 @@ export default function QuotesPage() {
           subtitle="Precios FOB, indicadores por producto, volumen y compradores internacionales en tiempo real."
         />
 
-        {/* Filters bar */}
+          {/* Filters bar */}
         <div className="mt-8 card p-4 flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5 text-sm">
             <Calendar className="h-4 w-4 text-ink-soft" />
@@ -306,37 +324,86 @@ export default function QuotesPage() {
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-1.5 text-sm ml-auto">
+          <div className="flex items-center gap-3 text-sm">
             <Globe2 className="h-4 w-4 text-ink-soft" />
             <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="input py-1.5 text-sm">
               {CURRENCIES.map(c => <option key={c.id}>{c.id}</option>)}
             </select>
-            {/* Botón Exportar cotizaciones con dropdown */}
-            <div className="relative" ref={exportBtnRef}>
+            {/* Filtros por producto */}
+            <input
+              type="text"
+              placeholder="Filtrar por Producto..."
+              value={filters.product}
+              onChange={(e) => setFilters(prev => ({ ...prev, product: e.target.value }))}
+              className="input py-1.5 text-sm"
+              style={{ width: '180px' }}
+            />
+            {/* Filtros por productor/asociación */}
+            <input
+              type="text"
+              placeholder="Filtrar por Productor/Asociación..."
+              value={filters.producer}
+              onChange={(e) => setFilters(prev => ({ ...prev, producer: e.target.value }))}
+              className="input py-1.5 text-sm"
+              style={{ width: '200px' }}
+            />
+            {/* Filtros por comprador */}
+            <input
+              type="text"
+              placeholder="Filtrar por Comprador..."
+              value={filters.buyer}
+              onChange={(e) => setFilters(prev => ({ ...prev, buyer: e.target.value }))}
+              className="input py-1.5 text-sm"
+              style={{ width: '180px' }}
+            />
+            {(filters.producer || filters.buyer || filters.product) && (
               <button
-                onClick={() => setExportMenuOpen(v => !v)}
-                className="btn-outline btn-sm"
+                onClick={() => setFilters({ producer: '', buyer: '', product: '' })}
+                className="text-ink-muted hover:text-ink text-sm"
               >
-                <Download className="h-3.5 w-3.5" /> Exportar
+                Limpiar filtros ✕
               </button>
-              {exportMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-44 bg-white border border-line rounded-lg shadow-pop z-50 overflow-hidden">
-                  <p className="px-3 pt-2.5 pb-1 text-2xs uppercase tracking-wider text-ink-soft font-semibold">Cotizaciones</p>
-                  <button
-                    onClick={() => handleExportCotizaciones('csv')}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
-                  >
-                    <FileText className="h-4 w-4 text-primary" /> Exportar CSV
-                  </button>
-                  <button
-                    onClick={() => handleExportCotizaciones('excel')}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
-                  >
-                    <FileSpreadsheet className="h-4 w-4 text-success" /> Exportar Excel
-                  </button>
-                </div>
-              )}
-            </div>
+            )}
+          </div>
+          {/* Botón Exportar cotizaciones con dropdown */}
+          <div className="relative ml-auto" ref={exportBtnRef}>
+            <button
+              onClick={() => setExportMenuOpen(v => !v)}
+              className="btn-outline btn-sm"
+            >
+              <Download className="h-3.5 w-3.5" /> Exportar
+            </button>
+            {exportMenuOpen && (
+              <div className="absolute right-0 top-full mt-1.5 w-44 bg-white border border-line rounded-lg shadow-pop z-50 overflow-hidden">
+                <p className="px-3 pt-2.5 pb-1 text-2xs uppercase tracking-wider text-ink-soft font-semibold">Cotizaciones</p>
+                <button
+                  onClick={() => handleExportCotizaciones('csv')}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
+                >
+                  <FileText className="h-4 w-4 text-primary" /> Exportar CSV
+                </button>
+                <button
+                  onClick={() => handleExportCotizaciones('excel')}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
+                >
+                  <FileSpreadsheet className="h-4 w-4 text-success" /> Exportar Excel
+                </button>
+                <div className="border-t border-line my-1" />
+                <p className="px-3 pt-2.5 pb-1 text-2xs uppercase tracking-wider text-ink-soft font-semibold">Transacciones</p>
+                <button
+                  onClick={() => handleExportTransacciones('csv')}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
+                >
+                  <FileText className="h-4 w-4 text-primary" /> Exportar CSV
+                </button>
+                <button
+                  onClick={() => handleExportTransacciones('excel')}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
+                >
+                  <FileSpreadsheet className="h-4 w-4 text-success" /> Exportar Excel
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -460,18 +527,138 @@ export default function QuotesPage() {
               <table className="data-table min-w-[900px]">
                 <thead>
                   <tr>
-                    <th>Código</th>
-                    <th>Fecha</th>
-                    <th>Productor / Asociación</th>
-                    <th>Comprador</th>
-                    <th>Producto</th>
-                    <th>Volumen</th>
-                    <th>Precio ({currency}/kg)</th>
-                    <th className="text-right">Monto ({currency})</th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'code', 
+                          direction: prev.key === 'code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-left"
+                      >
+                        Código
+                        {sortConfig.key === 'code' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'date', 
+                          direction: prev.key === 'date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-left"
+                      >
+                        Fecha
+                        {sortConfig.key === 'date' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'producers.farm_name', 
+                          direction: prev.key === 'producers.farm_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-left"
+                      >
+                        Productor / Asociación
+                        {sortConfig.key === 'producers.farm_name' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'buyer_anonymized', 
+                          direction: prev.key === 'buyer_anonymized' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-left"
+                      >
+                        Comprador
+                        {sortConfig.key === 'buyer_anonymized' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'products.name', 
+                          direction: prev.key === 'products.name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-left"
+                      >
+                        Producto
+                        {sortConfig.key === 'products.name' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'volume_kg', 
+                          direction: prev.key === 'volume_kg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-right"
+                      >
+                        Volumen
+                        {sortConfig.key === 'volume_kg' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'price_usd_kg', 
+                          direction: prev.key === 'price_usd_kg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-right"
+                      >
+                        Precio ({currency}/kg)
+                        {sortConfig.key === 'price_usd_kg' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'total_usd', 
+                          direction: prev.key === 'total_usd' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                        }))}
+                        className="flex items-center gap-1 w-full text-right"
+                      >
+                        Monto ({currency})
+                        {sortConfig.key === 'total_usd' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredTransactions.map((t) => (
+                  {sortedTransactions.map((t) => (
                     <tr key={t.id}>
                       <td className="font-mono text-xs text-ink-soft">{t.code}</td>
                       <td className="font-mono text-xs">{formatDate(t.date)}</td>
@@ -482,8 +669,8 @@ export default function QuotesPage() {
                       </td>
                       <td className="text-ink">{t.buyer_anonymized}</td>
                       <td className="text-ink-muted">{t.products?.name}</td>
-                      <td className="font-mono">{formatNumber(t.volume_kg)} kg</td>
-                      <td className="font-mono">{formatPrice(t.price_usd_kg, currency)}<span className="text-ink-soft text-xs">/kg</span></td>
+                      <td className="font-mono text-right">{formatNumber(t.volume_kg)} kg</td>
+                      <td className="font-mono text-right">{formatPrice(t.price_usd_kg, currency)}<span className="text-ink-soft text-xs">/kg</span></td>
                       <td className="font-mono text-right font-semibold">{formatPrice(t.total_usd, currency)}</td>
                     </tr>
                   ))}
