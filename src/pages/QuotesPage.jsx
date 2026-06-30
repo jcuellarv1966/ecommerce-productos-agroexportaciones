@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowUp, ArrowDown, Activity, Calendar, ChevronRight,
-  Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp, FileText
+  Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp, FileText, Tag
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import IndicatorCard from '../components/IndicatorCard';
@@ -64,11 +64,14 @@ export default function QuotesPage() {
   const exportBtnRef = useRef(null);
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
   const [filters, setFilters] = useState({ producer: '', buyer: '', product: '' });
+  const [catalogOriginFilter, setCatalogOriginFilter] = useState('');
+  const [catalogProductFilter, setCatalogProductFilter] = useState('');
+  const [indicatorProductFilter, setIndicatorProductFilter] = useState('');
 
   // Cerrar dropdown al hacer clic fuera
   useEffect(() => {
     function handleClickOutside(e) {
-      if (exportBtnRef.current && !exportBtnRef.current.contains(e.target)) {
+      if (exportBtnRef && exportBtnRef.current && !exportBtnRef.current.contains(e.target)) {
         setExportMenuOpen(false);
       }
     }
@@ -290,6 +293,25 @@ export default function QuotesPage() {
       .slice(0, 5);
   }, [filteredTransactions]);
 
+  const uniqueProducts = useMemo(() => {
+    if (!catalogProducts) return [];
+    return Array.from(new Set(catalogProducts.map(p => p.name))).filter(Boolean);
+  }, [catalogProducts]);
+
+  const uniqueOrigins = useMemo(() => {
+    if (!catalogProducts) return [];
+    return Array.from(new Set(catalogProducts.map(p => p.zone))).filter(Boolean);
+  }, [catalogProducts]);
+
+  const filteredCatalogProducts = useMemo(() => {
+    if (!catalogProducts) return [];
+    return catalogProducts.filter(p => {
+      const matchesProduct = !catalogProductFilter || p.name.includes(catalogProductFilter);
+      const matchesOrigin = !catalogOriginFilter || p.zone === catalogOriginFilter;
+      return matchesProduct && matchesOrigin;
+    });
+  }, [catalogProducts, catalogProductFilter, catalogOriginFilter]);
+
   if (loading) {
     return (
       <div className="bg-cream animate-fade-in min-h-screen flex items-center justify-center">
@@ -329,42 +351,8 @@ export default function QuotesPage() {
             <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="input py-1.5 text-sm">
               {CURRENCIES.map(c => <option key={c.id}>{c.id}</option>)}
             </select>
-            {/* Filtros por producto */}
-            <input
-              type="text"
-              placeholder="Filtrar por Producto..."
-              value={filters.product}
-              onChange={(e) => setFilters(prev => ({ ...prev, product: e.target.value }))}
-              className="input py-1.5 text-sm"
-              style={{ width: '180px' }}
-            />
-            {/* Filtros por productor/asociación */}
-            <input
-              type="text"
-              placeholder="Filtrar por Productor/Asociación..."
-              value={filters.producer}
-              onChange={(e) => setFilters(prev => ({ ...prev, producer: e.target.value }))}
-              className="input py-1.5 text-sm"
-              style={{ width: '200px' }}
-            />
-            {/* Filtros por comprador */}
-            <input
-              type="text"
-              placeholder="Filtrar por Comprador..."
-              value={filters.buyer}
-              onChange={(e) => setFilters(prev => ({ ...prev, buyer: e.target.value }))}
-              className="input py-1.5 text-sm"
-              style={{ width: '180px' }}
-            />
-            {(filters.producer || filters.buyer || filters.product) && (
-              <button
-                onClick={() => setFilters({ producer: '', buyer: '', product: '' })}
-                className="text-ink-muted hover:text-ink text-sm"
-              >
-                Limpiar filtros ✕
-              </button>
-            )}
           </div>
+
           {/* Botón Exportar cotizaciones con dropdown */}
           <div className="relative ml-auto" ref={exportBtnRef}>
             <button
@@ -452,7 +440,7 @@ export default function QuotesPage() {
           </div>
         </div>
 
-        {/* Tabla de cotizaciones */}
+        {/* Tabla de cotizaciones con filtros */}
         <div id="cotizaciones" className="mt-12">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-display font-bold text-2xl text-ink">Cotizaciones por producto</h2>
@@ -460,22 +448,66 @@ export default function QuotesPage() {
               Ir al catálogo <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
+
+        {/* Filtros para cotizaciones */}
+        <div className="card p-4 mb-6">
+          <h3 className="font-display font-medium text-lg text-ink mb-4">Filtrar cotizaciones</h3>
+          <div className="flex gap-3 items-center">
+            <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+              <Building2 className="h-4 w-4 text-ink-soft shrink-0" />
+              <span className="text-ink-muted whitespace-nowrap">Origen:</span>
+              <select
+                value={catalogOriginFilter}
+                onChange={(e) => setCatalogOriginFilter(e.target.value)}
+                className="input py-1.5 text-sm min-w-0 w-full"
+              >
+                <option value="">Todos los orígenes</option>
+                {uniqueOrigins.map(o => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+              <Tag className="h-4 w-4 text-ink-soft shrink-0" />
+              <span className="text-ink-muted whitespace-nowrap">Producto:</span>
+              <input
+                type="text"
+                placeholder="Buscar producto..."
+                value={catalogProductFilter}
+                onChange={(e) => setCatalogProductFilter(e.target.value)}
+                className="input py-1.5 text-sm min-w-0 w-full"
+              />
+            </div>
+            {(catalogProductFilter || catalogOriginFilter) && (
+              <button
+                onClick={() => {
+                  setCatalogProductFilter('');
+                  setCatalogOriginFilter('');
+                }}
+                className="text-ink-muted hover:text-ink text-sm whitespace-nowrap shrink-0"
+              >
+                Limpiar filtros ✕
+              </button>
+            )}
+          </div>
+        </div>
+
           <div className="card-flat overflow-hidden">
             <div className="px-4 py-3 border-b border-line bg-stone-50/40 flex items-center justify-between">
               <span className="text-sm font-medium text-ink">Precios FOB en {currency}/kg</span>
-              <span className="badge-primary">{catalogProducts.length} productos</span>
+              <span className="badge-primary">{filteredCatalogProducts.length} productos</span>
             </div>
-            {catalogProducts.length > 0 ? (
-              <MarketTable currency={currency} data={catalogProducts.map(p => ({
+            {filteredCatalogProducts.length > 0 ? (
+              <MarketTable currency={currency} data={filteredCatalogProducts.map(p => ({
                 ...p,
                 origin: p.zone,
                 weeklyChange: Number(p.calculated_weekly_change) || 0,
                 daysSinceLastTx: p.days_since_last_tx,
                 monthlyVolume: Number(p.calculated_monthly_volume) || 0,
-                pricePerKg: { 
-                  fob: Number(p.price_usd_kg) || 0, 
-                  cif: Number(p.price_cif_kg) || 0, 
-                  range: p.price_range || '—' 
+                pricePerKg: {
+                  fob: Number(p.price_usd_kg) || 0,
+                  cif: Number(p.price_cif_kg) || 0,
+                  range: p.price_range || '—'
                 }
               }))} />
             ) : (
@@ -493,10 +525,31 @@ export default function QuotesPage() {
             <h2 className="font-display font-bold text-2xl text-ink">Indicadores por producto</h2>
             <span className="text-sm text-ink-soft">Máx, mín y variación 7 días</span>
           </div>
+          <div className="mb-6">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Buscar producto..."
+                value={indicatorProductFilter}
+                onChange={(e) => setIndicatorProductFilter(e.target.value)}
+                className="input py-2 text-sm w-full md:w-[640px] pr-10"
+              />
+              {indicatorProductFilter && (
+                <button
+                  onClick={() => setIndicatorProductFilter('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {indicators.map(ind => (
-              <IndicatorCard key={ind.label} {...ind} />
-            ))}
+            {indicators
+              .filter(ind => !indicatorProductFilter || ind.label.toLowerCase().includes(indicatorProductFilter.toLowerCase()))
+              .map(ind => (
+                <IndicatorCard key={ind.label} {...ind} />
+              ))}
           </div>
         </div>
 
@@ -522,6 +575,52 @@ export default function QuotesPage() {
               </button>
             </div>
           </div>
+          <div className="card p-4 mb-6">
+            <h3 className="font-display font-medium text-lg text-ink mb-4">Filtrar transacciones históricas</h3>
+            <div className="flex gap-3 items-center">
+              <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+                <Tag className="h-4 w-4 text-ink-soft shrink-0" />
+                <span className="text-ink-muted whitespace-nowrap">Producto:</span>
+                <input
+                  type="text"
+                  placeholder="Producto..."
+                  value={filters.product}
+                  onChange={(e) => setFilters(prev => ({ ...prev, product: e.target.value }))}
+                  className="input py-1.5 text-sm min-w-0 w-full"
+                />
+              </div>
+              <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+                <Building2 className="h-4 w-4 text-ink-soft shrink-0" />
+                <span className="text-ink-muted whitespace-nowrap">Productor:</span>
+                <input
+                  type="text"
+                  placeholder="Productor..."
+                  value={filters.producer}
+                  onChange={(e) => setFilters(prev => ({ ...prev, producer: e.target.value }))}
+                  className="input py-1.5 text-sm min-w-0 w-full"
+                />
+              </div>
+              <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+                <Users className="h-4 w-4 text-ink-soft shrink-0" />
+                <span className="text-ink-muted whitespace-nowrap">Comprador:</span>
+                <input
+                  type="text"
+                  placeholder="Comprador..."
+                  value={filters.buyer}
+                  onChange={(e) => setFilters(prev => ({ ...prev, buyer: e.target.value }))}
+                  className="input py-1.5 text-sm min-w-0 w-full"
+                />
+              </div>
+              {(filters.product || filters.producer || filters.buyer) && (
+                <button
+                  onClick={() => setFilters({ producer: '', buyer: '', product: '' })}
+                  className="text-ink-muted hover:text-ink text-sm whitespace-nowrap shrink-0"
+                >
+                  Limpiar filtros ✕
+                </button>
+              )}
+            </div>
+          </div>
           <div className="card-flat overflow-hidden">
             <div className="overflow-x-auto">
               <table className="data-table min-w-[900px]">
@@ -531,7 +630,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'code', 
-                          direction: prev.key === 'code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
@@ -547,7 +646,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'date', 
-                          direction: prev.key === 'date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
@@ -563,7 +662,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'producers.farm_name', 
-                          direction: prev.key === 'producers.farm_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'producers.farm_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
@@ -579,7 +678,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'buyer_anonymized', 
-                          direction: prev.key === 'buyer_anonymized' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'buyer_anonymized' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
@@ -595,7 +694,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'products.name', 
-                          direction: prev.key === 'products.name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'products.name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
@@ -611,7 +710,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'volume_kg', 
-                          direction: prev.key === 'volume_kg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'volume_kg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-right"
                       >
@@ -627,7 +726,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'price_usd_kg', 
-                          direction: prev.key === 'price_usd_kg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'price_usd_kg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-right"
                       >
@@ -643,7 +742,7 @@ export default function QuotesPage() {
                       <button
                         onClick={() => setSortConfig(prev => ({ 
                           key: 'total_usd', 
-                          direction: prev.key === 'total_usd' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc' 
+                          direction: prev.key === 'total_usd' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-right"
                       >
@@ -658,7 +757,12 @@ export default function QuotesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedTransactions.map((t) => (
+                  {sortedTransactions.filter(t => {
+                    if (filters.producer && !(t.producers?.farm_name || '').toLowerCase().includes(filters.producer.toLowerCase())) return false;
+                    if (filters.buyer && !(t.buyer_anonymized || '').toLowerCase().includes(filters.buyer.toLowerCase())) return false;
+                    if (filters.product && !(t.products?.name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
+                    return true;
+                  }).map((t) => (
                     <tr key={t.id}>
                       <td className="font-mono text-xs text-ink-soft">{t.code}</td>
                       <td className="font-mono text-xs">{formatDate(t.date)}</td>
