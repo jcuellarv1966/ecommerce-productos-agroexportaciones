@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowRight, ArrowUp, ArrowDown, ChevronRight, TrendingUp,
+  ArrowRight, ArrowUp, ArrowDown, ChevronDown, ChevronRight, TrendingUp,
   ShieldCheck, Globe2, Leaf, Truck, Award, Sprout, FileText,
   BarChart3, Users, Sparkles, CheckCircle2, Activity, Calendar,
   MapPinned, ExternalLink
@@ -45,6 +45,8 @@ export default function HomePage() {
   const location = useLocation();
   const dataLoaded = useRef(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const [quotesOpen, setQuotesOpen] = useState(false);
+  const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [indicators, setIndicators] = useState([]);
   const [topExports, setTopExports] = useState([]);
@@ -699,84 +701,111 @@ export default function HomePage() {
       </section>
 
       {/* Mercado / Tabla cotizaciones */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-12">
         <div className="container-page">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-            <SectionHeader
-              eyebrow="Mercado en vivo"
-              title="Cotizaciones de la semana"
-              subtitle="Precios FOB referenciales en puertos de Callao y Paita, actualizados diariamente."
-            />
-            <Link to="/quotes" className="btn-outline self-start md:self-end">
-              Ver histórico <ArrowRight className="h-4 w-4" />
-            </Link>
+          <div
+            onClick={() => setQuotesOpen(!quotesOpen)}
+            className="cursor-pointer select-none group"
+          >
+            <div className="flex items-start justify-between gap-4 mb-8">
+              <SectionHeader
+                eyebrow="Mercado en vivo"
+                title="Cotizaciones de la semana"
+                subtitle="Precios FOB referenciales en puertos de Callao y Paita, actualizados diariamente."
+              />
+              <div className="flex items-center gap-3 pt-1 shrink-0">
+                <Link to="/quotes" onClick={(e) => e.stopPropagation()} className="btn-outline self-start md:self-end">
+                  Ver histórico <ArrowRight className="h-4 w-4" />
+                </Link>
+                <div className={`flex items-center gap-2 transition-colors ${quotesOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
+                  <span className="text-sm font-medium whitespace-nowrap">{quotesOpen ? 'Ocultar' : 'Ver cotizaciones'}</span>
+                  <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${quotesOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="card-flat overflow-hidden">
-            <div className="px-4 py-3 border-b border-line bg-stone-50/40 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-success animate-pulse-dot" />
-                <span className="text-sm font-medium text-ink">Sesión abierta</span>
-                <span className="text-2xs text-ink-soft">· Última actualización 14:32 PET</span>
+          {quotesOpen && (
+            <div className="card-flat overflow-hidden">
+              <div className="px-4 py-3 border-b border-line bg-stone-50/40 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-success animate-pulse-dot" />
+                  <span className="text-sm font-medium text-ink">Sesión abierta</span>
+                  <span className="text-2xs text-ink-soft">· Última actualización 14:32 PET</span>
+                </div>
+                <span className="badge-primary">{indicators.length} productos</span>
               </div>
-              <span className="badge-primary">{indicators.length} productos</span>
+              {indicators.length > 0 ? (
+                <MarketTable data={indicators.map((ind, i) => ({
+                  id: ind.id || `ind-${i}`,
+                  slug: ind.slug || ind.name?.toLowerCase().replace(/\s+/g, '-') || `ind-${i}`,
+                  name: ind.name,
+                  variety: ind.variety,
+                  origin: ind.origin,
+                  pricePerKg: { fob: ind.value || 0, range: ind.range },
+                  weeklyChange: ind.change || 0,
+                  daysSinceLastTx: ind.days_since_last_tx,
+                  monthlyVolume: ind.monthlyVolume || 0,
+                }))} />
+              ) : (
+                <div className="p-8 text-center text-ink-muted">
+                  <Activity className="h-6 w-6 mx-auto mb-2 animate-spin text-primary" />
+                  <p>Cargando cotizaciones...</p>
+                </div>
+              )}
             </div>
-            {indicators.length > 0 ? (
-              <MarketTable data={indicators.map((ind, i) => ({
-                id: ind.id || `ind-${i}`,
-                slug: ind.slug || ind.name?.toLowerCase().replace(/\s+/g, '-') || `ind-${i}`,
-                name: ind.name,
-                variety: ind.variety,
-                origin: ind.origin,
-                pricePerKg: { fob: ind.value || 0, range: ind.range },
-                weeklyChange: ind.change || 0,
-                daysSinceLastTx: ind.days_since_last_tx,
-                monthlyVolume: ind.monthlyVolume || 0,
-              }))} />
-            ) : (
-              <div className="p-8 text-center text-ink-muted">
-                <Activity className="h-6 w-6 mx-auto mb-2 animate-spin text-primary" />
-                <p>Cargando cotizaciones...</p>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </section>
 
       {/* Indicadores Cards */}
-      <section className="py-16 md:py-24 bg-stone-50/50">
+      <section className="py-8 md:py-12 bg-stone-50/50">
         <div className="container-page">
-            <SectionHeader
-              eyebrow="Indicadores"
-              title="Tendencia, máximo y mínimo"
-              subtitle="Los doce productos más transados en la plataforma, con variación semanal y rango de 12 meses."
-            />
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {indicators.length > 0 ? (
-              indicators.slice(0, 12).map(ind => (
-                <IndicatorCard
-                  key={ind.label}
-                  label={ind.name}
-                  value={ind.value || 0}
-                  unit={ind.unit}
-                  change={ind.change || 0}
-                  range={ind.range}
-                  volume={ind.monthlyVolume || 0}
-                  source={ind.source}
-                />
-              ))
-            ) : (
-              <div className="col-span-full text-center py-8 text-ink-muted">
-                <Activity className="h-6 w-6 mx-auto mb-2 animate-spin text-primary" />
-                <p>Cargando indicadores...</p>
+          <div
+            onClick={() => setIndicatorsOpen(!indicatorsOpen)}
+            className="cursor-pointer select-none group"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <SectionHeader
+                eyebrow="Indicadores"
+                title="Tendencia, máximo y mínimo"
+                subtitle="Los doce productos más transados en la plataforma, con variación semanal y rango de 12 meses."
+              />
+              <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${indicatorsOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
+                <span className="text-sm font-medium whitespace-nowrap">{indicatorsOpen ? 'Ocultar' : 'Ver indicadores'}</span>
+                <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${indicatorsOpen ? 'rotate-180' : ''}`} />
               </div>
-            )}
+            </div>
           </div>
+
+          {indicatorsOpen && (
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {indicators.length > 0 ? (
+                indicators.slice(0, 12).map(ind => (
+                  <IndicatorCard
+                    key={ind.label}
+                    label={ind.name}
+                    value={ind.value || 0}
+                    unit={ind.unit}
+                    change={ind.change || 0}
+                    range={ind.range}
+                    volume={ind.monthlyVolume || 0}
+                    source={ind.source}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full text-center py-8 text-ink-muted">
+                  <Activity className="h-6 w-6 mx-auto mb-2 animate-spin text-primary" />
+                  <p>Cargando indicadores...</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
       {/* Top Exportados */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-12">
         <div className="container-page">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-5">
@@ -852,7 +881,7 @@ export default function HomePage() {
       </section>
 
       {/* Próximos eventos del sector */}
-      <section className="py-16 md:py-24 bg-stone-50/50">
+      <section className="py-8 md:py-12 bg-stone-50/50">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
@@ -896,7 +925,7 @@ export default function HomePage() {
 
       {/* Productos destacados */}
       <span id="before-destacados" />
-      <section className="py-16 md:py-24 bg-stone-50/50">
+      <section className="py-8 md:py-12 bg-stone-50/50">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
@@ -936,7 +965,7 @@ export default function HomePage() {
       </section>
 
       {/* ¿Cómo funciona? */}
-      <section id="before-cooperatives" className="py-16 md:py-24">
+      <section id="before-cooperatives" className="py-8 md:py-12">
         <div className="container-page">
           <SectionHeader
             eyebrow="¿Cómo funciona?"
@@ -957,7 +986,7 @@ export default function HomePage() {
       </section>
 
       {/* Productores destacados */}
-      <section id="cooperatives" className="py-16 md:py-24 bg-stone-50/50">
+      <section id="cooperatives" className="py-8 md:py-12 bg-stone-50/50">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
@@ -998,7 +1027,7 @@ export default function HomePage() {
       </section>
 
       {/* Noticias */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-12">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
@@ -1026,7 +1055,7 @@ export default function HomePage() {
       </section>
 
       {/* Value props */}
-      <section className="py-16 md:py-24 bg-primary-800 text-white relative overflow-hidden">
+      <section className="py-8 md:py-12 bg-primary-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-10" />
         <div className="container-page relative">
           <SectionHeader
@@ -1050,7 +1079,7 @@ export default function HomePage() {
       </section>
 
       {/* CTA final */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-12">
         <div className="container-page">
           <div className="card-flat overflow-hidden grid grid-cols-1 lg:grid-cols-2">
             <div className="p-8 md:p-12">

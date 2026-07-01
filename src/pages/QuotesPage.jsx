@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowUp, ArrowDown, Activity, Calendar, ChevronRight,
+  ArrowUp, ArrowDown, Activity, Calendar, ChevronDown, ChevronRight,
   Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp, FileText, Tag
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
@@ -67,6 +67,10 @@ export default function QuotesPage() {
   const [catalogOriginFilter, setCatalogOriginFilter] = useState('');
   const [catalogProductFilter, setCatalogProductFilter] = useState('');
   const [indicatorProductFilter, setIndicatorProductFilter] = useState('');
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [indicatorsOpen, setIndicatorsOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
 
   // Cerrar dropdown al hacer clic fuera
   useEffect(() => {
@@ -455,13 +459,25 @@ export default function QuotesPage() {
 
         {/* Tabla de cotizaciones con filtros */}
         <div id="cotizaciones" className="mt-12">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-bold text-2xl text-ink">Cotizaciones por producto</h2>
-            <Link to="/catalog" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
-              Ir al catálogo <ChevronRight className="h-4 w-4" />
-            </Link>
+          <div
+            onClick={() => setCatalogOpen(!catalogOpen)}
+            className="cursor-pointer select-none group"
+          >
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <h2 className="font-display font-bold text-2xl text-ink">Cotizaciones por producto</h2>
+              <div className="flex items-center gap-3 shrink-0">
+                <Link to="/catalog" onClick={(e) => e.stopPropagation()} className="text-sm text-primary hover:underline inline-flex items-center gap-1">
+                  Ir al catálogo <ChevronRight className="h-4 w-4" />
+                </Link>
+                <div className={`flex items-center gap-2 transition-colors ${catalogOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
+                  <span className="text-sm font-medium whitespace-nowrap">{catalogOpen ? 'Ocultar' : 'Ver cotizaciones'}</span>
+                  <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${catalogOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </div>
+            </div>
           </div>
 
+        {catalogOpen && (<>
         {/* Filtros para cotizaciones */}
         <div className="card p-4 mb-6">
           <h3 className="font-display font-medium text-lg text-ink mb-4">Filtrar cotizaciones</h3>
@@ -530,14 +546,25 @@ export default function QuotesPage() {
               </div>
             )}
           </div>
+        </>)}
         </div>
 
         {/* Indicadores cards */}
         <div className="mt-12">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-bold text-2xl text-ink">Indicadores por producto</h2>
-            <span className="text-sm text-ink-soft">Máx, Mín y Var Referencial</span>
+          <div
+            onClick={() => setIndicatorsOpen(!indicatorsOpen)}
+            className="cursor-pointer select-none group"
+          >
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <h2 className="font-display font-bold text-2xl text-ink">Indicadores por producto</h2>
+              <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${indicatorsOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
+                <span className="text-sm font-medium whitespace-nowrap">{indicatorsOpen ? 'Ocultar' : 'Ver indicadores'}</span>
+                <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${indicatorsOpen ? 'rotate-180' : ''}`} />
+              </div>
+            </div>
           </div>
+
+          {indicatorsOpen && (<>
           <div className="mb-6">
             <div className="relative">
               <input
@@ -564,29 +591,41 @@ export default function QuotesPage() {
                 <IndicatorCard key={ind.label} {...ind} />
               ))}
           </div>
+          </>)}
         </div>
 
         {/* Histórico de transacciones */}
         <div id="historico" className="mt-12">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-display font-bold text-2xl text-ink">Histórico de transacciones 2026</h2>
-              <p className="text-sm text-ink-muted mt-1">Operaciones reales con respaldo SUNAT, MIDAGRI Agromercado y aliados comerciales.</p>
+          <div
+            onClick={() => setHistoryOpen(!historyOpen)}
+            className="cursor-pointer select-none group"
+          >
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <h2 className="font-display font-bold text-2xl text-ink">Histórico de transacciones 2026</h2>
+                <p className="text-sm text-ink-muted mt-1">Operaciones reales con respaldo SUNAT, MIDAGRI Agromercado y aliados comerciales.</p>
+              </div>
+              <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${historyOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
+                <span className="text-sm font-medium whitespace-nowrap">{historyOpen ? 'Ocultar' : 'Ver transacciones'}</span>
+                <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${historyOpen ? 'rotate-180' : ''}`} />
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleExportTransacciones('csv')}
-                className="btn-outline btn-sm"
-              >
-                <FileText className="h-3.5 w-3.5" /> CSV
-              </button>
-              <button
-                onClick={() => handleExportTransacciones('excel')}
-                className="btn-outline btn-sm text-success border-success/30 hover:bg-success/5"
-              >
-                <FileSpreadsheet className="h-3.5 w-3.5" /> Excel
-              </button>
-            </div>
+          </div>
+
+          {historyOpen && (<>
+          <div className="flex items-center gap-2 mb-4">
+            <button
+              onClick={() => handleExportTransacciones('csv')}
+              className="btn-outline btn-sm"
+            >
+              <FileText className="h-3.5 w-3.5" /> CSV
+            </button>
+            <button
+              onClick={() => handleExportTransacciones('excel')}
+              className="btn-outline btn-sm text-success border-success/30 hover:bg-success/5"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" /> Excel
+            </button>
           </div>
           <div className="card p-4 mb-6">
             <h3 className="font-display font-medium text-lg text-ink mb-4">Filtrar transacciones históricas</h3>
@@ -822,6 +861,7 @@ export default function QuotesPage() {
             <Building2 className="h-3 w-3" />
             Fuentes: SUNAT, MIDAGRI Agromercado, ComexPerú, Terminales Portuarios Euroandinos (TPE) · Puerto Paita.
           </p>
+          </>)}
         </div>
 
         {/* Top exportados */}
@@ -987,19 +1027,31 @@ export default function QuotesPage() {
         {/* Panel de Solicitudes (Solo Admin) */}
         {profile?.role === 'admin' && (
           <div className="mt-16 border-t border-line/70 pt-12">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="font-display font-bold text-2xl text-amber-600 flex items-center gap-2">
-                  <Activity className="h-6 w-6" />
-                  Panel de Solicitudes · Solo Administrador
-                </h2>
-                <p className="text-sm text-ink-muted mt-1">
-                  Vista privada con datos reales de empresas compradoras.
-                </p>
+            <div
+              onClick={() => setAdminOpen(!adminOpen)}
+              className="cursor-pointer select-none group"
+            >
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div>
+                  <h2 className="font-display font-bold text-2xl text-amber-600 flex items-center gap-2">
+                    <Activity className="h-6 w-6" />
+                    Panel de Solicitudes · Solo Administrador
+                  </h2>
+                  <p className="text-sm text-ink-muted mt-1">
+                    Vista privada con datos reales de empresas compradoras.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="badge-secondary bg-amber-100 text-amber-700 border-amber-200">Acceso Restringido</span>
+                  <div className={`flex items-center gap-2 transition-colors ${adminOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
+                    <span className="text-sm font-medium whitespace-nowrap">{adminOpen ? 'Ocultar' : 'Ver solicitudes'}</span>
+                    <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${adminOpen ? 'rotate-180' : ''}`} />
+                  </div>
+                </div>
               </div>
-              <span className="badge-secondary bg-amber-100 text-amber-700 border-amber-200">Acceso Restringido</span>
             </div>
-            
+
+            {adminOpen && (
             <div className="card-flat overflow-hidden border-amber-200/50 shadow-sm">
               <div className="overflow-x-auto">
                 <table className="data-table min-w-[900px]">
@@ -1047,6 +1099,7 @@ export default function QuotesPage() {
                 </table>
               </div>
             </div>
+            )}
           </div>
         )}
 

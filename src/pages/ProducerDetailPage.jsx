@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import {
   ArrowLeft, MapPin, Award, Users, TrendingUp, Calendar,
   CheckCircle2, Building2, Mail, Phone, Sprout, FileText, Globe, Target,
-  ArrowUp, ArrowDown, Tag
+  ArrowUp, ArrowDown, ChevronDown, Tag
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import ProductCard from '../components/ProductCard';
@@ -23,6 +23,7 @@ export default function ProducerDetailPage() {
   const [period, setPeriod] = useState('YTD');
   const [filters, setFilters] = useState({ product: '', buyer: '', dateFrom: '', dateTo: '' });
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
+  const [transactionsOpen, setTransactionsOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -496,207 +497,223 @@ export default function ProducerDetailPage() {
             {/* Transacciones reales */}
             {producerTransactions.length > 0 && (
               <div>
-                <SectionHeader
-                  eyebrow="Operaciones formales"
-                  title="Histórico de Transacciones"
-                />
-                <div className="mt-4 card p-4 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5 text-sm">
-                      <Calendar className="h-4 w-4 text-ink-soft" />
-                      <span className="text-ink-muted">Período:</span>
-                      <div className="flex gap-1 bg-stone-100 p-0.5 rounded-md">
-                        {PERIODS.map(p => (
+                <div
+                  onClick={() => setTransactionsOpen(!transactionsOpen)}
+                  className="cursor-pointer select-none group"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <SectionHeader
+                      eyebrow="Operaciones formales"
+                      title="Histórico de Transacciones"
+                    />
+                    <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${transactionsOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
+                      <span className="text-sm font-medium">{transactionsOpen ? 'Ocultar' : 'Ver transacciones'}</span>
+                      <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${transactionsOpen ? 'rotate-180' : ''}`} />
+                    </div>
+                  </div>
+                </div>
+
+                {transactionsOpen && (
+                  <>
+                    <div className="mt-4 card p-4 space-y-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1.5 text-sm">
+                          <Calendar className="h-4 w-4 text-ink-soft" />
+                          <span className="text-ink-muted">Período:</span>
+                          <div className="flex gap-1 bg-stone-100 p-0.5 rounded-md">
+                            {PERIODS.map(p => (
+                              <button
+                                key={p}
+                                onClick={() => setPeriod(p)}
+                                className={`px-3 py-1.5 text-xs font-medium rounded ${period === p ? 'bg-white text-primary shadow-soft' : 'text-ink-muted hover:text-ink'}`}
+                              >
+                                {p}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        {(filters.product || filters.buyer || filters.dateFrom || filters.dateTo) && (
                           <button
-                            key={p}
-                            onClick={() => setPeriod(p)}
-                            className={`px-3 py-1.5 text-xs font-medium rounded ${period === p ? 'bg-white text-primary shadow-soft' : 'text-ink-muted hover:text-ink'}`}
+                            onClick={() => setFilters({ product: '', buyer: '', dateFrom: '', dateTo: '' })}
+                            className="text-ink-muted hover:text-ink text-sm whitespace-nowrap"
                           >
-                            {p}
+                            Limpiar filtros ✕
                           </button>
-                        ))}
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0 max-w-[180px]">
+                          <Tag className="h-4 w-4 text-ink-soft shrink-0" />
+                          <input
+                            type="text"
+                            placeholder="Producto..."
+                            value={filters.product}
+                            onChange={(e) => setFilters(prev => ({ ...prev, product: e.target.value }))}
+                            className="input py-1.5 text-sm min-w-0 w-full"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0 max-w-[180px]">
+                          <Users className="h-4 w-4 text-ink-soft shrink-0" />
+                          <input
+                            type="text"
+                            placeholder="Comprador..."
+                            value={filters.buyer}
+                            onChange={(e) => setFilters(prev => ({ ...prev, buyer: e.target.value }))}
+                            className="input py-1.5 text-sm min-w-0 w-full"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5 text-sm shrink-0">
+                          <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
+                          <span className="text-ink-muted whitespace-nowrap">Desde:</span>
+                          <input
+                            type="date"
+                            value={filters.dateFrom}
+                            onChange={(e) => setFilters(prev => ({ ...prev, dateFrom: e.target.value }))}
+                            className="input w-auto py-1.5 text-sm shrink-0"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5 text-sm shrink-0">
+                          <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
+                          <span className="text-ink-muted whitespace-nowrap">Hasta:</span>
+                          <input
+                            type="date"
+                            value={filters.dateTo}
+                            onChange={(e) => setFilters(prev => ({ ...prev, dateTo: e.target.value }))}
+                            className="input w-auto py-1.5 text-sm shrink-0"
+                          />
+                        </div>
                       </div>
                     </div>
-                    {(filters.product || filters.buyer || filters.dateFrom || filters.dateTo) && (
-                      <button
-                        onClick={() => setFilters({ product: '', buyer: '', dateFrom: '', dateTo: '' })}
-                        className="text-ink-muted hover:text-ink text-sm whitespace-nowrap"
-                      >
-                        Limpiar filtros ✕
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0 max-w-[180px]">
-                      <Tag className="h-4 w-4 text-ink-soft shrink-0" />
-                      <input
-                        type="text"
-                        placeholder="Producto..."
-                        value={filters.product}
-                        onChange={(e) => setFilters(prev => ({ ...prev, product: e.target.value }))}
-                        className="input py-1.5 text-sm min-w-0 w-full"
-                      />
+                    <div className="mt-6 card-flat overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="data-table min-w-[700px]">
+                          <thead>
+                            <tr>
+                              <th>
+                                <button
+                                  onClick={() => setSortConfig(prev => ({
+                                    key: 'code',
+                                    direction: prev.key === 'code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                                  }))}
+                                  className="flex items-center gap-1 w-full text-left"
+                                >
+                                  Código
+                                  {sortConfig.key === 'code' && (
+                                    sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </th>
+                              <th>
+                                <button
+                                  onClick={() => setSortConfig(prev => ({
+                                    key: 'date',
+                                    direction: prev.key === 'date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                                  }))}
+                                  className="flex items-center gap-1 w-full text-left"
+                                >
+                                  Fecha
+                                  {sortConfig.key === 'date' && (
+                                    sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </th>
+                              <th>
+                                <button
+                                  onClick={() => setSortConfig(prev => ({
+                                    key: 'product_name',
+                                    direction: prev.key === 'product_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                                  }))}
+                                  className="flex items-center gap-1 w-full text-left"
+                                >
+                                  Producto
+                                  {sortConfig.key === 'product_name' && (
+                                    sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </th>
+                              <th>
+                                <button
+                                  onClick={() => setSortConfig(prev => ({
+                                    key: 'buyer',
+                                    direction: prev.key === 'buyer' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                                  }))}
+                                  className="flex items-center gap-1 w-full text-left"
+                                >
+                                  Comprador
+                                  {sortConfig.key === 'buyer' && (
+                                    sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </th>
+                              <th>
+                                <button
+                                  onClick={() => setSortConfig(prev => ({
+                                    key: 'destination',
+                                    direction: prev.key === 'destination' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                                  }))}
+                                  className="flex items-center gap-1 w-full text-left"
+                                >
+                                  Destino
+                                  {sortConfig.key === 'destination' && (
+                                    sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </th>
+                              <th>
+                                <button
+                                  onClick={() => setSortConfig(prev => ({
+                                    key: 'volumeKg',
+                                    direction: prev.key === 'volumeKg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                                  }))}
+                                  className="flex items-center gap-1 w-full text-right"
+                                >
+                                  Volumen
+                                  {sortConfig.key === 'volumeKg' && (
+                                    sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </th>
+                              <th>
+                                <button
+                                  onClick={() => setSortConfig(prev => ({
+                                    key: 'totalUsd',
+                                    direction: prev.key === 'totalUsd' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                                  }))}
+                                  className="flex items-center gap-1 w-full text-right"
+                                >
+                                  Monto
+                                  {sortConfig.key === 'totalUsd' && (
+                                    sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortedTransactions.map(t => (
+                              <tr key={t.id}>
+                                <td className="font-mono text-xs text-ink-soft">{t.code}</td>
+                                <td className="font-mono text-xs">{formatDate(t.date)}</td>
+                                <td className="text-ink text-xs">{t.product_name || '—'}</td>
+                                <td className="text-ink">{t.buyer}</td>
+                                <td className="text-ink-muted text-xs">{t.destination}</td>
+                                <td className="font-mono text-right">{formatNumber(t.volumeKg)} kg</td>
+                                <td className="font-mono text-right font-semibold">{formatPrice(t.totalUsd)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                          <tfoot>
+                            <tr className="bg-stone-50 font-semibold">
+                              <td colSpan={5} className="text-ink">Total</td>
+                              <td className="font-mono text-right">{formatNumber(summary.volume)} kg</td>
+                              <td className="font-mono text-right text-ink">{formatPrice(summary.total)}</td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0 max-w-[180px]">
-                      <Users className="h-4 w-4 text-ink-soft shrink-0" />
-                      <input
-                        type="text"
-                        placeholder="Comprador..."
-                        value={filters.buyer}
-                        onChange={(e) => setFilters(prev => ({ ...prev, buyer: e.target.value }))}
-                        className="input py-1.5 text-sm min-w-0 w-full"
-                      />
-                    </div>
-                    <div className="flex items-center gap-1.5 text-sm shrink-0">
-                      <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
-                      <span className="text-ink-muted whitespace-nowrap">Desde:</span>
-                      <input
-                        type="date"
-                        value={filters.dateFrom}
-                        onChange={(e) => setFilters(prev => ({ ...prev, dateFrom: e.target.value }))}
-                        className="input w-auto py-1.5 text-sm shrink-0"
-                      />
-                    </div>
-                    <div className="flex items-center gap-1.5 text-sm shrink-0">
-                      <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
-                      <span className="text-ink-muted whitespace-nowrap">Hasta:</span>
-                      <input
-                        type="date"
-                        value={filters.dateTo}
-                        onChange={(e) => setFilters(prev => ({ ...prev, dateTo: e.target.value }))}
-                        className="input w-auto py-1.5 text-sm shrink-0"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-6 card-flat overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="data-table min-w-[700px]">
-                      <thead>
-                        <tr>
-                          <th>
-                            <button
-                              onClick={() => setSortConfig(prev => ({
-                                key: 'code',
-                                direction: prev.key === 'code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                              }))}
-                              className="flex items-center gap-1 w-full text-left"
-                            >
-                              Código
-                              {sortConfig.key === 'code' && (
-                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
-                              )}
-                            </button>
-                          </th>
-                          <th>
-                            <button
-                              onClick={() => setSortConfig(prev => ({
-                                key: 'date',
-                                direction: prev.key === 'date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                              }))}
-                              className="flex items-center gap-1 w-full text-left"
-                            >
-                              Fecha
-                              {sortConfig.key === 'date' && (
-                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
-                              )}
-                            </button>
-                          </th>
-                          <th>
-                            <button
-                              onClick={() => setSortConfig(prev => ({
-                                key: 'product_name',
-                                direction: prev.key === 'product_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                              }))}
-                              className="flex items-center gap-1 w-full text-left"
-                            >
-                              Producto
-                              {sortConfig.key === 'product_name' && (
-                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
-                              )}
-                            </button>
-                          </th>
-                          <th>
-                            <button
-                              onClick={() => setSortConfig(prev => ({
-                                key: 'buyer',
-                                direction: prev.key === 'buyer' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                              }))}
-                              className="flex items-center gap-1 w-full text-left"
-                            >
-                              Comprador
-                              {sortConfig.key === 'buyer' && (
-                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
-                              )}
-                            </button>
-                          </th>
-                          <th>
-                            <button
-                              onClick={() => setSortConfig(prev => ({
-                                key: 'destination',
-                                direction: prev.key === 'destination' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                              }))}
-                              className="flex items-center gap-1 w-full text-left"
-                            >
-                              Destino
-                              {sortConfig.key === 'destination' && (
-                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
-                              )}
-                            </button>
-                          </th>
-                          <th>
-                            <button
-                              onClick={() => setSortConfig(prev => ({
-                                key: 'volumeKg',
-                                direction: prev.key === 'volumeKg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                              }))}
-                              className="flex items-center gap-1 w-full text-right"
-                            >
-                              Volumen
-                              {sortConfig.key === 'volumeKg' && (
-                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
-                              )}
-                            </button>
-                          </th>
-                          <th>
-                            <button
-                              onClick={() => setSortConfig(prev => ({
-                                key: 'totalUsd',
-                                direction: prev.key === 'totalUsd' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                              }))}
-                              className="flex items-center gap-1 w-full text-right"
-                            >
-                              Monto
-                              {sortConfig.key === 'totalUsd' && (
-                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
-                              )}
-                            </button>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sortedTransactions.map(t => (
-                          <tr key={t.id}>
-                            <td className="font-mono text-xs text-ink-soft">{t.code}</td>
-                            <td className="font-mono text-xs">{formatDate(t.date)}</td>
-                            <td className="text-ink text-xs">{t.product_name || '—'}</td>
-                            <td className="text-ink">{t.buyer}</td>
-                            <td className="text-ink-muted text-xs">{t.destination}</td>
-                            <td className="font-mono text-right">{formatNumber(t.volumeKg)} kg</td>
-                            <td className="font-mono text-right font-semibold">{formatPrice(t.totalUsd)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                      <tfoot>
-                        <tr className="bg-stone-50 font-semibold">
-                          <td colSpan={5} className="text-ink">Total</td>
-                          <td className="font-mono text-right">{formatNumber(summary.volume)} kg</td>
-                          <td className="font-mono text-right text-ink">{formatPrice(summary.total)}</td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
-                </div>
+                  </>
+                )}
               </div>
             )}
 
