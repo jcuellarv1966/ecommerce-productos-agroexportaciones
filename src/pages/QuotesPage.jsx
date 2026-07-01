@@ -470,7 +470,7 @@ export default function QuotesPage() {
                   Ir al catálogo <ChevronRight className="h-4 w-4" />
                 </Link>
                 <div className={`flex items-center gap-2 transition-colors ${catalogOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
-                  <span className="text-sm font-medium whitespace-nowrap">{catalogOpen ? 'Ocultar' : 'Ver cotizaciones'}</span>
+                  <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{catalogOpen ? 'Ocultar' : 'Ver cotizaciones'}</span>
                   <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${catalogOpen ? 'rotate-180' : ''}`} />
                 </div>
               </div>
@@ -558,7 +558,7 @@ export default function QuotesPage() {
             <div className="flex items-start justify-between gap-4 mb-4">
               <h2 className="font-display font-bold text-2xl text-ink">Indicadores por producto</h2>
               <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${indicatorsOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
-                <span className="text-sm font-medium whitespace-nowrap">{indicatorsOpen ? 'Ocultar' : 'Ver indicadores'}</span>
+                <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{indicatorsOpen ? 'Ocultar' : 'Ver indicadores'}</span>
                 <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${indicatorsOpen ? 'rotate-180' : ''}`} />
               </div>
             </div>
@@ -606,7 +606,7 @@ export default function QuotesPage() {
                 <p className="text-sm text-ink-muted mt-1">Operaciones reales con respaldo SUNAT, MIDAGRI Agromercado y aliados comerciales.</p>
               </div>
               <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${historyOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
-                <span className="text-sm font-medium whitespace-nowrap">{historyOpen ? 'Ocultar' : 'Ver transacciones'}</span>
+                <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{historyOpen ? 'Ocultar' : 'Ver transacciones'}</span>
                 <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${historyOpen ? 'rotate-180' : ''}`} />
               </div>
             </div>

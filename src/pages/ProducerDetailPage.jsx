@@ -507,7 +507,7 @@ export default function ProducerDetailPage() {
                       title="Histórico de Transacciones"
                     />
                     <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${transactionsOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
-                      <span className="text-sm font-medium">{transactionsOpen ? 'Ocultar' : 'Ver transacciones'}</span>
+                      <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{transactionsOpen ? 'Ocultar' : 'Ver transacciones'}</span>
                       <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${transactionsOpen ? 'rotate-180' : ''}`} />
                     </div>
                   </div>

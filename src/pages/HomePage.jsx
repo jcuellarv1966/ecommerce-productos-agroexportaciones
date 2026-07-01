@@ -718,7 +718,7 @@ export default function HomePage() {
                   Ver histórico <ArrowRight className="h-4 w-4" />
                 </Link>
                 <div className={`flex items-center gap-2 transition-colors ${quotesOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
-                  <span className="text-sm font-medium whitespace-nowrap">{quotesOpen ? 'Ocultar' : 'Ver cotizaciones'}</span>
+                  <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{quotesOpen ? 'Ocultar' : 'Ver cotizaciones'}</span>
                   <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${quotesOpen ? 'rotate-180' : ''}`} />
                 </div>
               </div>
@@ -772,7 +772,7 @@ export default function HomePage() {
                 subtitle="Los doce productos más transados en la plataforma, con variación semanal y rango de 12 meses."
               />
               <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${indicatorsOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
-                <span className="text-sm font-medium whitespace-nowrap">{indicatorsOpen ? 'Ocultar' : 'Ver indicadores'}</span>
+                <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{indicatorsOpen ? 'Ocultar' : 'Ver indicadores'}</span>
                 <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${indicatorsOpen ? 'rotate-180' : ''}`} />
               </div>
             </div>
