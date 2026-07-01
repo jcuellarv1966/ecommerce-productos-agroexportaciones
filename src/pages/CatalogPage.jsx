@@ -8,8 +8,9 @@ import ProductCard from '../components/ProductCard';
 import MarketTable from '../components/MarketTable';
 import SectionHeader from '../components/SectionHeader';
 import { formatPrice } from '../utils/format';
-import { supabase } from '../lib/supabase';
 import { CATEGORIES, VALLEYS, CERTIFICATIONS } from '../data/mockData';
+import { fetchProductsWithDetails } from '../services/productService';
+import { useDebounce } from '../hooks/useDebounce';
 
 const SORTS = [
   { id: 'name', label: 'Nombre' },
@@ -22,9 +23,12 @@ const SORTS = [
 export default function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('q') || '');
-  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const debouncedSearch = useDebounce(search, 400);
   const [view, setView] = useState('grid');
-  const [activeCategory, setActiveCategory] = useState(params.get('cat') || 'all');
+  const [activeCategory, setActiveCategory] = useState(() => {
+    const cat = params.get('cat');
+    return CATEGORIES.some(c => c.id === cat) ? cat : 'all';
+  });
   const [selectedValleys, setSelectedValleys] = useState([]);
   const [selectedCerts, setSelectedCerts] = useState([]);
   const [priceRange, setPriceRange] = useState(30);
@@ -38,110 +42,8 @@ export default function CatalogPage() {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-
-        const { data: productsRaw, error: prodError } = await supabase
-          .from('products')
-          .select(`
-            id,
-            slug,
-            name,
-            category,
-            variety,
-            description,
-            price_usd_kg,
-            price_cif_kg,
-            price_range,
-            min_order_kg,
-            is_featured,
-            weekly_change,
-            monthly_volume,
-            caliber,
-            packaging,
-            season_start,
-            season_end,
-            producer_id
-          `)
-          .eq('is_active', true)
-          .order('name');
-
-        if (prodError) throw prodError;
-
-        const producerIds = [...new Set((productsRaw || []).map(p => p.producer_id).filter(Boolean))];
-        let producersMap = new Map();
-        if (producerIds.length > 0) {
-          const { data: producersData } = await supabase
-            .from('producers')
-            .select('id, farm_name, zone')
-            .in('id', producerIds)
-            .eq('is_active', true);
-          producersMap = new Map((producersData || []).map(p => [p.id, p]));
-        }
-
-        const productIds = (productsRaw || []).map(p => p.id);
-        let imagesMap = new Map();
-        let certsMap = new Map();
-
-        if (productIds.length > 0) {
-          const [imagesResult, certsResult] = await Promise.all([
-            supabase
-              .from('product_images')
-              .select('product_id, url, position')
-              .in('product_id', productIds)
-              .eq('position', 0),
-            supabase
-              .from('product_certifications')
-              .select('product_id, certifications(name, logo_url)')
-              .in('product_id', productIds),
-          ]);
-
-          imagesMap = new Map((imagesResult.data || []).map(img => [img.product_id, img.url]));
-
-          (certsResult.data || []).forEach(c => {
-            if (c.certifications?.name) {
-              const existing = certsMap.get(c.product_id) || [];
-              existing.push(c.certifications.name);
-              certsMap.set(c.product_id, existing);
-            }
-          });
-        }
-
-        const formattedProducts = (productsRaw || []).map(p => {
-          const producer = producersMap.get(p.producer_id);
-          return {
-            id: p.id,
-            slug: p.slug,
-            name: p.name,
-            variety: p.variety,
-            category: p.category,
-            description: p.description,
-            image: imagesMap.get(p.id) || null,
-            fallback: imagesMap.get(p.id) || null,
-            gallery: imagesMap.get(p.id) ? [imagesMap.get(p.id)] : [],
-            certifications: certsMap.get(p.id) || [],
-            pricePerKg: {
-              fob: p.price_usd_kg || 0,
-              cif: p.price_cif_kg || (p.price_usd_kg ? p.price_usd_kg * 1.1 : 0),
-              range: p.price_range || ''
-            },
-            weeklyChange: p.weekly_change || 0,
-            monthlyVolume: p.monthly_volume || 0,
-            featured: p.is_featured,
-            origin: producer ? `${producer.farm_name}, ${producer.zone}` : producer?.zone || '',
-            valley: producer?.zone || '',
-            minOrder: p.min_order_kg ? `${p.min_order_kg / 1000} t` : 'Consultar',
-            specs: {
-              calibre: p.caliber,
-              empaque: p.packaging,
-              temperatura: 'Según especificación',
-              vida_util: 'Según especificación',
-              brix: 'Según especificación',
-              contenedor: '40\' Reefer',
-            },
-            incoterms: ['FOB', 'CIF'],
-            paymentTerms: 'LC irrevocable a la vista / 30% anticipo, 70% contra B/L',
-          };
-        });
-        setProducts(formattedProducts);
+        const data = await fetchProductsWithDetails();
+        setProducts(data);
       } catch (err) {
         console.error('Error fetching products:', err);
         setError(err.message);
@@ -153,14 +55,16 @@ export default function CatalogPage() {
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 250);
-    return () => clearTimeout(t);
-  }, [search]);
-
-  useEffect(() => {
     const cat = params.get('cat');
-    setActiveCategory(cat || 'all');
-  }, [params]);
+    if (cat && !CATEGORIES.some(c => c.id === cat)) {
+      params.delete('cat');
+      setParams(params);
+    } else if (cat) {
+      setActiveCategory(cat);
+    } else {
+      setActiveCategory('all');
+    }
+  }, [params, setParams]);
 
   const toggleSet = (setter) => (value) => {
     setter(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);

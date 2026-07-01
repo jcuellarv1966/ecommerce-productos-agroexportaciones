@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Sprout, ChevronDown, Search, UserCircle, LayoutDashboard, LogOut, X, Menu } from 'lucide-react';
+import { Sprout, ChevronDown, Search, UserCircle, LogOut, X, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getAvatarUrl } from '../lib/cloudinary';
 import { supabase } from '../lib/supabase';
@@ -11,7 +11,7 @@ const NAV = [
     to: '/quotes',
     children: [
       { label: 'Cotizaciones en vivo', to: '/quotes#cotizaciones', desc: 'Precios FOB actualizados por producto' },
-      { label: 'Indicadores semanales', to: '/quotes#indicadores', desc: 'Tendencia, máx, mín, volumen' },
+      { label: 'Resumenes Consolidados', to: '/quotes#indicadores', desc: 'Tendencia, máx, mín, volumen' },
       { label: 'Histórico de transacciones', to: '/quotes#historico', desc: 'Últimas operaciones cerradas' },
     ],
   },
@@ -50,7 +50,6 @@ export default function Navbar() {
   const userMenuRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const [lastPath, setLastPath] = useState(location.pathname);
   const { session, profile, signOut } = useAuth();
 
   useEffect(() => {
@@ -84,14 +83,15 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const prevPathRef = useRef(location.pathname);
   useEffect(() => {
-    if (lastPath !== location.pathname) {
-      setLastPath(location.pathname);
+    if (prevPathRef.current !== location.pathname) {
+      prevPathRef.current = location.pathname;
       setMobileOpen(false);
       setOpenMenu(null);
       setSearchOpen(false);
     }
-  }, [location.pathname, lastPath]);
+  }, [location.pathname]);
 
   return (
     <header className={`sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-line transition-shadow ${scrolled ? 'shadow-soft' : ''}`}>
@@ -196,12 +196,6 @@ export default function Navbar() {
                     className="w-full text-left px-4 py-2 text-sm text-ink hover:bg-primary-50 flex items-center gap-2"
                   >
                     <UserCircle className="h-4 w-4" /> Perfil
-                  </button>
-                  <button
-                    onClick={() => { navigate('/dashboard'); setShowUserMenu(false); }}
-                    className="w-full text-left px-4 py-2 text-sm text-ink hover:bg-primary-50 flex items-center gap-2"
-                  >
-                    <LayoutDashboard className="h-4 w-4" /> Dashboard
                   </button>
                   <button
                     onClick={handleLogout}

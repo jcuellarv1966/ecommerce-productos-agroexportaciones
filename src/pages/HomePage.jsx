@@ -18,6 +18,7 @@ import { supabase } from '../lib/supabase';
 import { formatNumber, formatDate } from '../utils/format';
 import { getEvents, getNews, getProducers } from '../backend';
 import { INDICATORS as MOCK_INDICATORS } from '../data/mockData';
+import { getPortForZone } from '../utils/helpers';
 
 const STATS = [
   { value: '487M', label: 'USD exportados YTD', sub: '+18% vs 2025', icon: TrendingUp },
@@ -551,12 +552,6 @@ export default function HomePage() {
 
     fetchData();
   }, []);
-
-  // Helper to get port based on zone
-  const getPortForZone = (zone) => {
-    const coastZones = ['santa', 'casma', 'huarmey'];
-    return coastZones.includes(zone?.toLowerCase()) ? 'Paita' : 'Callao';
-  };
 
   // Transform catalog products to indicator format
   const transformToIndicators = (productsData) => {

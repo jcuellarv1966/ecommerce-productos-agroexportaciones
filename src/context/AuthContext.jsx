@@ -12,6 +12,25 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const isMountedRef = useRef(true);
 
+  const fetchProfile = async (userId) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+        
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching profile:', error.message);
+      }
+      setProfile(data);
+    } catch (err) {
+      console.error('Unexpected error fetching profile:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     isMountedRef.current = true;
 
@@ -50,25 +69,6 @@ export function AuthProvider({ children }) {
       subscription.unsubscribe();
     };
   }, []);
-
-  const fetchProfile = async (userId) => {
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-        
-      if (error && error.code !== 'PGRST116') {
-        console.error('Error fetching profile:', error.message);
-      }
-      setProfile(data);
-    } catch (err) {
-      console.error('Unexpected error fetching profile:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const signIn = async (email, password) => {
     return supabase.auth.signInWithPassword({ email, password });

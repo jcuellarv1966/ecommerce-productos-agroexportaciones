@@ -6,6 +6,7 @@ import { formatNumber } from '../utils/format';
 import { supabase } from '../lib/supabase';
 import { getCurrentSectorKPI } from '../backend';
 import { ZONE_LABELS } from '../data/mockData';
+import { getColorForZone, getInitials } from '../utils/helpers';
 
 export default function ProducersPage() {
   const [search, setSearch] = useState('');
@@ -100,7 +101,7 @@ export default function ProducersPage() {
             members: p.hectares ? Math.max(1, Math.floor(p.hectares / 5)) : null,
             is_verified: true,
             logo_url: p.logo_url || null,
-            logo: p.farm_name ? String(p.farm_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
+            logo: getInitials(p.farm_name),
             color: getColorForZone(p.zone),
             hectares: p.hectares,
           };
@@ -144,20 +145,6 @@ export default function ProducersPage() {
     if (sort === 'members') list.sort((a, b) => b.members - a.members);
     return list;
   }, [producers, search, valley, sort]);
-
-  function getColorForZone(zone) {
-    const colors = {
-      callejon_de_huaylas: 'bg-primary-600',
-      santa: 'bg-primary-700',
-      casma: 'bg-secondary-600',
-      huarmey: 'bg-primary',
-      recuay: 'bg-emerald-600',
-      sihuas: 'bg-amber-600',
-      corongo: 'bg-violet-600',
-      marañon: 'bg-ink',
-    };
-    return colors[zone] || 'bg-primary-600';
-  }
 
   return (
     <div className="bg-cream animate-fade-in">

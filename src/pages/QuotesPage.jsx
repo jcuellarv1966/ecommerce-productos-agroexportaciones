@@ -250,7 +250,7 @@ export default function QuotesPage() {
   }, [loading, location.hash]);
 
   const filteredTransactions = useMemo(() => {
-    const now = new Date('2026-06-29');
+    const now = new Date();
     const cutoff = new Date(now);
     if (period === 'Hoy') cutoff.setDate(cutoff.getDate() - 1);
     else if (period === '7 días') cutoff.setDate(cutoff.getDate() - 7);
@@ -398,7 +398,7 @@ export default function QuotesPage() {
         {/* Resumen del día */}
         <div id="indicadores" className="mt-8">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-bold text-2xl text-ink">Resumen del día · Áncash</h2>
+            <h2 className="font-display font-bold text-2xl text-ink">Resumenes Consolidados - Ancash</h2>
             <span className="text-sm text-ink-soft flex items-center gap-1.5">
               <Activity className="h-3.5 w-3.5 text-success animate-pulse-dot" />
               Sesión activa · {formatDate(dailySummary?.reference_date || new Date().toISOString().split('T')[0])}
@@ -523,7 +523,7 @@ export default function QuotesPage() {
         <div className="mt-12">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-display font-bold text-2xl text-ink">Indicadores por producto</h2>
-            <span className="text-sm text-ink-soft">Máx, mín y variación 7 días</span>
+            <span className="text-sm text-ink-soft">Máx, Mín y Var Referencial</span>
           </div>
           <div className="mb-6">
             <div className="relative">

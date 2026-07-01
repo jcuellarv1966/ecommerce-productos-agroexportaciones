@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ArrowRight, Sprout, MapPin, Phone, Mail } from 'lucide-react';
 import SocialIcon from './SocialIcon';
+import { CATEGORIES } from '../data/mockData';
+
+const CATALOG_LINKS = [
+  { label: 'Catálogo', to: '/catalog' },
+  ...CATEGORIES.filter(c => c.id !== 'all').map(c => ({ label: c.label, to: `/catalog?cat=${encodeURIComponent(c.id)}` })),
+];
 
 const SECTIONS = [
   {
@@ -15,12 +21,7 @@ const SECTIONS = [
   },
   {
     title: 'Catálogo',
-      links: [
-        { label: 'Frutas frescas', to: '/catalog?cat=frutas#inicio' },
-        { label: 'Hortalizas', to: '/catalog?cat=hortalizas#inicio' },
-        { label: 'Granos andinos', to: '/catalog?cat=granos#inicio' },
-        { label: 'Cafés y cacaos', to: '/catalog?cat=cafes#inicio' },
-      ],
+    links: CATALOG_LINKS,
   },
   {
     title: 'Empresa',
@@ -50,31 +51,33 @@ export default function Footer() {
     <footer className="bg-ink text-white">
       {/* Newsletter */}
       <div className="border-b border-white/10">
-        <div className="container-page py-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div>
-            <h3 className="text-2xl font-display font-bold text-balance">Reciba el informativo semanal AgroAncash</h3>
-            <p className="text-white/60 mt-2 text-sm">Cotizaciones, indicadores, normativa fitosanitaria y oportunidades comerciales cada lunes en su correo.</p>
+        <div className="container-page pt-6 pb-12">
+          <div className="md:grid md:grid-cols-2 md:gap-8">
+            <h3 className="text-2xl font-display font-bold text-balance text-center md:text-left">Reciba el informativo semanal AgroAncash</h3>
           </div>
-          <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="su.correo@empresa.com"
-              className="flex-1 px-4 py-3 rounded-md bg-white/5 border border-white/10 text-white placeholder:text-white/40 focus:border-primary-light focus:ring-2 focus:ring-primary-light/30 outline-none"
-            />
-            <button type="submit" className="btn-secondary whitespace-nowrap">
-              {subscribed ? <><Check className="h-4 w-4" /> Suscrito</> : <>Suscribirme <ArrowRight className="h-4 w-4" /></>}
-            </button>
-          </form>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center mt-3">
+            <p className="text-white/60 text-sm text-center md:text-left">Cotizaciones, indicadores, normativa fitosanitaria y oportunidades comerciales cada lunes en su correo.</p>
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="su.correo@empresa.com"
+                className="flex-1 px-4 py-3 rounded-md bg-white/5 border border-white/10 text-white placeholder:text-white/40 focus:border-primary-light focus:ring-2 focus:ring-primary-light/30 outline-none"
+              />
+              <button type="submit" className="btn-secondary whitespace-nowrap px-6">
+                {subscribed ? <><Check className="h-4 w-4" /> Suscrito</> : <>Suscribirme <ArrowRight className="h-4 w-4" /></>}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
 
       {/* Main */}
-      <div className="container-page py-14 grid grid-cols-2 md:grid-cols-5 gap-8">
+      <div className="container-page pt-7 pb-14 grid grid-cols-2 md:grid-cols-5 gap-8">
         <div className="col-span-2">
-          <Link to="/" className="flex items-center gap-2.5 mb-4">
+          <Link to="/" onClick={() => window.scrollTo(0, 0)} className="flex items-center gap-2.5 mb-4">
             <span className="bg-primary-light text-white p-2 rounded-lg">
               <Sprout className="h-5 w-5" />
             </span>
@@ -101,7 +104,7 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm">
               {s.links.map((l) => (
                 <li key={l.label}>
-                  <Link to={l.to} className="text-white/60 hover:text-white transition">{l.label}</Link>
+                  <Link to={l.to} onClick={() => window.scrollTo(0, 0)} className="text-white/60 hover:text-white transition">{l.label}</Link>
                 </li>
               ))}
             </ul>

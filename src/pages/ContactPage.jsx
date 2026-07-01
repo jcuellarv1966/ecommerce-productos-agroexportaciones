@@ -23,6 +23,7 @@ export default function ContactPage() {
   const [sent, setSent] = useState(false);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     name: '', email: '', phone: '', company: '', country: '',
     subject: 'Solicitud de cotización', product: initialProduct, message: '',
@@ -47,9 +48,35 @@ export default function ContactPage() {
     fetchProducts();
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    setSubmitting(true);
+    
+    try {
+      const { data: productData } = form.product 
+        ? await supabase.from('products').select('id').eq('slug', form.product).single()
+        : { data: null };
+
+      const { error } = await supabase.from('inquiries').insert([{
+        contact_name: form.name,
+        contact_email: form.email,
+        contact_phone: form.phone || null,
+        contact_company: form.company || null,
+        contact_country: form.country || null,
+        subject: form.subject,
+        product_id: productData?.id || null,
+        message: form.message,
+        status: 'pending',
+      }]);
+
+      if (error) throw error;
+      setSent(true);
+    } catch (err) {
+      console.error('Error sending inquiry:', err);
+      alert('Error al enviar mensaje. Por favor intente de nuevo.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -132,8 +159,8 @@ export default function ContactPage() {
                     <label htmlFor="c">Acepto la política de privacidad y el tratamiento de mis datos para fines comerciales.</label>
                   </div>
 
-                  <button type="submit" className="btn-primary btn-lg w-full">
-                    Enviar mensaje <Send className="h-4 w-4" />
+                  <button type="submit" className="btn-primary btn-lg w-full" disabled={submitting}>
+                    {submitting ? 'Enviando...' : <>Enviar mensaje <Send className="h-4 w-4" /></>}
                   </button>
                 </form>
               )}

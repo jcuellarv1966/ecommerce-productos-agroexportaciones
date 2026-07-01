@@ -9,6 +9,7 @@ import ProductCard from '../components/ProductCard';
 import { formatNumber, formatPrice, formatDate } from '../utils/format';
 import { supabase } from '../lib/supabase';
 import { ZONE_LABELS } from '../data/mockData';
+import { getColorForZone, getInitials } from '../utils/helpers';
 
 export default function ProducerDetailPage() {
   const { id } = useParams();
@@ -96,7 +97,7 @@ export default function ProducerDetailPage() {
           volume: producerData.total_monthly_volume,
           certifications: Array.isArray(producerData.certifications) ? producerData.certifications : [],
           logo_url: producerData.logo_url || null,
-          logo: producerData.producer_name ? String(producerData.producer_name).split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() : 'PR',
+          logo: getInitials(producerData.producer_name),
           color: getColorForZone(producerData.zone),
           name: producerData.producer_name
         });
@@ -215,20 +216,6 @@ export default function ProducerDetailPage() {
     };
     fetchData();
   }, [id]);
-
-  function getColorForZone(zone) {
-    const colors = {
-      callejon_de_huaylas: 'bg-primary-600',
-      santa: 'bg-primary-700',
-      casma: 'bg-secondary-600',
-      huarmey: 'bg-primary',
-      recuay: 'bg-emerald-600',
-      sihuas: 'bg-amber-600',
-      corongo: 'bg-violet-600',
-      marañon: 'bg-ink',
-    };
-    return colors[zone] || 'bg-primary-600';
-  }
 
   if (loading) {
     return (

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { X, CheckCircle2, Building2, Mail, Phone, MapPin, Package, MessageSquare, Send } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 import { getProducts } from '../backend';
 
 export default function QuoteModal({ open, onClose, preselectedSlug }) {
@@ -11,11 +10,16 @@ export default function QuoteModal({ open, onClose, preselectedSlug }) {
     company: '', contact: '', email: '', phone: '', country: '',
     product: preselectedSlug || '', quantity: '', incoterm: 'FOB', message: '',
   });
-  useEffect(() => {
-    if (open) {
+
+  const handleOpenChange = (isOpen) => {
+    if (isOpen) {
       setSent(false);
       setForm(f => ({ ...f, product: preselectedSlug || f.product }));
     }
+  };
+
+  useEffect(() => {
+    handleOpenChange(open);
   }, [open, preselectedSlug]);
 
   useEffect(() => {

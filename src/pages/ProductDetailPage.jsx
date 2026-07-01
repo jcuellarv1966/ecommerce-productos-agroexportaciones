@@ -14,6 +14,7 @@ import SafeImage from '../components/SafeImage';
 import { formatPrice } from '../utils/format';
 import { supabase } from '../lib/supabase';
 import { getCategoryLabel } from '../data/mockData';
+import { getSeasonText } from '../utils/helpers';
 
 const TABS = [
   { id: 'specs', label: 'Especificaciones' },
@@ -284,15 +285,6 @@ export default function ProductDetailPage() {
   }
 
   const trend = product.weeklyChange > 0 ? 'up' : product.weeklyChange < 0 ? 'down' : 'flat';
-
-  function getSeasonText(start, end) {
-    if (!start || !end) return 'Todo el año';
-    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    if (start <= end) {
-      return `${months[start - 1]} - ${months[end - 1]}`;
-    }
-    return `${months[start - 1]} - ${months[end - 1]} (año siguiente)`;
-  }
 
   return (
     <div className="bg-cream animate-fade-in">
