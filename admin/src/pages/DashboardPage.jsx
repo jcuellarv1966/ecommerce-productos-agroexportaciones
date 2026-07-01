@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen, Search, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
 
@@ -19,12 +19,36 @@ const statusLabels = {
   rejected: 'Rechazada',
 };
 
+const SORT_KEYS = { name: 'name', origin: 'origin', fob: 'fob', range: 'range', change: 'change', volume: 'volume' };
+
+function getSortValue(item, key) {
+  switch (key) {
+    case 'name': return item.name || '';
+    case 'origin': return item.producers?.zone || '';
+    case 'fob': return Number(item.price_usd_kg) || 0;
+    case 'range': { const m = (item.price_range || '').match(/[\d.]+/); return m ? parseFloat(m[0]) : 0; }
+    case 'change': return Number(item.weekly_change) || 0;
+    case 'volume': return Number(item.monthly_volume) || 0;
+    default: return '';
+  }
+}
+
+function SortIcon({ active, dir }) {
+  if (!active) return null;
+  return dir === 'asc' ? <ChevronUp className="h-3 w-3 inline ml-0.5" /> : <ChevronDown className="h-3 w-3 inline ml-0.5" />;
+}
+
 export default function DashboardPage() {
   const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0, certifications: 0, documents: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
   const [weeklyQuotes, setWeeklyQuotes] = useState([]);
   const [recentNews, setRecentNews] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Search / Filter / Sort state for weekly quotes
+  const [quoteSearch, setQuoteSearch] = useState('');
+  const [quoteOrigin, setQuoteOrigin] = useState('');
+  const [sortKey, setSortKey] = useState(null);
+  const [sortDir, setSortDir] = useState('asc');
 
   useEffect(() => {
     async function load() {
@@ -42,6 +66,39 @@ export default function DashboardPage() {
     }
     load();
   }, []);
+
+  // Derived values for quotes table
+  const quoteOrigins = useMemo(() => {
+    const unique = [...new Set(weeklyQuotes.map(p => p.producers?.zone).filter(Boolean))];
+    return unique.sort((a, b) => a.localeCompare(b));
+  }, [weeklyQuotes]);
+
+  const filteredQuotes = useMemo(() => {
+    let result = weeklyQuotes;
+    if (quoteSearch.trim()) {
+      const term = quoteSearch.trim().toLowerCase();
+      result = result.filter(p => p.name?.toLowerCase().includes(term) || p.variety?.toLowerCase().includes(term));
+    }
+    if (quoteOrigin) result = result.filter(p => p.producers?.zone === quoteOrigin);
+    if (sortKey) {
+      result = [...result].sort((a, b) => {
+        const va = getSortValue(a, sortKey), vb = getSortValue(b, sortKey);
+        if (typeof va === 'string') return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortDir === 'asc' ? va - vb : vb - va;
+      });
+    }
+    return result;
+  }, [weeklyQuotes, quoteSearch, quoteOrigin, sortKey, sortDir]);
+
+  const handleQuoteSort = (key) => {
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortKey(key); setSortDir('asc'); }
+  };
+
+  const handleQuoteReset = () => { setQuoteSearch(''); setQuoteOrigin(''); setSortKey(null); setSortDir('asc'); };
+  const hasQuoteFilters = quoteSearch.trim() || quoteOrigin;
+
+  const thCls = (key) => `select-none cursor-pointer px-3 py-2 text-left text-2xs font-medium text-ink-muted uppercase tracking-wide hover:text-ink transition-colors${sortKey === key ? ' text-primary' : ''}`;
 
   if (loading) {
     return (
@@ -133,52 +190,89 @@ export default function DashboardPage() {
           <h3 className="text-base font-display font-bold text-ink flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-primary" />
             Cotizaciones de la Semana
+            <span className="ml-2 text-2xs font-normal bg-primary/10 text-primary px-2 py-0.5 rounded-full">{filteredQuotes.length} productos</span>
           </h3>
-          <span className="text-2xs text-ink-muted font-mono">Fuentes: MIDAGRI · PROMPERÚ · Agrodataperu</span>
+          <span className="text-2xs text-ink-muted font-mono hidden sm:block">MIDAGRI · PROMPERÚ · Agrodataperu</span>
         </div>
+
+        {/* Search & Filters */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-soft pointer-events-none" />
+            <input
+              type="text"
+              value={quoteSearch}
+              onChange={(e) => setQuoteSearch(e.target.value)}
+              placeholder="Buscar por producto o variedad..."
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md bg-white border border-border text-ink placeholder:text-ink-soft focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition"
+            />
+          </div>
+          <div className="relative sm:w-44">
+            <select
+              value={quoteOrigin}
+              onChange={(e) => setQuoteOrigin(e.target.value)}
+              className="w-full appearance-none pl-3 pr-7 py-1.5 text-xs rounded-md bg-white border border-border text-ink focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition cursor-pointer"
+            >
+              <option value="">Todos los orígenes</option>
+              {quoteOrigins.map(o => (
+                <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-soft pointer-events-none" />
+          </div>
+          {hasQuoteFilters && (
+            <button
+              onClick={handleQuoteReset}
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-ink-muted hover:text-danger border border-border rounded-md bg-white hover:bg-red-50 transition shrink-0"
+            >
+              <RotateCcw className="h-3 w-3" /> Restablecer
+            </button>
+          )}
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-border/50">
-                <th className="text-left py-2 pr-2 font-medium text-ink-muted">Producto</th>
-                <th className="text-left py-2 pr-2 font-medium text-ink-muted">Origen</th>
-                <th className="text-right py-2 pr-2 font-medium text-ink-muted">FOB</th>
-                <th className="text-right py-2 pr-2 font-medium text-ink-muted">Rango</th>
-                <th className="text-right py-2 pr-2 font-medium text-ink-muted">Var.</th>
-                <th className="text-right py-2 font-medium text-ink-muted">Vol. (t)</th>
+              <tr className="border-b border-border/50 bg-bg-subtle/30">
+                <th className={thCls('name')} onClick={() => handleQuoteSort('name')}>Producto <SortIcon active={sortKey === 'name'} dir={sortDir} /></th>
+                <th className={thCls('origin')} onClick={() => handleQuoteSort('origin')}>Origen <SortIcon active={sortKey === 'origin'} dir={sortDir} /></th>
+                <th className={thCls('fob') + ' text-right'} onClick={() => handleQuoteSort('fob')}>FOB <SortIcon active={sortKey === 'fob'} dir={sortDir} /></th>
+                <th className={thCls('range') + ' text-right'} onClick={() => handleQuoteSort('range')}>Rango <SortIcon active={sortKey === 'range'} dir={sortDir} /></th>
+                <th className={thCls('change') + ' text-right'} onClick={() => handleQuoteSort('change')}>Var. <SortIcon active={sortKey === 'change'} dir={sortDir} /></th>
+                <th className={thCls('volume') + ' text-right'} onClick={() => handleQuoteSort('volume')}>Vol. (t) <SortIcon active={sortKey === 'volume'} dir={sortDir} /></th>
               </tr>
             </thead>
             <tbody>
-              {weeklyQuotes.length === 0 ? (
+              {filteredQuotes.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-8 text-ink-muted text-sm">
-                    No hay cotizaciones disponibles
+                    {weeklyQuotes.length === 0 ? 'No hay cotizaciones disponibles' : 'Sin resultados para los filtros aplicados.'}
                   </td>
                 </tr>
               ) : (
-                weeklyQuotes.map((p) => {
+                filteredQuotes.map((p) => {
                   const trend = p.weekly_change > 0 ? 'up' : p.weekly_change < 0 ? 'down' : 'flat';
                   const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
                   const trendClass =
-                    trend === 'up' ? 'text-success' :
-                    trend === 'down' ? 'text-danger' :
-                    'text-ink-muted';
+                    trend === 'up' ? 'text-success bg-green-50' :
+                    trend === 'down' ? 'text-danger bg-red-50' :
+                    'text-ink-muted bg-stone-50';
                   return (
-                    <tr key={p.id} className="border-b border-border/30 hover:bg-bg-subtle/50 transition-colors">
-                      <td className="py-2 pr-2">
+                    <tr key={p.id} className="border-b border-border/30 hover:bg-bg-subtle/40 transition-colors">
+                      <td className="py-2 px-3">
                         <span className="font-medium text-ink">{p.name}</span>
-                        <span className="block text-2xs text-ink-soft">{p.variety}</span>
+                        {p.variety && <span className="block text-2xs text-ink-soft">{p.variety}</span>}
                       </td>
-                      <td className="py-2 pr-2 text-ink-muted capitalize">{p.producers?.zone?.replace(/_/g, ' ')}</td>
-                      <td className="py-2 pr-2 text-right font-mono font-medium text-ink">${Number(p.price_usd_kg).toFixed(2)}</td>
-                      <td className="py-2 pr-2 text-right font-mono text-ink-muted text-2xs">{p.price_range}</td>
-                      <td className="py-2 pr-2 text-right">
-                        <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${trendClass}`}>
+                      <td className="py-2 px-3 text-ink-muted capitalize">{p.producers?.zone?.replace(/_/g, ' ') || '—'}</td>
+                      <td className="py-2 px-3 text-right font-mono font-semibold text-ink">${Number(p.price_usd_kg).toFixed(2)}<span className="text-ink-soft font-normal">/kg</span></td>
+                      <td className="py-2 px-3 text-right font-mono text-ink-muted text-2xs">{p.price_range || '—'}</td>
+                      <td className="py-2 px-3 text-right">
+                        <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold ${trendClass}`}>
                           <TrendIcon className="h-3 w-3" />
-                          {Math.abs(p.weekly_change).toFixed(1)}%
+                          {Math.abs(Number(p.weekly_change)).toFixed(1)}%
                         </span>
                       </td>
-                      <td className="py-2 text-right font-mono text-ink-muted">
+                      <td className="py-2 px-3 text-right font-mono text-ink-muted">
                         {Number(p.monthly_volume).toLocaleString()}
                       </td>
                     </tr>
