@@ -1,8 +1,9 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   ArrowLeft, MapPin, Award, Users, TrendingUp, Calendar,
-  CheckCircle2, Building2, Mail, Phone, Sprout, FileText, Globe, Target, Loader2
+  CheckCircle2, Building2, Mail, Phone, Sprout, FileText, Globe, Target,
+  ArrowUp, ArrowDown, Tag
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import ProductCard from '../components/ProductCard';
@@ -19,6 +20,9 @@ export default function ProducerDetailPage() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [period, setPeriod] = useState('YTD');
+  const [filters, setFilters] = useState({ product: '', buyer: '', dateFrom: '', dateTo: '' });
+  const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -32,27 +36,58 @@ export default function ProducerDetailPage() {
         let producerRes = null;
         let ppRes = null;
         let pcRes = null;
+        let fetchedTransactions = [];
         
         if (!isUUID) {
           // Fallback para IDs de prueba (p1, p2, p6) que vienen del HomePage
           if (id === 'p1') {
-            producerData = { id: 'p1', producer_name: 'Cooperativa AgroAncash', zone: 'santa', founded_year: 2018, estimated_members: 120, total_monthly_volume: 2850, products: ['Palta Hass', 'Mango Kent', 'Espárrago'], certifications: ['Global GAP', 'Fair Trade', 'Orgánico'] };
+            producerData = {
+              id: 'p1', producer_name: 'Cooperativa Agraria PURIFOR', zone: 'recuay',
+              founded_year: 2014, estimated_members: 48, total_monthly_volume: 350,
+              products: ['Palta Hass', 'Palta Fuerte', 'Melocotón'],
+              certifications: ['Global GAP', 'Rainforest Alliance'],
+              bio: 'Cooperativa ancashina con 48 productores y 15 sectores del Valle Fortaleza (Bolognesi). Para 2026 proyecta exportar 350 toneladas de palta Hass (+170% vs 2025), respaldada por las certificaciones Global GAP y Rainforest Alliance. La alianza estratégica con Antamina, TALSA, Ayni y Cedepas Norte ha elevado el rendimiento por hectárea de 6 a 15 toneladas.',
+              sectors: 15, campaign2025: 130, campaign2026: 350, growth: 170,
+              destinations: ['Reino Unido', 'Países Bajos', 'España', 'Alemania'],
+              partners: ['Antamina', 'Cedepas Norte', 'TALSA', 'Ayni', 'SENASA'],
+              phone: '+51 943 111 001', email: 'purifor@agroancash.pe'
+            };
           } else if (id === 'p2') {
-            producerData = { id: 'p2', producer_name: 'Asociación Valle de Casma', zone: 'casma', founded_year: 2015, estimated_members: 85, total_monthly_volume: 1640, products: ['Mango Kent', 'Limón Sutil', 'Pimiento Piquillo'], certifications: ['Global GAP', 'SMETA', 'HACCP'] };
+            producerData = {
+              id: 'p2', producer_name: 'Asociación Valle de Casma', zone: 'casma',
+              founded_year: 2012, estimated_members: 87, total_monthly_volume: 1640,
+              products: ['Mango Kent', 'Limón Sutil', 'Pimiento Piquillo'],
+              certifications: ['Global GAP', 'SMETA', 'HACCP'],
+              bio: 'Agrupa a productores del valle de Casma, principal zona agroexportadora de mango Kent de Áncash con 5,000-6,000 ha y cerca de 5,000 agricultores. En la campaña 2026 fijó el precio mínimo de S/ 120 la java de 20 kg para mango marítimo. Exporta mango Kent, limón sutil y pimiento piquillo a Estados Unidos, Europa y Asia.',
+              sectors: 8,
+              destinations: ['Estados Unidos', 'Países Bajos', 'España', 'Reino Unido'],
+              partners: ['Comité de Comercialización del Mango de Exportación', 'SENASA', 'MIDAGRI'],
+              phone: '+51 943 111 002', email: 'vallecasma@agroancash.pe'
+            };
           } else if (id === 'p6') {
-            producerData = { id: 'p6', producer_name: 'Frutos del Pacífico', zone: 'huarmey', founded_year: 2020, estimated_members: 45, total_monthly_volume: 1320, products: ['Espárrago Verde', 'Palta Hass', 'Arándano Biloxi'], certifications: ['Global GAP', 'GRASP', 'Orgánico'] };
+            producerData = {
+              id: 'p6', producer_name: 'Frutos del Pacífico', zone: 'huarmey',
+              founded_year: 2018, estimated_members: 98, total_monthly_volume: 200,
+              products: ['Mango Kent', 'Palta Hass'],
+              certifications: ['Global GAP', 'GRASP', 'HACCP'],
+              bio: 'Productores de mango Kent y palta Hass del valle de Huarmey. En febrero de 2026 concretaron su primera exportación de 19.6 toneladas a Francia, España, Rusia y Países Bajos. Cuentan con 186 hectáreas cultivadas, asistencia técnica de Antamina, y proyectan 200 toneladas exportadas en la campaña 2026.',
+              sectors: 5, campaign2025: 80, campaign2026: 200, growth: 150,
+              destinations: ['Francia', 'España', 'Rusia', 'Países Bajos', 'Estados Unidos'],
+              partners: ['Antamina', 'Municipalidad de Huarmey', 'SENASA', 'Agencia Agraria Huarmey', 'ACUDIP'],
+              phone: '+51 943 111 006', email: 'frutosdelpacifico@agroancash.pe'
+            };
           } else {
             throw new Error('Productor no encontrado o ID inválido');
           }
         } else {
-          // Fetch real producer details + product IDs + certifications in parallel
+          // Fetch real producer details + product IDs + certifications + metadata in parallel
           [
             producerRes,
             ppRes,
             pcRes,
           ] = await Promise.all([
             supabase.from('producers')
-              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, export_since, is_active')
+              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, export_since, is_active, profile_id, sectors, campaign_2025, campaign_2026')
               .eq('id', id).eq('is_active', true).single(),
             supabase.from('product_producers')
               .select('product_id').eq('producer_id', id),
@@ -75,7 +110,40 @@ export default function ProducerDetailPage() {
           // Solo certificaciones a nivel productor (producer_certifications)
           const producerCerts = (pcRes.data || []).map(pc => pc.certifications?.name).filter(Boolean);
 
+          // Fetch profile, destinations, partners, and transactions in parallel
+          const [profileRes, destRes, partnerRes, txRes] = await Promise.all([
+            supabase.from('profiles')
+              .select('bio, phone, contact_email').eq('id', data.profile_id).single(),
+            supabase.from('producer_destinations')
+              .select('country').eq('producer_id', data.id),
+            supabase.from('producer_partners')
+              .select('partner_name').eq('producer_id', data.id),
+            supabase.from('v_market_transactions')
+              .select('code, date, product_name, buyer, destination, volume_kg, total_usd')
+              .eq('producer_id', data.id)
+              .order('date', { ascending: false }),
+          ]);
+
+          const profileBio = profileRes.data?.bio || null;
+          const profilePhone = profileRes.data?.phone || null;
+          const profileEmail = profileRes.data?.contact_email || null;
+          const destinations = (destRes.data || []).map(d => d.country);
+          const partners = (partnerRes.data || []).map(p => p.partner_name);
+          fetchedTransactions = (txRes.data || []).map(tx => ({
+            id: tx.code,
+            code: tx.code,
+            date: tx.date,
+            product_name: tx.product_name || '',
+            buyer: tx.buyer,
+            destination: tx.destination,
+            volumeKg: tx.volume_kg,
+            totalUsd: tx.total_usd,
+          }));
+
           const membersEst = data.hectares ? Math.max(1, Math.floor(data.hectares / 5)) : null;
+          const campaignGrowth = data.campaign_2025 && data.campaign_2025 > 0
+            ? Math.round(((data.campaign_2026 - data.campaign_2025) / data.campaign_2025) * 100)
+            : null;
 
           producerData = {
             ...data,
@@ -84,6 +152,15 @@ export default function ProducerDetailPage() {
             estimated_members: membersEst,
             total_monthly_volume: totalVolume,
             certifications: producerCerts,
+            bio: profileBio,
+            phone: profilePhone,
+            email: profileEmail,
+            sectors: data.sectors,
+            campaign2025: data.campaign_2025,
+            campaign2026: data.campaign_2026,
+            growth: campaignGrowth,
+            destinations,
+            partners,
           };
         }
         
@@ -201,12 +278,16 @@ export default function ProducerDetailPage() {
         // Update product count stat in producer state
         setProducer(prev => ({ ...prev, products: formattedProducts.map(p => p.name) }));
 
-        // Simulamos transacciones para la vista pública ya que las consultas (inquiries) reales
-        // están protegidas por RLS y un usuario anónimo no tiene permisos (Error 401).
-        setTransactions([
-          { id: '1', code: 'INQ-A1B2C3D4', date: '2026-05-15', buyer: 'EuroFresh Imports', destination: 'Rotterdam, NL', volumeKg: 25000, totalUsd: 45000, status: 'closed' },
-          { id: '2', code: 'INQ-E5F6G7H8', date: '2026-06-02', buyer: 'Pacific Agro', destination: 'Los Angeles, US', volumeKg: 18000, totalUsd: 38500, status: 'quoted' }
-        ]);
+        // Transacciones: para UUIDs se obtienen de v_market_transactions (RLS pública);
+        // para fallback (p1/p2/p6) se usan datos demo.
+        if (isUUID) {
+          setTransactions(fetchedTransactions);
+        } else {
+          setTransactions([
+            { id: '1', code: 'INQ-A1B2C3D4', date: '2026-05-15', buyer: 'EuroFresh Imports', destination: 'Rotterdam, NL', volumeKg: 25000, totalUsd: 45000 },
+            { id: '2', code: 'INQ-E5F6G7H8', date: '2026-06-02', buyer: 'Pacific Agro', destination: 'Los Angeles, US', volumeKg: 18000, totalUsd: 38500 }
+          ]);
+        }
       } catch (err) {
         console.error('Error fetching producer detail:', err);
         setError(err.message);
@@ -216,6 +297,56 @@ export default function ProducerDetailPage() {
     };
     fetchData();
   }, [id]);
+
+  const PERIODS = ['Hoy', '7 días', '30 días', 'YTD'];
+
+  const filteredTransactions = useMemo(() => {
+    const now = new Date();
+    let cutoff;
+    if (period === 'Hoy') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 1); }
+    else if (period === '7 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 7); }
+    else if (period === '30 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 30); }
+    else if (period === 'YTD') cutoff = new Date(now.getFullYear(), 0, 1);
+    else cutoff = new Date(now);
+    return transactions.filter(t => new Date(t.date) >= cutoff);
+  }, [transactions, period]);
+
+  const sortedTransactions = useMemo(() => {
+    let sortable = filteredTransactions.filter(t => {
+      if (filters.product && !(t.product_name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
+      if (filters.buyer && !(t.buyer || '').toLowerCase().includes(filters.buyer.toLowerCase())) return false;
+      if (filters.dateFrom) {
+        const txDate = new Date(t.date);
+        const from = new Date(filters.dateFrom);
+        from.setHours(0, 0, 0, 0);
+        if (txDate < from) return false;
+      }
+      if (filters.dateTo) {
+        const txDate = new Date(t.date);
+        const to = new Date(filters.dateTo);
+        to.setHours(23, 59, 59, 999);
+        if (txDate > to) return false;
+      }
+      return true;
+    });
+
+    sortable.sort((a, b) => {
+      let aVal = a[sortConfig.key];
+      let bVal = b[sortConfig.key];
+      if (typeof aVal === 'string') aVal = aVal.toLowerCase();
+      if (typeof bVal === 'string') bVal = bVal.toLowerCase();
+      if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return sortable;
+  }, [filteredTransactions, sortConfig, filters]);
+
+  const summary = useMemo(() => {
+    const total = sortedTransactions.reduce((s, t) => s + Number(t.totalUsd || 0), 0);
+    const volume = sortedTransactions.reduce((s, t) => s + Number(t.volumeKg || 0), 0);
+    return { total, count: sortedTransactions.length, volume };
+  }, [sortedTransactions]);
 
   if (loading) {
     return (
@@ -367,33 +498,202 @@ export default function ProducerDetailPage() {
               <div>
                 <SectionHeader
                   eyebrow="Operaciones formales"
-                  title="Transacciones registradas 2026"
+                  title="Histórico de Transacciones"
                 />
+                <div className="mt-4 card p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5 text-sm">
+                      <Calendar className="h-4 w-4 text-ink-soft" />
+                      <span className="text-ink-muted">Período:</span>
+                      <div className="flex gap-1 bg-stone-100 p-0.5 rounded-md">
+                        {PERIODS.map(p => (
+                          <button
+                            key={p}
+                            onClick={() => setPeriod(p)}
+                            className={`px-3 py-1.5 text-xs font-medium rounded ${period === p ? 'bg-white text-primary shadow-soft' : 'text-ink-muted hover:text-ink'}`}
+                          >
+                            {p}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {(filters.product || filters.buyer || filters.dateFrom || filters.dateTo) && (
+                      <button
+                        onClick={() => setFilters({ product: '', buyer: '', dateFrom: '', dateTo: '' })}
+                        className="text-ink-muted hover:text-ink text-sm whitespace-nowrap"
+                      >
+                        Limpiar filtros ✕
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0 max-w-[180px]">
+                      <Tag className="h-4 w-4 text-ink-soft shrink-0" />
+                      <input
+                        type="text"
+                        placeholder="Producto..."
+                        value={filters.product}
+                        onChange={(e) => setFilters(prev => ({ ...prev, product: e.target.value }))}
+                        className="input py-1.5 text-sm min-w-0 w-full"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0 max-w-[180px]">
+                      <Users className="h-4 w-4 text-ink-soft shrink-0" />
+                      <input
+                        type="text"
+                        placeholder="Comprador..."
+                        value={filters.buyer}
+                        onChange={(e) => setFilters(prev => ({ ...prev, buyer: e.target.value }))}
+                        className="input py-1.5 text-sm min-w-0 w-full"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-sm shrink-0">
+                      <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
+                      <span className="text-ink-muted whitespace-nowrap">Desde:</span>
+                      <input
+                        type="date"
+                        value={filters.dateFrom}
+                        onChange={(e) => setFilters(prev => ({ ...prev, dateFrom: e.target.value }))}
+                        className="input w-auto py-1.5 text-sm shrink-0"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-sm shrink-0">
+                      <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
+                      <span className="text-ink-muted whitespace-nowrap">Hasta:</span>
+                      <input
+                        type="date"
+                        value={filters.dateTo}
+                        onChange={(e) => setFilters(prev => ({ ...prev, dateTo: e.target.value }))}
+                        className="input w-auto py-1.5 text-sm shrink-0"
+                      />
+                    </div>
+                  </div>
+                </div>
                 <div className="mt-6 card-flat overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="data-table min-w-[700px]">
                       <thead>
                         <tr>
-                          <th>Código</th>
-                          <th>Fecha</th>
-                          <th>Comprador</th>
-                          <th>Destino</th>
-                          <th>Volumen</th>
-                          <th className="text-right">Monto</th>
+                          <th>
+                            <button
+                              onClick={() => setSortConfig(prev => ({
+                                key: 'code',
+                                direction: prev.key === 'code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                              }))}
+                              className="flex items-center gap-1 w-full text-left"
+                            >
+                              Código
+                              {sortConfig.key === 'code' && (
+                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                              )}
+                            </button>
+                          </th>
+                          <th>
+                            <button
+                              onClick={() => setSortConfig(prev => ({
+                                key: 'date',
+                                direction: prev.key === 'date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                              }))}
+                              className="flex items-center gap-1 w-full text-left"
+                            >
+                              Fecha
+                              {sortConfig.key === 'date' && (
+                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                              )}
+                            </button>
+                          </th>
+                          <th>
+                            <button
+                              onClick={() => setSortConfig(prev => ({
+                                key: 'product_name',
+                                direction: prev.key === 'product_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                              }))}
+                              className="flex items-center gap-1 w-full text-left"
+                            >
+                              Producto
+                              {sortConfig.key === 'product_name' && (
+                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                              )}
+                            </button>
+                          </th>
+                          <th>
+                            <button
+                              onClick={() => setSortConfig(prev => ({
+                                key: 'buyer',
+                                direction: prev.key === 'buyer' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                              }))}
+                              className="flex items-center gap-1 w-full text-left"
+                            >
+                              Comprador
+                              {sortConfig.key === 'buyer' && (
+                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                              )}
+                            </button>
+                          </th>
+                          <th>
+                            <button
+                              onClick={() => setSortConfig(prev => ({
+                                key: 'destination',
+                                direction: prev.key === 'destination' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                              }))}
+                              className="flex items-center gap-1 w-full text-left"
+                            >
+                              Destino
+                              {sortConfig.key === 'destination' && (
+                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                              )}
+                            </button>
+                          </th>
+                          <th>
+                            <button
+                              onClick={() => setSortConfig(prev => ({
+                                key: 'volumeKg',
+                                direction: prev.key === 'volumeKg' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                              }))}
+                              className="flex items-center gap-1 w-full text-right"
+                            >
+                              Volumen
+                              {sortConfig.key === 'volumeKg' && (
+                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                              )}
+                            </button>
+                          </th>
+                          <th>
+                            <button
+                              onClick={() => setSortConfig(prev => ({
+                                key: 'totalUsd',
+                                direction: prev.key === 'totalUsd' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                              }))}
+                              className="flex items-center gap-1 w-full text-right"
+                            >
+                              Monto
+                              {sortConfig.key === 'totalUsd' && (
+                                sortConfig.direction === 'asc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />
+                              )}
+                            </button>
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
-                        {producerTransactions.map(t => (
+                        {sortedTransactions.map(t => (
                           <tr key={t.id}>
                             <td className="font-mono text-xs text-ink-soft">{t.code}</td>
                             <td className="font-mono text-xs">{formatDate(t.date)}</td>
+                            <td className="text-ink text-xs">{t.product_name || '—'}</td>
                             <td className="text-ink">{t.buyer}</td>
                             <td className="text-ink-muted text-xs">{t.destination}</td>
-                            <td className="font-mono">{formatNumber(t.volumeKg)} kg</td>
+                            <td className="font-mono text-right">{formatNumber(t.volumeKg)} kg</td>
                             <td className="font-mono text-right font-semibold">{formatPrice(t.totalUsd)}</td>
                           </tr>
                         ))}
                       </tbody>
+                      <tfoot>
+                        <tr className="bg-stone-50 font-semibold">
+                          <td colSpan={5} className="text-ink">Total</td>
+                          <td className="font-mono text-right">{formatNumber(summary.volume)} kg</td>
+                          <td className="font-mono text-right text-ink">{formatPrice(summary.total)}</td>
+                        </tr>
+                      </tfoot>
                     </table>
                   </div>
                 </div>
@@ -448,12 +748,16 @@ export default function ProducerDetailPage() {
                 <Building2 className="h-4 w-4 text-primary" /> Contacto comercial
               </h3>
               <div className="space-y-3 text-sm">
-                <a href="tel:+51987654321" className="flex items-center gap-2 text-ink-muted hover:text-primary">
-                  <Phone className="h-4 w-4" /> +51 987 654 321
-                </a>
-                <a href="mailto:exportaciones@agroancash.pe" className="flex items-center gap-2 text-ink-muted hover:text-primary">
-                  <Mail className="h-4 w-4" /> exportaciones@agroancash.pe
-                </a>
+                {producer.phone && (
+                  <a href={`tel:${producer.phone.replace(/\s+/g, '')}`} className="flex items-center gap-2 text-ink-muted hover:text-primary">
+                    <Phone className="h-4 w-4" /> {producer.phone}
+                  </a>
+                )}
+                {producer.email && (
+                  <a href={`mailto:${producer.email}`} className="flex items-center gap-2 text-ink-muted hover:text-primary">
+                    <Mail className="h-4 w-4" /> {producer.email}
+                  </a>
+                )}
                 <p className="flex items-start gap-2 text-ink-muted">
                   <MapPin className="h-4 w-4 mt-0.5 shrink-0" /> {producer.location}, Ancash - Perú
                 </p>
