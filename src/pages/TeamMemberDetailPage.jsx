@@ -71,7 +71,7 @@ export default function TeamMemberDetailPage() {
             )}
             <div className="flex-1">
               <div className="badge-secondary mb-3 inline-block">Miembro del equipo</div>
-              <h1 className="font-display font-bold text-3xl md:text-4xl text-balance leading-tight">{member.name}</h1>
+              <h1 className="font-display font-bold text-3xl md:text-4xl text-balance leading-tight text-white">{member.name}</h1>
               <p className="text-white/80 text-lg mt-1">{member.role}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/70 text-sm mt-3">
                 <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {member.location}</span>

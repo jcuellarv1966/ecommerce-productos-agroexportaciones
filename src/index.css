@@ -74,9 +74,9 @@
   .badge {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold uppercase tracking-wider;
   }
-  .badge-primary { @apply badge bg-primary-50 text-primary-700; }
+  .badge-primary { @apply badge bg-primary-50 text-ink; }
   .badge-secondary { @apply badge bg-secondary-50 text-secondary-700; }
-  .badge-success { @apply badge bg-green-50 text-success; }
+  .badge-success { @apply badge bg-green-50 text-ink; }
   .badge-warning { @apply badge bg-amber-50 text-warning; }
   .badge-danger { @apply badge bg-red-50 text-danger; }
   .badge-neutral { @apply badge bg-stone-100 text-ink-muted; }

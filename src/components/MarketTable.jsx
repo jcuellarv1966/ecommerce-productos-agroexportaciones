@@ -161,7 +161,7 @@ export default function MarketTable({ data, showProduct = true, compact = false,
               const trend = p.weeklyChange > 0 ? 'up' : p.weeklyChange < 0 ? 'down' : 'flat';
               const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
               const trendClass =
-                trend === 'up' ? 'text-success bg-green-50' :
+                trend === 'up' ? 'text-ink bg-green-50' :
                 trend === 'down' ? 'text-danger bg-red-50' :
                 'text-ink-muted bg-stone-50';
 

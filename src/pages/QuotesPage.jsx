@@ -1081,7 +1081,7 @@ export default function QuotesPage() {
                           <td className="font-mono">{formatNumber(inq.quantity_kg)} kg</td>
                           <td>
                             <span className={`px-2 py-1 rounded text-xs font-medium ${
-                              inq.status === 'closed' ? 'bg-green-100 text-green-700' :
+                              inq.status === 'closed' ? 'bg-green-100 text-ink' :
                               inq.status === 'quoted' ? 'bg-blue-100 text-blue-700' :
                               inq.status === 'rejected' ? 'bg-red-100 text-red-700' :
                               'bg-amber-100 text-amber-700'

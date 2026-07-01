@@ -79,7 +79,7 @@ export default function LoginPage() {
           </Link>
         </div>
         <div className="relative">
-          <h2 className="font-display font-bold text-3xl text-balance leading-tight">
+          <h2 className="font-display font-bold text-3xl text-balance leading-tight text-white">
             La plataforma B2B líder en productos agrícolas de los valles de Ancash
           </h2>
           <p className="text-white/70 mt-4 text-balance">

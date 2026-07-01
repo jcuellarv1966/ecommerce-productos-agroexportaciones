@@ -404,7 +404,7 @@ export default function ProducerDetailPage() {
               )}
               <div>
                 <div className="badge-secondary mb-3">Productor verificado</div>
-                <h1 className="font-display font-bold text-3xl md:text-4xl text-balance leading-tight">{producer.name}</h1>
+                <h1 className="font-display font-bold text-3xl md:text-4xl text-balance leading-tight text-white">{producer.name}</h1>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/80 text-sm mt-3">
                   <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {producer.location}</span>
                   <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" /> Fundada en {producer.founded}</span>

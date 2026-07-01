@@ -625,7 +625,7 @@ export default function HomePage() {
               <Sparkles className="h-3.5 w-3.5 text-secondary-light" />
               Plataforma B2B · 5 valles de Ancash · 186 productores certificados
             </span>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-balance leading-[1.05] tracking-tight">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-balance leading-[1.05] tracking-tight text-white">
               La <span className="text-secondary-light">bolsa de productos</span> agrícolas de los valles de Ancash
             </h1>
             <p className="mt-6 text-lg text-white/80 text-balance max-w-2xl leading-relaxed">
@@ -828,7 +828,7 @@ export default function HomePage() {
                           <div className="h-full bg-gradient-to-r from-primary to-primary-light" style={{ width: `${Math.max(t.share * 2, 5)}%` }} />
                         </div>
                       </div>
-                      <span className="text-2xs font-semibold text-success bg-green-50 px-1.5 py-0.5 rounded">{t.ytd}</span>
+                      <span className="text-2xs font-semibold text-ink bg-green-50 px-1.5 py-0.5 rounded">{t.ytd}</span>
                     </div>
                   ))
                 ) : (
@@ -1070,7 +1070,7 @@ export default function HomePage() {
                 <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mb-4 group-hover:bg-secondary group-hover:border-secondary transition">
                   <v.icon className="h-6 w-6 text-white" />
                 </div>
-                <h3 className="font-display font-semibold text-lg">{v.title}</h3>
+                <h3 className="font-display font-semibold text-lg text-white">{v.title}</h3>
                 <p className="text-sm text-white/70 mt-2 leading-relaxed">{v.desc}</p>
               </div>
             ))}
@@ -1096,14 +1096,14 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <Link to="/contact" className="btn-primary">Registrar mi organización <ArrowRight className="h-4 w-4" /></Link>
-                <Link to="/producers" className="btn-outline">Ver productores</Link>
+                <Link to="/contact" className="btn-primary px-6 py-3">Registrar mi organización <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/producers" className="btn-outline px-6 py-3">Ver productores</Link>
               </div>
             </div>
             <div className="hidden lg:block relative bg-gradient-to-br from-primary to-primary-800 p-12 text-white">
               <Sprout className="absolute -bottom-8 -right-8 h-72 w-72 text-white/5" />
               <FileText className="h-8 w-8 text-secondary-light mb-4" />
-              <h3 className="font-display font-bold text-2xl text-balance">Documentación al día</h3>
+              <h3 className="font-display font-bold text-2xl text-balance text-white">Documentación al día</h3>
               <p className="text-white/70 text-sm mt-2 mb-6">Acceda a la campaña fitosanitaria SENASA 2026 y a las próximas ferias del sector.</p>
               <div className="space-y-3">
                 {['SENASA · Anexo 1.1.A Lineamientos MIP', 'SENASA · Anexo 2.1 Tránsito interno de productos vegetales', 'Expoalimentaria 2026 · 23-25 sept · Jockey'].map(d => (

@@ -179,7 +179,7 @@ export default function ProfilePage() {
               <div
                 className={`flex items-center gap-2 p-3 rounded-md text-sm border ${
                   message.type === 'success'
-                    ? 'bg-green-50 text-success border-green-200'
+                    ? 'bg-green-50 text-ink border-green-200'
                     : 'bg-danger/10 text-danger border-danger/20'
                 }`}
               >

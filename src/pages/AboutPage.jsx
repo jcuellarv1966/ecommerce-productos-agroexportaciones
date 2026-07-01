@@ -85,7 +85,7 @@ export default function AboutPage() {
               <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium backdrop-blur mb-5">
                 <Sprout className="h-3.5 w-3.5 text-secondary-light" /> Quiénes somos
               </span>
-              <h1 className="font-display font-bold text-4xl md:text-5xl text-balance leading-tight">
+              <h1 className="font-display font-bold text-4xl md:text-5xl text-balance leading-tight text-white">
                 Cargando...
               </h1>
             </div>
@@ -104,7 +104,7 @@ export default function AboutPage() {
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium backdrop-blur mb-5">
               <Sprout className="h-3.5 w-3.5 text-secondary-light" /> Quiénes somos
             </span>
-            <h1 className="font-display font-bold text-4xl md:text-5xl text-balance leading-tight">
+            <h1 className="font-display font-bold text-4xl md:text-5xl text-balance leading-tight text-white">
               Conectamos los valles de Ancash con el mundo
             </h1>
             <p className="mt-5 text-lg text-white/80 text-balance leading-relaxed">
@@ -115,7 +115,7 @@ export default function AboutPage() {
       </section>
 
       {/* Misión / Visión */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-12">
         <div className="container-page grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="card p-8">
             <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary flex items-center justify-center mb-4">
@@ -139,7 +139,7 @@ export default function AboutPage() {
       </section>
 
       {/* Valores */}
-      <section className="py-16 md:py-24 bg-stone-50/50">
+      <section className="py-8 md:py-12 bg-stone-50/50">
         <div className="container-page">
           <SectionHeader
             eyebrow="Nuestros valores"
@@ -161,7 +161,7 @@ export default function AboutPage() {
       </section>
 
       {/* Timeline */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-12">
         <div className="container-page">
           <SectionHeader eyebrow="Nuestra historia" title="De 12 productores a una plataforma regional" />
           <div className="mt-12 relative">
@@ -186,7 +186,7 @@ export default function AboutPage() {
       </section>
 
       {/* Equipo */}
-      <section id="equipo" className="py-16 md:py-24 bg-stone-50/50">
+      <section id="equipo" className="py-8 md:py-12 bg-stone-50/50">
         <div className="container-page">
           <SectionHeader
             eyebrow="Equipo"
@@ -217,7 +217,7 @@ export default function AboutPage() {
       </section>
 
       {/* Stats */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-12">
         <div className="container-page">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {stats.map(s => (
@@ -232,7 +232,7 @@ export default function AboutPage() {
       </section>
 
       {/* Eventos del sector */}
-      <section id="eventos" className="py-16 md:py-24">
+      <section id="eventos" className="py-8 md:py-12">
         <div className="container-page">
           <SectionHeader
             eyebrow="Agenda del sector"
@@ -276,7 +276,7 @@ export default function AboutPage() {
       </section>
 
       {/* Documentos */}
-      <section id="documentos" className="py-16 md:py-24 bg-stone-50/50">
+      <section id="documentos" className="py-8 md:py-12 bg-stone-50/50">
         <div className="container-page">
           <SectionHeader
             eyebrow="Documentos"

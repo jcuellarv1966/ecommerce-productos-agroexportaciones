@@ -379,7 +379,7 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
                 <span className={`inline-flex items-center gap-0.5 text-xs font-semibold px-2 py-1 rounded ${
-                  trend === 'up' ? 'text-success bg-green-50' : trend === 'down' ? 'text-danger bg-red-50' : 'text-ink-muted bg-stone-50'
+                  trend === 'up' ? 'text-ink bg-green-50' : trend === 'down' ? 'text-danger bg-red-50' : 'text-ink-muted bg-stone-50'
                 }`}>
                   {trend === 'up' ? <ArrowUp className="h-3.5 w-3.5" /> : trend === 'down' ? <ArrowDown className="h-3.5 w-3.5" /> : null}
                   {product.weeklyChange != null

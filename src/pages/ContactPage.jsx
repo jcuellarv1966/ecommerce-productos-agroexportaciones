@@ -218,7 +218,7 @@ export default function ContactPage() {
 
             <div className="card p-6 bg-gradient-to-br from-primary to-primary-800 text-white">
               <Sprout className="h-7 w-7 text-secondary-light mb-3" />
-              <h3 className="font-display font-bold text-lg mb-2">¿Es productor?</h3>
+              <h3 className="font-display font-bold text-lg mb-2 text-white">¿Es productor?</h3>
               <p className="text-sm text-white/80 leading-relaxed">
                 Únase a nuestra red de 186 productores certificados. Onboarding gratuito, gestión documental y conexión directa con importadores verificados.
               </p>

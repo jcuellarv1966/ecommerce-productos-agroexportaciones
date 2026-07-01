@@ -5,7 +5,7 @@ export default function IndicatorCard({ label, value, unit, change, range, volum
   const up = change > 0;
   const down = change < 0;
   const TrendIcon = up ? ArrowUp : down ? ArrowDown : TrendingUp;
-  const trendClass = up ? 'text-success bg-green-50' : down ? 'text-danger bg-red-50' : 'text-ink-muted bg-stone-50';
+  const trendClass = up ? 'text-ink bg-green-50' : down ? 'text-danger bg-red-50' : 'text-ink-muted bg-stone-50';
 
   return (
     <div className="card p-5 hover:border-primary/30 transition group">
