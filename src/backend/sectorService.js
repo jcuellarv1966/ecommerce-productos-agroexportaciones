@@ -163,7 +163,7 @@ export const getDailySummary = async () => {
 };
 
 export const getTopProductsYTD = async (year = 2026, monthPeriod = 3) => {
-  // 1. Intentar desde tabla curada con datos institucionales
+  // 1. Intentar desde tabla curada filtrada por Ancash (si tiene datos de la región)
   try {
     const { data, error } = await supabase
       .from('top_products_ytd')
@@ -188,10 +188,10 @@ export const getTopProductsYTD = async (year = 2026, monthPeriod = 3) => {
     // Fallback al siguiente intento
   }
 
-  // 2. Fallback: intentar desde vista dinámica v_top_products_ytd
+  // 2. Fallback: vista dinámica filtrada solo por transacciones de Región Ancash
   try {
     const { data, error } = await supabase
-      .from('v_top_products_ytd')
+      .from('v_top_products_ytd_ancash')
       .select('*')
       .order('rank', { ascending: true });
 

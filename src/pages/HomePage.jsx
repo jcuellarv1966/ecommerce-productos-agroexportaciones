@@ -244,14 +244,18 @@ export default function HomePage() {
           }));
         };
 
-        // Transform catalog products to top exports format (YTD calculation)
+        // Transform catalog products to top exports format (YTD calculation) - Solo Región Ancash
+        const ANcash_ZONES = ['callejon_de_huaylas', 'santa', 'casma', 'huarmey', 'recuay', 'sihuas', 'corongo', 'marañon'];
         const transformToTopExports = (productsData) => {
           if (!productsData || productsData.length === 0) return [];
           
-          // Calculate total volume across all products
-          const totalVolume = productsData.reduce((sum, p) => sum + (Number(p.calculated_monthly_volume) || 0), 0);
+          // Filtrar solo productos de la Región Ancash (si no tiene zona, se asume Ancash por defecto)
+          const ancashProducts = productsData.filter(p => !p.zone || ANcash_ZONES.includes(p.zone));
           
-          return productsData
+          // Calculate total volume across all Ancash products
+          const totalVolume = ancashProducts.reduce((sum, p) => sum + (Number(p.calculated_monthly_volume) || 0), 0);
+          
+          return ancashProducts
             .filter(p => (Number(p.calculated_monthly_volume) || 0) > 0)
             .sort((a, b) => (Number(b.calculated_monthly_volume) || 0) - (Number(a.calculated_monthly_volume) || 0))
             .slice(0, 6)

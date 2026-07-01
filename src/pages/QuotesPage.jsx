@@ -63,7 +63,7 @@ export default function QuotesPage() {
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const exportBtnRef = useRef(null);
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
-  const [filters, setFilters] = useState({ producer: '', buyer: '', product: '' });
+  const [filters, setFilters] = useState({ producer: '', buyer: '', product: '', dateFrom: '', dateTo: '' });
   const [catalogOriginFilter, setCatalogOriginFilter] = useState('');
   const [catalogProductFilter, setCatalogProductFilter] = useState('');
   const [indicatorProductFilter, setIndicatorProductFilter] = useState('');
@@ -264,6 +264,18 @@ export default function QuotesPage() {
       if (filters.producer && !(t.producers?.farm_name || '').toLowerCase().includes(filters.producer.toLowerCase())) return false;
       if (filters.buyer && !(t.buyer_anonymized || '').toLowerCase().includes(filters.buyer.toLowerCase())) return false;
       if (filters.product && !(t.products?.name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
+      if (filters.dateFrom) {
+        const txDate = new Date(t.date);
+        const from = new Date(filters.dateFrom);
+        from.setHours(0, 0, 0, 0);
+        if (txDate < from) return false;
+      }
+      if (filters.dateTo) {
+        const txDate = new Date(t.date);
+        const to = new Date(filters.dateTo);
+        to.setHours(23, 59, 59, 999);
+        if (txDate > to) return false;
+      }
       return true;
     });
 
@@ -611,9 +623,29 @@ export default function QuotesPage() {
                   className="input py-1.5 text-sm min-w-0 w-full"
                 />
               </div>
-              {(filters.product || filters.producer || filters.buyer) && (
+              <div className="flex items-center gap-1.5 text-sm shrink-0">
+                <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
+                <span className="text-ink-muted whitespace-nowrap">Desde:</span>
+                <input
+                  type="date"
+                  value={filters.dateFrom}
+                  onChange={(e) => setFilters(prev => ({ ...prev, dateFrom: e.target.value }))}
+                  className="input w-auto py-1.5 text-sm shrink-0"
+                />
+              </div>
+              <div className="flex items-center gap-1.5 text-sm shrink-0">
+                <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
+                <span className="text-ink-muted whitespace-nowrap">Hasta:</span>
+                <input
+                  type="date"
+                  value={filters.dateTo}
+                  onChange={(e) => setFilters(prev => ({ ...prev, dateTo: e.target.value }))}
+                  className="input w-auto py-1.5 text-sm shrink-0"
+                />
+              </div>
+              {(filters.product || filters.producer || filters.buyer || filters.dateFrom || filters.dateTo) && (
                 <button
-                  onClick={() => setFilters({ producer: '', buyer: '', product: '' })}
+                  onClick={() => setFilters({ producer: '', buyer: '', product: '', dateFrom: '', dateTo: '' })}
                   className="text-ink-muted hover:text-ink text-sm whitespace-nowrap shrink-0"
                 >
                   Limpiar filtros ✕
@@ -757,12 +789,7 @@ export default function QuotesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedTransactions.filter(t => {
-                    if (filters.producer && !(t.producers?.farm_name || '').toLowerCase().includes(filters.producer.toLowerCase())) return false;
-                    if (filters.buyer && !(t.buyer_anonymized || '').toLowerCase().includes(filters.buyer.toLowerCase())) return false;
-                    if (filters.product && !(t.products?.name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
-                    return true;
-                  }).map((t) => (
+                  {sortedTransactions.map((t) => (
                     <tr key={t.id}>
                       <td className="font-mono text-xs text-ink-soft">{t.code}</td>
                       <td className="font-mono text-xs">{formatDate(t.date)}</td>
