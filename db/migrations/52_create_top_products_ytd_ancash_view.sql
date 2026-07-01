@@ -46,7 +46,8 @@ SELECT
 FROM product_totals pt
 CROSS JOIN total_ytd_ancash t
 WHERE pt.export_value_usd_m > 0
-ORDER BY pt.export_value_usd_m DESC;
+ORDER BY pt.export_value_usd_m DESC
+LIMIT 10;
 
 -- 2. Otorgar permisos de lectura
 GRANT SELECT ON public.v_top_products_ytd_ancash TO anon, authenticated;

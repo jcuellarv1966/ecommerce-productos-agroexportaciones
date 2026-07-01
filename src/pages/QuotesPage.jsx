@@ -50,7 +50,7 @@ const COLS_TRANSACCIONES = [
 export default function QuotesPage() {
   const { profile } = useAuth();
   const location = useLocation();
-  const [period, setPeriod] = useState('7 días');
+  const [period, setPeriod] = useState('YTD');
   const [currency, setCurrency] = useState('USD');
   const [transactions, setTransactions] = useState([]);
   const [indicators, setIndicators] = useState([]);
@@ -251,11 +251,12 @@ export default function QuotesPage() {
 
   const filteredTransactions = useMemo(() => {
     const now = new Date();
-    const cutoff = new Date(now);
-    if (period === 'Hoy') cutoff.setDate(cutoff.getDate() - 1);
-    else if (period === '7 días') cutoff.setDate(cutoff.getDate() - 7);
-    else if (period === '30 días') cutoff.setDate(cutoff.getDate() - 30);
-    else if (period === 'YTD') cutoff.setFullYear(cutoff.getFullYear() - 1);
+    let cutoff;
+    if (period === 'Hoy') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 1); }
+    else if (period === '7 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 7); }
+    else if (period === '30 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 30); }
+    else if (period === 'YTD') cutoff = new Date(now.getFullYear(), 0, 1);
+    else cutoff = new Date(now);
     return transactions.filter(t => new Date(t.date) >= cutoff);
   }, [transactions, period]);
 
@@ -302,7 +303,7 @@ export default function QuotesPage() {
     return Object.entries(map)
       .map(([name, totalUsd]) => ({ name, totalUsd }))
       .sort((a, b) => b.totalUsd - a.totalUsd)
-      .slice(0, 5);
+      .slice(0, 10);
   }, [filteredTransactions]);
 
   const uniqueProducts = useMemo(() => {
@@ -809,7 +810,7 @@ export default function QuotesPage() {
                 <tfoot>
                   <tr className="bg-stone-50 font-semibold">
                     <td colSpan={5} className="text-ink">Total</td>
-                    <td className="font-mono">{formatNumber(summary.volume)} kg</td>
+                    <td className="font-mono">{formatNumber(summary.volume)} kg <span className="text-ink-soft text-xs">({formatNumber(summary.volume / 1000)} t)</span></td>
                     <td></td>
                     <td className="font-mono text-right text-ink">{formatPrice(summary.total, currency)}</td>
                   </tr>

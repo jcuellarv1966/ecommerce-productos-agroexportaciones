@@ -162,33 +162,7 @@ export const getDailySummary = async () => {
   return { data: null, error: null };
 };
 
-export const getTopProductsYTD = async (year = 2026, monthPeriod = 3) => {
-  // 1. Intentar desde tabla curada filtrada por Ancash (si tiene datos de la región)
-  try {
-    const { data, error } = await supabase
-      .from('top_products_ytd')
-      .select('*')
-      .eq('year', year)
-      .eq('month_period', monthPeriod)
-      .eq('is_active', true)
-      .order('rank', { ascending: true });
-
-    if (!error && data && data.length > 0) {
-      return {
-        data: data.map(p => ({
-          product: p.product_name,
-          volume: Number(p.volume_tons) || 0,
-          share: Number(p.share_pct) || 0,
-          ytd: `${p.ytd_growth_pct >= 0 ? '+' : ''}${p.ytd_growth_pct}%`,
-        })),
-        error: null,
-      };
-    }
-  } catch {
-    // Fallback al siguiente intento
-  }
-
-  // 2. Fallback: vista dinámica filtrada solo por transacciones de Región Ancash
+export const getTopProductsYTD = async () => {
   try {
     const { data, error } = await supabase
       .from('v_top_products_ytd_ancash')
@@ -202,7 +176,7 @@ export const getTopProductsYTD = async (year = 2026, monthPeriod = 3) => {
           volume: Number(p.volume_tons) || 0,
           share: Number(p.share_pct) || 0,
           ytd: '—',
-        })),
+        })).slice(0, 10),
         error: null,
       };
     }
