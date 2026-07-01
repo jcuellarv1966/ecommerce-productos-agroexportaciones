@@ -16,6 +16,8 @@ import EventDetailPage from './pages/EventDetailPage';
 import TeamMemberDetailPage from './pages/TeamMemberDetailPage';
 import DocumentDetailPage from './pages/DocumentDetailPage';
 import ProfilePage from './pages/ProfilePage';
+import OpportunitiesPage from './pages/OpportunitiesPage';
+import BuyerRegistrationPage from './pages/BuyerRegistrationPage';
 
 function App() {
   return (
@@ -36,6 +38,8 @@ function App() {
           <Route path="contact" element={<ContactPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="oportunidades" element={<OpportunitiesPage />} />
+          <Route path="registro-comprador" element={<BuyerRegistrationPage />} />
           <Route path="events/:slug" element={<EventDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

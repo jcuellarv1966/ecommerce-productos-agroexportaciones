@@ -432,10 +432,10 @@ export default function ProductDetailPage() {
 
             <div className="mt-5 pt-5 border-t border-line grid grid-cols-2 gap-4 text-sm">
               <a href="tel:+51987654321" className="flex items-center gap-2 text-ink-muted hover:text-primary">
-                <Phone className="h-4 w-4" /> +51 987 654 321
+                <Phone className="h-4 w-4" /> +51 961 862 207
               </a>
-              <a href="mailto:exportaciones@agroancash.pe" className="flex items-center gap-2 text-ink-muted hover:text-primary">
-                <Mail className="h-4 w-4" /> exportaciones@agroancash.pe
+              <a href="mailto:educadigital.correo@gmail.com" className="flex items-center gap-2 text-ink-muted hover:text-primary">
+                <Mail className="h-4 w-4" /> educadigital.correo@gmail.com
               </a>
             </div>
           </div>

@@ -21,6 +21,9 @@ export const signUp = async (email, password, metadata = {}) => {
       data: {
         full_name: metadata.full_name || '',
         role: metadata.role || 'buyer',
+        company_name: metadata.company_name || '',
+        country: metadata.country || '',
+        user_type: metadata.role === 'producer' ? 'seller' : 'buyer'
       },
     },
   });

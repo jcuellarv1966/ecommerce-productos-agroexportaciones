@@ -4,6 +4,7 @@ import { UserCircle, Save, ArrowLeft, Loader2, CheckCircle, AlertCircle, Camera,
 import { useAuth } from '../context/AuthContext';
 import { updateMyProfile } from '../backend/authService';
 import { uploadAvatar } from '../lib/cloudinary';
+import { opportunitiesService } from '../backend/opportunitiesService';
 
 export default function ProfilePage() {
   const { profile, session, loading: authLoading, refreshProfile } = useAuth();
@@ -22,6 +23,8 @@ export default function ProfilePage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [message, setMessage] = useState(null);
   const [previewAvatar, setPreviewAvatar] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
+  const [loadingRecs, setLoadingRecs] = useState(false);
 
   const update = (k) => (e) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -82,6 +85,26 @@ export default function ProfilePage() {
       });
       setPreviewAvatar(profile.avatar_url || null);
     }
+  }, [profile, session]);
+
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      if (profile?.role === 'producer') {
+        try {
+          setLoadingRecs(true);
+          // Obtenemos oportunidades y mostramos las mejores (simulado matching simple)
+          const opps = await opportunitiesService.getOpportunities();
+          // Solo mostrar algunas oportunidades de Perú de compradores de alto valor
+          setRecommendations(opps.filter(o => o.profiles?.country === 'Peru').slice(0, 3));
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setLoadingRecs(false);
+        }
+      }
+    };
+    
+    if (profile) fetchRecommendations();
   }, [profile]);
 
   const handleSubmit = async (e) => {
@@ -263,6 +286,52 @@ export default function ProfilePage() {
             </div>
           </form>
         </div>
+        
+        {/* Recomendaciones (Solo para Productores) */}
+        {profile?.role === 'producer' && (
+          <div className="mt-8 bg-surface rounded-2xl p-6 md:p-8 border border-line shadow-sm">
+            <h3 className="text-lg font-bold text-ink mb-4 flex items-center gap-2">
+              <span className="bg-primary/10 text-primary p-2 rounded-lg">⭐</span>
+              Compradores Sugeridos para Ti
+            </h3>
+            
+            {loadingRecs ? (
+              <div className="flex justify-center p-4">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              </div>
+            ) : recommendations.length === 0 ? (
+              <p className="text-ink-muted text-sm text-center py-4">No hay recomendaciones disponibles en este momento.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {recommendations.map(rec => (
+                  <div key={rec.id} className="border border-line rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="text-xs font-bold bg-primary/10 text-primary px-2 py-1 rounded-full capitalize">
+                        {rec.product_category?.replace(/_/g, ' ')}
+                      </span>
+                    </div>
+                    <p className="font-medium text-ink text-sm">{rec.profiles?.full_name}</p>
+                    <p className="text-xs text-ink-muted flex items-center gap-1 mt-1">
+                      <ArrowLeft className="w-3 h-3 rotate-180" /> {rec.profiles?.country}
+                    </p>
+                    <div className="mt-3 text-xs bg-gray-50 p-2 rounded text-ink-muted">
+                      Volumen: {rec.estimated_quantity || 'N/A'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            <div className="mt-6 text-center">
+              <button 
+                onClick={() => navigate('/oportunidades')}
+                className="text-sm font-medium text-primary hover:text-primary-dark transition-colors"
+              >
+                Ver todas las oportunidades comerciales &rarr;
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

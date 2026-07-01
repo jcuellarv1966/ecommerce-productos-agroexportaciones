@@ -115,9 +115,9 @@ export default function Footer() {
       {/* Contact strip */}
       <div className="border-t border-white/10">
         <div className="container-page py-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-white/60">
-          <div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary-light shrink-0" /> Av. Luzuriaga 742, Huaraz, Ancash - Perú</div>
-          <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-primary-light shrink-0" /> +51 987 654 321</div>
-          <div className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary-light shrink-0" /> exportaciones@agroancash.pe</div>
+          <div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary-light shrink-0" /> Urb Caceres Aramayo Mza D prima Lte 50 - 2do Nivel, Nuevo Chimbote, Ancash, Peru</div>
+          <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-primary-light shrink-0" /> +51 961 862 207</div>
+          <div className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary-light shrink-0" /> educadigital.correo@gmail.com</div>
         </div>
       </div>
 

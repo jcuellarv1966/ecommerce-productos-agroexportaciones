@@ -13,6 +13,7 @@ import {
   X,
   UserCheck,
   Tags,
+  Globe,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -22,6 +23,7 @@ const menuItems = [
   { to: '/categories', icon: Tags, label: 'Categorías' },
   { to: '/producers', icon: Users, label: 'Productores' },
   { to: '/profiles', icon: Users, label: 'Perfiles' },
+  { to: '/peru-buyers', icon: Globe, label: 'Compradores Perú' },
   { to: '/team', icon: UserCheck, label: 'Equipo' },
   { to: '/events', icon: Calendar, label: 'Eventos' },
   { to: '/news', icon: Newspaper, label: 'Noticias' },

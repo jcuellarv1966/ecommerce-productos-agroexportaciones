@@ -17,10 +17,10 @@ export default function TopBar() {
       <div className="container-page flex items-center justify-between h-9">
         <div className="flex items-center gap-5">
           <a href="tel:+51987654321" className="inline-flex items-center gap-1.5 hover:text-white transition">
-            <Phone className="h-3.5 w-3.5" /> +51 987 654 321
+            <Phone className="h-3.5 w-3.5" /> +51 961 862 207
           </a>
-          <a href="mailto:exportaciones@agroancash.pe" className="inline-flex items-center gap-1.5 hover:text-white transition">
-            <Mail className="h-3.5 w-3.5" /> exportaciones@agroancash.pe
+          <a href="mailto:educadigital.correo@gmail.com" className="inline-flex items-center gap-1.5 hover:text-white transition">
+            <Mail className="h-3.5 w-3.5" /> educadigital.correo@gmail.com
           </a>
         </div>
         <div className="flex items-center gap-5">

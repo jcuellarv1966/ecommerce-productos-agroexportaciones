@@ -29,6 +29,14 @@ const NAV = [
     ],
   },
   {
+    label: 'B2B',
+    to: '/oportunidades',
+    children: [
+      { label: 'Oportunidades Comerciales', to: '/oportunidades', desc: 'Intereses de compradores' },
+      { label: 'Registro de Comprador', to: '/registro-comprador', desc: 'Regístrate para importar' },
+    ],
+  },
+  {
     label: 'Información',
     to: '/about',
     children: [

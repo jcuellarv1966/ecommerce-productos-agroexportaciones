@@ -173,9 +173,9 @@ export default function ContactPage() {
               <h3 className="font-display font-bold text-lg text-ink mb-4">Información de contacto</h3>
               <div className="space-y-4">
                 {[
-                  { Icon: MapPin, label: 'Oficina matriz', value: 'Av. Luzuriaga 742, Huaraz, Ancash - Perú' },
-                  { Icon: Mail, label: 'Email comercial', value: 'exportaciones@agroancash.pe' },
-                  { Icon: Phone, label: 'Teléfono', value: '+51 987 654 321' },
+                  { Icon: MapPin, label: 'Oficina matriz', value: 'Urb Caceres Aramayo Mza D prima Lte 50 - 2do Nivel, Nuevo Chimbote, Ancash, Peru' },
+                  { Icon: Mail, label: 'Email comercial', value: 'educadigital.correo@gmail.com' },
+                  { Icon: Phone, label: 'Teléfono', value: '+51 961 862 207' },
                   { Icon: Clock, label: 'Horario de atención', value: 'Lun-Vie 8:00-18:00 PET · Sáb 9:00-13:00' },
                 ].map(({ Icon, label, value }) => (
                   <div key={label} className="flex items-start gap-3">

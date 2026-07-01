@@ -432,7 +432,7 @@ function drawFooter(doc, pageNum) {
   const y = PAGE_H - 32;
   doc.rect(0, y - 4, PAGE_W, 36).fill(C.darkGreen);
   doc.fontSize(7).fillColor('#A5D6A7').font('Helvetica')
-    .text('AgroAncash · exportaciones@agroancash.pe · www.agroancash.pe', MARGIN, y + 6)
+    .text('AgroAncash · educadigital.correo@gmail.com · www.agroancash.pe', MARGIN, y + 6)
     .text(`Pág. ${pageNum}`, PAGE_W - MARGIN - 20, y + 6, { width: 20, align: 'right' });
   doc.rect(0, y - 4, PAGE_W, 2).fill(C.gold);
 }

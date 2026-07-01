@@ -514,11 +514,13 @@ export const dashboardService = {
 
   getWeeklyQuotes: async () => {
     const { data, error } = await supabase
-      .from('products')
+      .from('v_market_indicators')
       .select(`
         id, name, slug, variety, price_usd_kg, price_cif_kg,
-        price_range, weekly_change, monthly_volume,
-        producer_id, producers!inner(farm_name, zone)
+        price_range, 
+        weekly_change:calculated_weekly_change, 
+        monthly_volume:calculated_monthly_volume,
+        zone
       `)
       .eq('is_active', true)
       .not('price_usd_kg', 'is', null)
@@ -527,6 +529,11 @@ export const dashboardService = {
       console.error('[getWeeklyQuotes]', error.message);
       return [];
     }
-    return data || [];
+    return (data || []).map(p => ({
+      ...p,
+      producers: {
+        zone: p.zone
+      }
+    }));
   },
 };
