@@ -16,3 +16,4 @@ export * from './newsService';
 export * from './sectorService';
 export * from './teamService';
 export * from './statsService';
+export * from './dashboardService';

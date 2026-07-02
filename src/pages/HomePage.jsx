@@ -1026,6 +1026,40 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Dashboard Intelligence */}
+      <section className="py-8 md:py-12 bg-gradient-to-br from-primary-50/50 to-secondary-50/30">
+        <div className="container-page">
+          <SectionHeader
+            eyebrow="Inteligencia comercial"
+            title="Dashboard de exportaciones de Áncash"
+            subtitle="Métricas agregadas por valle, directorio completo de productores y perfil de compradores internacionales."
+          />
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+            <Link to="/resumen-exportador" className="card p-6 group hover:border-primary/30 transition">
+              <BarChart3 className="h-8 w-8 text-primary mb-4" />
+              <h3 className="font-display font-semibold text-lg text-ink group-hover:text-primary transition">Resumen exportador</h3>
+              <p className="text-sm text-ink-muted mt-2 leading-relaxed">
+                KPIs consolidados por zona: volumen, productores activos, certificaciones, destinos y socios comerciales.
+              </p>
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-4">
+                Explorar <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+
+            <Link to="/compradores-internacionales" className="card p-6 group hover:border-primary/30 transition">
+              <Globe2 className="h-8 w-8 text-primary mb-4" />
+              <h3 className="font-display font-semibold text-lg text-ink group-hover:text-primary transition">Compradores internacionales</h3>
+              <p className="text-sm text-ink-muted mt-2 leading-relaxed">
+                Perfiles de empresas importadoras por país, producto de interés, certificaciones requeridas y contacto directo.
+              </p>
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-4">
+                Explorar <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Noticias */}
       <section className="py-8 md:py-12">
         <div className="container-page">

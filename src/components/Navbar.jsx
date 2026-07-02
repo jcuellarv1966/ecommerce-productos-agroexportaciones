@@ -13,6 +13,7 @@ const NAV = [
       { label: 'Cotizaciones en vivo', to: '/quotes#cotizaciones', desc: 'Precios FOB actualizados por producto' },
       { label: 'Resumenes Consolidados', to: '/quotes#indicadores', desc: 'Tendencia, máx, mín, volumen' },
       { label: 'Histórico de transacciones', to: '/quotes#historico', desc: 'Últimas operaciones cerradas' },
+      { label: 'Resumen exportador por zona', to: '/resumen-exportador', desc: 'Métrica agregada por valle de Áncash' },
     ],
   },
   {
@@ -29,11 +30,13 @@ const NAV = [
     ],
   },
   {
-    label: 'B2B',
+    label: 'Compradores',
     to: '/oportunidades',
     children: [
       { label: 'Oportunidades Comerciales', to: '/oportunidades', desc: 'Intereses de compradores' },
-      { label: 'Registro de Comprador', to: '/registro-comprador', desc: 'Regístrate para importar' },
+      { label: 'Compradores Nacionales', to: '/compradores-nacionales', desc: 'Empresas peruanas compradoras' },
+      { label: 'Compradores Internacionales', to: '/compradores-internacionales', desc: 'Empresas importadoras por país y producto' },
+      { label: 'Unete como Comprador', to: '/registro-comprador', desc: 'Regístrate para importar' },
     ],
   },
   {
