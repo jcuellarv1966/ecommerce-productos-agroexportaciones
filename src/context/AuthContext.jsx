@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select('id, full_name, role, company_name, country, contact_email, phone, avatar_url, is_verified, bio, buying_potential, user_type')
         .eq('id', userId)
         .single();
         

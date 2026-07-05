@@ -71,11 +71,11 @@ export const getProductBySlug = async (slug) => {
  */
 export const getProductDetail = async (productId) => {
   const [productResult, imagesResult, certificationsResult] = await Promise.all([
-    supabase.from('products').select('*, producers(farm_name, zone)').eq('id', productId).single(),
-    supabase.from('product_images').select('*').eq('product_id', productId).order('position'),
+    supabase.from('products').select('id, slug, name, category, variety, description, caliber, packaging, min_order_kg, price_usd_kg, price_cif_kg, price_range, is_featured, weekly_change, monthly_volume, season_start, season_end, producer_id, producers(farm_name, zone)').eq('id', productId).single(),
+    supabase.from('product_images').select('id, url, position, alt_text').eq('product_id', productId).order('position'),
     supabase
       .from('product_certifications')
-      .select('*, certifications(name, logo_url)')
+      .select('certification_id, certifications(name, logo_url)')
       .eq('product_id', productId),
   ]);
 

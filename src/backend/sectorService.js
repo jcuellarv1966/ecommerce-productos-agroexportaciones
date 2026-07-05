@@ -13,12 +13,12 @@ import { SECTOR_KPIS } from '../data/mockData';
  * @param {number} year - Año (ej: 2026).
  * @returns {Promise<{data: object, error: object}>}
  */
-export const getSectorKPI = async (quarter = 'Q1', year = 2026) => {
+export const getSectorKPI = async (quarter = 'Q1', year = new Date().getFullYear()) => {
   try {
     const [highlightsRes, topCompaniesRes, partnershipsRes] = await Promise.all([
       supabase
         .from('sector_highlights')
-        .select('*')
+        .select('quarter, year, total_exports_usd_bn, growth_yoy, active_companies, top_product, top_product_growth, top_product_volume')
         .eq('quarter', quarter)
         .eq('year', year)
         .eq('is_active', true)
@@ -26,14 +26,14 @@ export const getSectorKPI = async (quarter = 'Q1', year = 2026) => {
         .limit(1),
       supabase
         .from('sector_top_companies')
-        .select('*')
+        .select('rank, name, products, volume, growth, year, quarter')
         .eq('quarter', quarter)
         .eq('year', year)
         .eq('is_active', true)
         .order('rank', { ascending: true }),
       supabase
         .from('sector_partnerships')
-        .select('*')
+        .select('name, project, scope, year')
         .eq('is_active', true)
     ]);
 
@@ -74,7 +74,7 @@ export const getSectorIndicators = async (indicatorType = 'transactions', period
   try {
     const { data, error } = await supabase
       .from('sector_indicators')
-      .select('*')
+      .select('type, period, label, value, unit')
       .eq('type', indicatorType)
       .eq('period', period)
       .eq('is_active', true)
@@ -114,7 +114,7 @@ export const getDailySummary = async () => {
   try {
     const { data, error } = await supabase
       .from('daily_summary')
-      .select('*')
+      .select('reference_date, volume_tons, total_usd_m, transaction_count, volume_vs_yesterday_pct, total_vs_yesterday_pct, active_valleys_count, active_valley_names, active_producers_count, active_products_count, source')
       .eq('is_active', true)
       .order('reference_date', { ascending: false })
       .limit(1)
@@ -130,7 +130,7 @@ export const getDailySummary = async () => {
   // 2. Fallback: cobertura desde productores activos
   try {
     const [covResult, txResult] = await Promise.all([
-      supabase.from('v_daily_coverage').select('*').maybeSingle(),
+      supabase.from('v_daily_coverage').select('total_valleys, valley_names, total_producers').maybeSingle(),
       supabase.from('market_transactions').select('*', { count: 'exact', head: true }),
     ]);
 
@@ -166,7 +166,7 @@ export const getTopProductsYTD = async () => {
   try {
     const { data, error } = await supabase
       .from('v_top_products_ytd_ancash')
-      .select('*')
+      .select('product_name, volume_tons, share_pct, rank')
       .order('rank', { ascending: true });
 
     if (!error && data && data.length > 0) {

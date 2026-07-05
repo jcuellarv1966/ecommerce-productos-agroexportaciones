@@ -1,0 +1,7 @@
+[functions]
+enabled = true
+
+[functions.etl-sunat]
+enabled = true
+verify_jwt = false
+schedule = "0 0 5 * *"

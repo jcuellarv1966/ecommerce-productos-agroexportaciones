@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Read(//Users/jorgeeduardcuellarvelasquez/_SistemasPracticas/ecommerce-productos-agroexportaciones/src/pages/**)"
+      "Read(//Users/jorgeeduardcuellarvelasquez/_SistemasPracticas/ecommerce-productos-agroexportaciones/src/pages/**)",
+      "Read(//Users/jorgeeduardcuel.../**)"
     ]
   },
   "$version": 4

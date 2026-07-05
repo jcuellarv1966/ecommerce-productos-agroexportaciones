@@ -13,7 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { SECTOR_2026 } from '../data/mockData';
 import { getSectorKPI, getTopProductsYTD, getDailySummary } from '../backend';
-const PERIODS = ['Hoy', '7 días', '30 días', 'YTD'];
+const PERIODS = ['Todo', 'YTD', '30 días', '7 días', 'Hoy'];
 
 const CURRENCIES = [
   { id: 'USD', label: 'Dólar (USD)' },
@@ -34,23 +34,22 @@ const COLS_COTIZACIONES = [
   { key: 'calculated_monthly_volume', label: 'Volumen mensual (t)' },
 ];
 
-// Columnas para exportar transacciones históricas
+// Columnas para exportar resumen mensual SUNAT
 const COLS_TRANSACCIONES = [
-  { key: 'code',              label: 'Código' },
-  { key: 'date',              label: 'Fecha' },
-  { key: 'producer_name',     label: 'Productor / Asociación' },
-  { key: 'buyer_anonymized',  label: 'Comprador' },
+  { key: 'display_code',      label: 'Código' },
+  { key: 'month_date',        label: 'Mes' },
   { key: 'product_name',      label: 'Producto' },
+  { key: 'destination',       label: 'País destino' },
   { key: 'volume_kg',         label: 'Volumen (kg)' },
-  { key: 'price_usd_kg',      label: 'Precio USD/kg' },
-  { key: 'total_usd',         label: 'Monto total (USD)' },
+  { key: 'price_usd_kg',      label: 'Precio prom. USD/kg' },
+  { key: 'total_usd',         label: 'Valor FOB total (USD)' },
   { key: 'source',            label: 'Fuente' },
 ];
 
 export default function QuotesPage() {
   const { profile } = useAuth();
   const location = useLocation();
-  const [period, setPeriod] = useState('YTD');
+  const [period, setPeriod] = useState('Todo');
   const [currency, setCurrency] = useState('USD');
   const [transactions, setTransactions] = useState([]);
   const [indicators, setIndicators] = useState([]);
@@ -63,7 +62,7 @@ export default function QuotesPage() {
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const exportBtnRef = useRef(null);
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
-  const [filters, setFilters] = useState({ producer: '', buyer: '', product: '', dateFrom: '', dateTo: '' });
+  const [filters, setFilters] = useState({ product: '', dateFrom: '', dateTo: '' });
   const [catalogOriginFilter, setCatalogOriginFilter] = useState('');
   const [catalogProductFilter, setCatalogProductFilter] = useState('');
   const [indicatorProductFilter, setIndicatorProductFilter] = useState('');
@@ -91,22 +90,21 @@ export default function QuotesPage() {
     else exportToExcel(catalogProducts, COLS_COTIZACIONES, filename, 'Cotizaciones');
   };
 
-  // Exportar historial de transacciones (período actual con filtros)
+  // Exportar resumen mensual SUNAT (período actual con filtros)
   const handleExportTransacciones = (format) => {
-    const rows = sortedTransactions.map(t => ({
-      code: t.code,
-      date: t.date,
-      producer_name: t.producers?.farm_name || '',
-      buyer_anonymized: t.buyer_anonymized,
-      product_name: t.products?.name || '',
+    const rows = sortedDisplayTransactions.map(t => ({
+      display_code: t.display_code,
+      month_date: t.month_date,
+      product_name: t.product_name,
+      destination: t.destination,
       volume_kg: t.volume_kg,
       price_usd_kg: t.price_usd_kg,
       total_usd: t.total_usd,
       source: t.source || 'SUNAT / MIDAGRI',
     }));
-    const filename = `transacciones-ancash-${period.replace(' ', '')}-${new Date().toISOString().slice(0,10)}`;
+    const filename = `resumen-mensual-ancash-${period.replace(' ', '')}-${new Date().toISOString().slice(0,10)}`;
     if (format === 'csv') exportToCSV(rows, COLS_TRANSACCIONES, filename);
-    else exportToExcel(rows, COLS_TRANSACCIONES, filename, `Transacciones ${period}`);
+    else exportToExcel(rows, COLS_TRANSACCIONES, filename, `Resumen mensual ${period}`);
   };
 
   useEffect(() => {
@@ -115,101 +113,93 @@ export default function QuotesPage() {
     async function fetchData() {
       setLoading(true);
 
-      try {
-        // Intentar cargar desde Supabase con manejo de errores
-        let txResult, catResult, sectorResult;
-        
-        // Transacciones con manejo de errores
+      const fetchSummary = async () => {
         try {
-          txResult = await supabase
-            .from('market_transactions')
-            .select('*, producers!inner(farm_name), products!inner(name)')
-            .order('date', { ascending: false });
+          return await supabase
+            .from('mv_monthly_export_summary')
+            .select('display_code, month_date, product_name, destination, volume_kg, price_usd_kg, total_usd, source, year, month')
+            .order('month_date', { ascending: false });
         } catch (err) {
-          console.warn('Transactions query failed, usando mock:', err);
-          txResult = { data: null, error: null };
+          console.warn('Monthly summary query failed, usando mock:', err);
+          return { data: null, error: null };
         }
-        
-        // Catálogo con manejo de errores (vista v_market_indicators que incluye zone desde productores)
+      };
+
+      const fetchCatalog = async () => {
         try {
-          catResult = await supabase
+          return await supabase
             .from('v_market_indicators')
             .select('id, slug, name, variety, category, price_usd_kg, price_cif_kg, price_range, calculated_weekly_change, days_since_last_tx, calculated_monthly_volume, is_active, producer_id, zone')
             .eq('is_active', true)
             .order('name', { ascending: true });
         } catch (err) {
           console.warn('Catalog query failed, usando mock:', err);
-          catResult = { data: null, error: null };
+          return { data: null, error: null };
         }
-        
-        // Sector KPI con manejo de errores
-        try {
-          sectorResult = await getSectorKPI('Q1', 2026);
-        } catch (err) {
+      };
+
+      const fetchSectorKPI = async () => {
+        try { return await getSectorKPI('Q1', new Date().getFullYear()); }
+        catch (err) {
           console.warn('Sector KPI failed, usando mock:', err);
-          sectorResult = { data: null, error: null };
+          return { data: null, error: null };
         }
+      };
 
-        // Top productos YTD desde la BD (datos institucionales)
-        try {
-          const topResult = await getTopProductsYTD(2026, 3);
-          if (topResult.data) {
-            setTopExports(topResult.data);
-          }
-        } catch (err) {
+      const fetchTopProducts = async () => {
+        try { return await getTopProductsYTD(new Date().getFullYear(), 3); }
+        catch (err) {
           console.warn('Top products YTD query failed:', err);
+          return { data: null, error: null };
         }
+      };
 
-        // Resumen del día desde la BD (datos institucionales)
-        try {
-          const dsResult = await getDailySummary();
-          if (dsResult.data) {
-            setDailySummary(dsResult.data);
-          }
-        } catch (err) {
+      const fetchDailySummary = async () => {
+        try { return await getDailySummary(); }
+        catch (err) {
           console.warn('Daily summary query failed:', err);
+          return { data: null, error: null };
+        }
+      };
+
+      const [txResult, catResult, sectorResult, topResult, dsResult] = await Promise.all([
+        fetchSummary(), fetchCatalog(), fetchSectorKPI(), fetchTopProducts(), fetchDailySummary()
+      ]);
+
+      if (!ignore) {
+        if (txResult.data) setTransactions(txResult.data);
+
+        if (catResult.data && catResult.data.length > 0) {
+          setCatalogProducts(catResult.data);
+          const mappedIndicators = catResult.data.map(p => ({
+            label: p.name,
+            value: p.price_usd_kg || 0,
+            unit: 'USD/kg',
+            change: p.calculated_weekly_change || 0,
+            range: p.price_range || '0.00 - 0.00'
+          }));
+          setIndicators(mappedIndicators);
         }
 
-        if (!ignore) {
-          if (txResult.data) setTransactions(txResult.data);
+        if (topResult.data) setTopExports(topResult.data);
+        if (dsResult.data) setDailySummary(dsResult.data);
 
-          if (catResult.data && catResult.data.length > 0) {
-            setCatalogProducts(catResult.data);
-            const mappedIndicators = catResult.data.map(p => ({
-              label: p.name,
-              value: p.price_usd_kg || 0,
-              unit: 'USD/kg',
-              change: p.calculated_weekly_change || 0,
-              range: p.price_range || '0.00 - 0.00'
-            }));
-            setIndicators(mappedIndicators);
-          }
-          
-          // Si sectorResult.data es null, usar datos mockeados
-          if (sectorResult.data) {
-            setSectorData({
-              totalUsdBn: sectorResult.data.total_exports_usd_bn,
-              growth: sectorResult.data.growth_yoy,
-              companies: sectorResult.data.active_companies,
-              topProduct: sectorResult.data.top_product,
-              topProductGrowth: sectorResult.data.top_product_growth,
-              topProductUsd: sectorResult.data.top_product_volume,
-              topCompanies: sectorResult.data.top_companies,
-              ancashPartnerships: sectorResult.data.ancash_partnerships,
-            });
-          } else {
-            setSectorData(SECTOR_2026.q1);
-          }
-          
-          setLoading(false);
-        }
-      } catch (error) {
-        if (!ignore) {
-          console.error('Error loading data from Supabase:', error);
-          // Usar datos mockeados completos como respaldo
+        if (sectorResult.data) {
+          setSectorData({
+            totalUsdBn: sectorResult.data.total_exports_usd_bn,
+            growth: sectorResult.data.growth_yoy,
+            companies: sectorResult.data.active_companies,
+            topProduct: sectorResult.data.top_product,
+            topProductGrowth: sectorResult.data.top_product_growth,
+            topProductUsd: sectorResult.data.top_product_volume,
+            topCompanies: sectorResult.data.top_companies,
+            ancashPartnerships: sectorResult.data.ancash_partnerships,
+          });
+        } else {
           setSectorData(SECTOR_2026.q1);
-          setLoading(false);
         }
+
+        setLoading(false);
       }
     }
 
@@ -253,55 +243,93 @@ export default function QuotesPage() {
     }
   }, [loading, location.hash]);
 
-  const filteredTransactions = useMemo(() => {
+  const getTxYearMonth = (t) => {
+    const y = Number(t.year) || 0;
+    const m = Number(t.month) || 0;
+    if (y > 0 && m > 0) return { year: y, month: m };
+    if (t.month_date) {
+      const raw = String(t.month_date).slice(0, 10);
+      const parts = raw.split('-');
+      if (parts.length >= 2) {
+        return { year: parseInt(parts[0], 10) || 0, month: parseInt(parts[1], 10) || 0 };
+      }
+    }
+    return null;
+  };
+
+  const matchesPeriod = (ym) => {
     const now = new Date();
-    let cutoff;
-    if (period === 'Hoy') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 1); }
-    else if (period === '7 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 7); }
-    else if (period === '30 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 30); }
-    else if (period === 'YTD') cutoff = new Date(now.getFullYear(), 0, 1);
-    else cutoff = new Date(now);
-    return transactions.filter(t => new Date(t.date) >= cutoff);
+    const cy = now.getFullYear();
+    const cm = now.getMonth() + 1;
+    const currentYM = cy * 100 + cm;
+    const txYM = ym.year * 100 + ym.month;
+
+    if (period === 'Todo') return true;
+    if (period === 'YTD') return ym.year === cy;
+    if (period === 'Hoy') return txYM === currentYM;
+    if (period === '7 días') return txYM === currentYM;
+    if (period === '30 días') {
+      const prevMonth = cm === 1 ? 12 : cm - 1;
+      const prevYear = cm === 1 ? cy - 1 : cy;
+      return txYM === currentYM || txYM === (prevYear * 100 + prevMonth);
+    }
+    return true;
+  };
+
+  const filteredTransactions = useMemo(() => {
+    return transactions.filter(t => {
+      const ym = getTxYearMonth(t);
+      return ym && matchesPeriod(ym);
+    });
   }, [transactions, period]);
 
-  const sortedTransactions = useMemo(() => {
-    let sortable = filteredTransactions.filter(t => {
-      if (filters.producer && !(t.producers?.farm_name || '').toLowerCase().includes(filters.producer.toLowerCase())) return false;
-      if (filters.buyer && !(t.buyer_anonymized || '').toLowerCase().includes(filters.buyer.toLowerCase())) return false;
-      if (filters.product && !(t.products?.name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
-      if (filters.dateFrom) {
-        const txDate = new Date(t.date);
-        const from = new Date(filters.dateFrom);
-        from.setHours(0, 0, 0, 0);
-        if (txDate < from) return false;
+  const displayTransactions = useMemo(() => {
+    return transactions.filter(t => {
+      const ym = getTxYearMonth(t);
+      if (!ym) return false;
+
+      if (filters.dateFrom || filters.dateTo) {
+        if (filters.dateFrom) {
+          const fParts = filters.dateFrom.split('-');
+          const fromYM = parseInt(fParts[0], 10) * 100 + parseInt(fParts[1], 10);
+          if (ym.year * 100 + ym.month < fromYM) return false;
+        }
+        if (filters.dateTo) {
+          const tParts = filters.dateTo.split('-');
+          const toYM = parseInt(tParts[0], 10) * 100 + parseInt(tParts[1], 10);
+          if (ym.year * 100 + ym.month > toYM) return false;
+        }
+        return true;
       }
-      if (filters.dateTo) {
-        const txDate = new Date(t.date);
-        const to = new Date(filters.dateTo);
-        to.setHours(23, 59, 59, 999);
-        if (txDate > to) return false;
-      }
+
+      return matchesPeriod(ym);
+    });
+  }, [transactions, period, filters.dateFrom, filters.dateTo]);
+
+  const sortedDisplayTransactions = useMemo(() => {
+    let result = displayTransactions.filter(t => {
+      if (filters.product && !(t.product_name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
       return true;
     });
 
-    sortable.sort((a, b) => {
+    result.sort((a, b) => {
       if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === 'asc' ? -1 : 1;
       if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === 'asc' ? 1 : -1;
       return 0;
     });
-    return sortable;
-  }, [filteredTransactions, sortConfig, filters]);
+    return result;
+  }, [displayTransactions, sortConfig, filters.product]);
 
   const summary = useMemo(() => {
-    const total = sortedTransactions.reduce((s, t) => s + Number(t.total_usd || t.totalUsd || 0), 0);
-    const volume = sortedTransactions.reduce((s, t) => s + Number(t.volume_kg || t.volumeKg || 0), 0);
-    return { total, count: sortedTransactions.length, volume };
-  }, [sortedTransactions]);
+    const total = sortedDisplayTransactions.reduce((s, t) => s + Number(t.total_usd || t.totalUsd || 0), 0);
+    const volume = sortedDisplayTransactions.reduce((s, t) => s + Number(t.volume_kg || t.volumeKg || 0), 0);
+    return { total, count: sortedDisplayTransactions.length, volume };
+  }, [sortedDisplayTransactions]);
 
   const topBuyers = useMemo(() => {
     const map = {};
     filteredTransactions.forEach(t => {
-      const buyerName = t.buyer_anonymized || 'Comprador';
+      const buyerName = t.destination || 'País destino';
       map[buyerName] = (map[buyerName] || 0) + Number(t.total_usd || t.totalUsd || 0);
     });
     return Object.entries(map)
@@ -309,11 +337,6 @@ export default function QuotesPage() {
       .sort((a, b) => b.totalUsd - a.totalUsd)
       .slice(0, 10);
   }, [filteredTransactions]);
-
-  const uniqueProducts = useMemo(() => {
-    if (!catalogProducts) return [];
-    return Array.from(new Set(catalogProducts.map(p => p.name))).filter(Boolean);
-  }, [catalogProducts]);
 
   const uniqueOrigins = useMemo(() => {
     if (!catalogProducts) return [];
@@ -342,8 +365,8 @@ export default function QuotesPage() {
       <div className="container-page py-10 md:py-14">
         <SectionHeader
           eyebrow="Mercado en vivo"
-          title="Cotizaciones y transacciones"
-          subtitle="Precios FOB, indicadores por producto, volumen y compradores internacionales en tiempo real."
+          title="Cotizaciones y exportaciones Áncash"
+          subtitle="Precios FOB, indicadores por producto, volumen y destinos internacionales con datos SUNAT."
         />
 
           {/* Filters bar */}
@@ -394,7 +417,7 @@ export default function QuotesPage() {
                   <FileSpreadsheet className="h-4 w-4 text-success" /> Exportar Excel
                 </button>
                 <div className="border-t border-line my-1" />
-                <p className="px-3 pt-2.5 pb-1 text-2xs uppercase tracking-wider text-ink-soft font-semibold">Transacciones</p>
+                <p className="px-3 pt-2.5 pb-1 text-2xs uppercase tracking-wider text-ink-soft font-semibold">Resumen mensual</p>
                 <button
                   onClick={() => handleExportTransacciones('csv')}
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-primary-50 transition-colors"
@@ -602,11 +625,11 @@ export default function QuotesPage() {
           >
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h2 className="font-display font-bold text-2xl text-ink">Histórico de transacciones 2026</h2>
-                <p className="text-sm text-ink-muted mt-1">Operaciones reales con respaldo SUNAT, MIDAGRI Agromercado y aliados comerciales.</p>
+                <h2 className="font-display font-bold text-2xl text-ink">Resumen mensual de exportaciones</h2>
+                <p className="text-sm text-ink-muted mt-1">Resumen mensual de exportaciones agropecuarias de la Región Áncash con datos agregados SUNAT.</p>
               </div>
               <div className={`flex items-center gap-2 pt-1 shrink-0 transition-colors ${historyOpen ? 'text-primary' : 'text-ink-muted group-hover:text-ink'}`}>
-                <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{historyOpen ? 'Ocultar' : 'Ver transacciones'}</span>
+                <span className="text-sm font-medium whitespace-nowrap bg-white border border-line shadow-soft rounded-md px-2.5 py-1">{historyOpen ? 'Ocultar' : 'Ver resumen mensual'}</span>
                 <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${historyOpen ? 'rotate-180' : ''}`} />
               </div>
             </div>
@@ -628,7 +651,7 @@ export default function QuotesPage() {
             </button>
           </div>
           <div className="card p-4 mb-6">
-            <h3 className="font-display font-medium text-lg text-ink mb-4">Filtrar transacciones históricas</h3>
+            <h3 className="font-display font-medium text-lg text-ink mb-4">Filtrar resumen mensual</h3>
             <div className="flex gap-3 items-center">
               <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
                 <Tag className="h-4 w-4 text-ink-soft shrink-0" />
@@ -638,28 +661,6 @@ export default function QuotesPage() {
                   placeholder="Producto..."
                   value={filters.product}
                   onChange={(e) => setFilters(prev => ({ ...prev, product: e.target.value }))}
-                  className="input py-1.5 text-sm min-w-0 w-full"
-                />
-              </div>
-              <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
-                <Building2 className="h-4 w-4 text-ink-soft shrink-0" />
-                <span className="text-ink-muted whitespace-nowrap">Productor:</span>
-                <input
-                  type="text"
-                  placeholder="Productor..."
-                  value={filters.producer}
-                  onChange={(e) => setFilters(prev => ({ ...prev, producer: e.target.value }))}
-                  className="input py-1.5 text-sm min-w-0 w-full"
-                />
-              </div>
-              <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
-                <Users className="h-4 w-4 text-ink-soft shrink-0" />
-                <span className="text-ink-muted whitespace-nowrap">Comprador:</span>
-                <input
-                  type="text"
-                  placeholder="Comprador..."
-                  value={filters.buyer}
-                  onChange={(e) => setFilters(prev => ({ ...prev, buyer: e.target.value }))}
                   className="input py-1.5 text-sm min-w-0 w-full"
                 />
               </div>
@@ -683,9 +684,9 @@ export default function QuotesPage() {
                   className="input w-auto py-1.5 text-sm shrink-0"
                 />
               </div>
-              {(filters.product || filters.producer || filters.buyer || filters.dateFrom || filters.dateTo) && (
+              {(filters.product || filters.dateFrom || filters.dateTo) && (
                 <button
-                  onClick={() => setFilters({ producer: '', buyer: '', product: '', dateFrom: '', dateTo: '' })}
+                  onClick={() => setFilters({ product: '', dateFrom: '', dateTo: '' })}
                   className="text-ink-muted hover:text-ink text-sm whitespace-nowrap shrink-0"
                 >
                   Limpiar filtros ✕
@@ -701,13 +702,13 @@ export default function QuotesPage() {
                     <th>
                       <button
                         onClick={() => setSortConfig(prev => ({ 
-                          key: 'code', 
-                          direction: prev.key === 'code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                          key: 'display_code', 
+                          direction: prev.key === 'display_code' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
                         Código
-                        {sortConfig.key === 'code' && (
+                        {sortConfig.key === 'display_code' && (
                           sortConfig.direction === 'asc' ? 
                             <ArrowDown className="h-4 w-4" /> : 
                             <ArrowUp className="h-4 w-4" />
@@ -717,13 +718,13 @@ export default function QuotesPage() {
                     <th>
                       <button
                         onClick={() => setSortConfig(prev => ({ 
-                          key: 'date', 
-                          direction: prev.key === 'date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                          key: 'month_date', 
+                          direction: prev.key === 'month_date' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
-                        Fecha
-                        {sortConfig.key === 'date' && (
+                        Mes
+                        {sortConfig.key === 'month_date' && (
                           sortConfig.direction === 'asc' ? 
                             <ArrowDown className="h-4 w-4" /> : 
                             <ArrowUp className="h-4 w-4" />
@@ -733,45 +734,29 @@ export default function QuotesPage() {
                     <th>
                       <button
                         onClick={() => setSortConfig(prev => ({ 
-                          key: 'producers.farm_name', 
-                          direction: prev.key === 'producers.farm_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                        }))}
-                        className="flex items-center gap-1 w-full text-left"
-                      >
-                        Productor / Asociación
-                        {sortConfig.key === 'producers.farm_name' && (
-                          sortConfig.direction === 'asc' ? 
-                            <ArrowDown className="h-4 w-4" /> : 
-                            <ArrowUp className="h-4 w-4" />
-                        )}
-                      </button>
-                    </th>
-                    <th>
-                      <button
-                        onClick={() => setSortConfig(prev => ({ 
-                          key: 'buyer_anonymized', 
-                          direction: prev.key === 'buyer_anonymized' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
-                        }))}
-                        className="flex items-center gap-1 w-full text-left"
-                      >
-                        Comprador
-                        {sortConfig.key === 'buyer_anonymized' && (
-                          sortConfig.direction === 'asc' ? 
-                            <ArrowDown className="h-4 w-4" /> : 
-                            <ArrowUp className="h-4 w-4" />
-                        )}
-                      </button>
-                    </th>
-                    <th>
-                      <button
-                        onClick={() => setSortConfig(prev => ({ 
-                          key: 'products.name', 
-                          direction: prev.key === 'products.name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                          key: 'product_name', 
+                          direction: prev.key === 'product_name' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
                         }))}
                         className="flex items-center gap-1 w-full text-left"
                       >
                         Producto
-                        {sortConfig.key === 'products.name' && (
+                        {sortConfig.key === 'product_name' && (
+                          sortConfig.direction === 'asc' ? 
+                            <ArrowDown className="h-4 w-4" /> : 
+                            <ArrowUp className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        onClick={() => setSortConfig(prev => ({ 
+                          key: 'destination', 
+                          direction: prev.key === 'destination' ? (prev.direction === 'asc' ? 'desc' : 'asc') : 'asc'
+                        }))}
+                        className="flex items-center gap-1 w-full text-left"
+                      >
+                        País destino
+                        {sortConfig.key === 'destination' && (
                           sortConfig.direction === 'asc' ? 
                             <ArrowDown className="h-4 w-4" /> : 
                             <ArrowUp className="h-4 w-4" />
@@ -786,7 +771,7 @@ export default function QuotesPage() {
                         }))}
                         className="flex items-center gap-1 w-full text-right"
                       >
-                        Volumen
+                        Volumen (kg)
                         {sortConfig.key === 'volume_kg' && (
                           sortConfig.direction === 'asc' ? 
                             <ArrowDown className="h-4 w-4" /> : 
@@ -802,7 +787,7 @@ export default function QuotesPage() {
                         }))}
                         className="flex items-center gap-1 w-full text-right"
                       >
-                        Precio ({currency}/kg)
+                        Precio prom. ({currency}/kg)
                         {sortConfig.key === 'price_usd_kg' && (
                           sortConfig.direction === 'asc' ? 
                             <ArrowDown className="h-4 w-4" /> : 
@@ -818,7 +803,7 @@ export default function QuotesPage() {
                         }))}
                         className="flex items-center gap-1 w-full text-right"
                       >
-                        Monto ({currency})
+                        Valor FOB ({currency})
                         {sortConfig.key === 'total_usd' && (
                           sortConfig.direction === 'asc' ? 
                             <ArrowDown className="h-4 w-4" /> : 
@@ -829,17 +814,12 @@ export default function QuotesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedTransactions.map((t) => (
-                    <tr key={t.id}>
-                      <td className="font-mono text-xs text-ink-soft">{t.code}</td>
-                      <td className="font-mono text-xs">{formatDate(t.date)}</td>
-                      <td className="text-ink">
-                        <Link to={`/producers/${t.producer_id}`} className="hover:text-primary">
-                          {t.producers?.farm_name}
-                        </Link>
-                      </td>
-                      <td className="text-ink">{t.buyer_anonymized}</td>
-                      <td className="text-ink-muted">{t.products?.name}</td>
+                  {sortedDisplayTransactions.map((t, idx) => (
+                    <tr key={`${t.display_code}-${idx}`}>
+                      <td className="font-mono text-xs text-ink-soft">{t.display_code}</td>
+                      <td className="font-mono text-xs">{new Date(t.year, t.month - 1).toLocaleDateString('es-PE', { year: 'numeric', month: 'short' })}</td>
+                      <td className="text-ink-muted">{t.product_name}</td>
+                      <td className="text-ink">{t.destination}</td>
                       <td className="font-mono text-right">{formatNumber(t.volume_kg)} kg</td>
                       <td className="font-mono text-right">{formatPrice(t.price_usd_kg, currency)}<span className="text-ink-soft text-xs">/kg</span></td>
                       <td className="font-mono text-right font-semibold">{formatPrice(t.total_usd, currency)}</td>
@@ -848,7 +828,7 @@ export default function QuotesPage() {
                 </tbody>
                 <tfoot>
                   <tr className="bg-stone-50 font-semibold">
-                    <td colSpan={5} className="text-ink">Total</td>
+                    <td colSpan={4} className="text-ink">Total</td>
                     <td className="font-mono">{formatNumber(summary.volume)} kg <span className="text-ink-soft text-xs">({formatNumber(summary.volume / 1000)} t)</span></td>
                     <td></td>
                     <td className="font-mono text-right text-ink">{formatPrice(summary.total, currency)}</td>
@@ -859,7 +839,7 @@ export default function QuotesPage() {
           </div>
           <p className="text-xs text-ink-soft mt-3 flex items-center gap-1.5">
             <Building2 className="h-3 w-3" />
-            Fuentes: SUNAT, MIDAGRI Agromercado, ComexPerú, Terminales Portuarios Euroandinos (TPE) · Puerto Paita.
+            Fuente: SUNAT – Declaraciones Únicas de Exportación (DUA) · Departamento de Áncash. Datos agregados mensuales por partida arancelaria y país destino.
           </p>
           </>)}
         </div>
@@ -888,7 +868,7 @@ export default function QuotesPage() {
             </div>
           </div>
           <div className="card p-6">
-            <h3 className="font-display font-bold text-xl text-ink mb-4">Top compradores 2026 ({currency})</h3>
+            <h3 className="font-display font-bold text-xl text-ink mb-4">Top destinos ({currency})</h3>
             <div className="space-y-3">
               {topBuyers.map((b, i) => (
                 <div key={b.name} className="flex items-center gap-3 pb-3 border-b border-line/70 last:border-0">
@@ -897,7 +877,7 @@ export default function QuotesPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-ink truncate">{b.name}</div>
-                    <div className="text-xs text-ink-soft">Acumulado real · 2026</div>
+                    <div className="text-xs text-ink-soft">Acumulado FOB</div>
                   </div>
                   <span className="font-mono text-sm font-semibold text-ink">{formatPrice(b.totalUsd, currency)}</span>
                 </div>
