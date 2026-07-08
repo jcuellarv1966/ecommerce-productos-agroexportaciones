@@ -229,7 +229,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Provincia de Huarmey · Valles Fortaleza y Huarmey · Áncash',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1726177551991-270f9e79b65e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80',
     description: 'Alianza público-privada liderada por Antamina, la Municipalidad Provincial de Huarmey, SENASA y la Agencia Agraria Huarmey para el desarrollo agroexportador de la provincia. Con 16+ años de trayectoria, el programa brinda asistencia técnica, plantones de alto valor genético, riego tecnificado por goteo y acompañamiento en certificación Global GAP. En 2025 se logró la primera exportación de palta Hass a Europa y Asia desde Huarmey, y en febrero 2026 la primera exportación de mango Kent a Francia, España, Rusía y Países Bajos, beneficiando a 98 familias.',
     objectives: [
       'Fortalecer capacidades técnicas de productores en BPA y manejo fitosanitario',
@@ -254,7 +254,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Nacional con énfasis en Áncash, sierra y selva',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1769660957771-9e4fd5f43971?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=80',
     description: 'Convenio marco firmado el 15 de febrero de 2026 entre la Asociación de Exportadores (ADEX) y Agromercado (MIDAGRI) para incorporar a pequeños agricultores y la agricultura familiar a la cadena agroexportadora, replicando el éxito de la costa peruana en la sierra y la selva. El acuerdo fue suscrito por César Tello Ramírez (presidente de ADEX) y Luis Llanos Cabanillas (jefe de Agromercado).',
     objectives: [
       'Capacitar a organizaciones de productores en comercio exterior y logística',
@@ -277,7 +277,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Provincia del Santa · Valle del Santa · Áncash',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1760108273034-f8f7e2889913?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80',
     description: 'Programa de acompañamiento técnico-comercial de Agromercado (MIDAGRI) a la Asociación de Agricultores Innovadores de Áncash (EDIFLOR), integrada por 13 productores que manejan 12 hectáreas de cultivo en la provincia del Santa. En marzo de 2026, EDIFLOR concretó su primera transacción formal: la venta de 35 toneladas de palta Hass a Peruvian Organic Farms E.I.R.L. por S/ 238,080, respaldada con comprobantes de pago autorizados por SUNAT.',
     objectives: [
       'Formalizar a organizaciones de agricultura familiar con comprobantes SUNAT',
@@ -302,7 +302,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Valle Fortaleza · 13 zonas productoras · Áncash',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1778546978267-b93e8c6ea099?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1519162808019-7de1683fa2ad?auto=format&fit=crop&w=800&q=80',
     description: 'Alianza estratégica entre Antamina y TALSA (Talsa Agroexport) para fortalecer el modelo agroexportador en el Valle Fortaleza. En la campaña 2026, 28 productores pasaron de exportar 24 toneladas a 170 toneladas de palta Hass, con un 92.8% de fruta exportable. El programa abarca 13 zonas productoras desde Hornillos hasta Julquillas, con 29.55 hectáreas cultivadas.',
     objectives: [
       'Escalar producción exportable de 24 t a 170 t en una campaña',
@@ -327,7 +327,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Corea del Sur · Mercados de Asia y Oceanía',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1632913582499-381c7c798787?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80',
     description: 'Alianza entre ADEX y PROMPERÚ para la promoción de la oferta agroexportable peruana en Asia, con participación en Seoul Food & Hotel 2026. La delegación peruana de 11 empresas, bajo la marca Super Foods Peru, presentó frutas congeladas IQF, pulpas, conservas, aceites y granos andinos. Se proyectaron negocios por aproximadamente USD 18.72 millones.',
     objectives: [
       'Posicionar superalimentos peruanos en el mercado coreano',
@@ -352,7 +352,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Nacional · énfasis en Áncash y regiones agroexportadoras',
     year: '2026',
     status: 'En progreso',
-    image_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=800&q=80',
     description: 'Trabajo articulado entre SENASA, MIDAGRI, MINCETUR, PROMPERÚ, ADEX y AGAP para la apertura de nuevos mercados para productos agrícolas peruanos. En 2026 se priorizan las gestiones para el ingreso de palta fresca a Filipinas, uva de mesa a Israel, arándanos a Indonesia, Bolivia y Nueva Zelanda.',
     objectives: [
       'Gestionar apertura de nuevos mercados para productos priorizados',
@@ -375,7 +375,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Europa · Alemania, Francia, Países Bajos, Reino Unido, España',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1519999482648-25049ddd37b1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1560506840-ec148e82a604?auto=format&fit=crop&w=800&q=80',
     description: 'Iniciativa conjunta de la Sociedad de Comercio Exterior del Perú (ComexPerú) y el MIDAGRI para consolidar y expandir la participación de la Palta Hass peruana en el mercado europeo. A través de campañas de marketing directo a consumidores, supermercados y distribuidores, el proyecto resalta las propiedades nutricionales y certificaciones sostenibles.',
     objectives: [
       'Aumentar participación de mercado en Alemania, Francia y Países Bajos',
@@ -398,7 +398,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Asia, Oceanía y mercados estratégicos',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1550828520-4cb496926fc9?auto=format&fit=crop&w=800&q=80',
     description: 'Estrategia articulada entre PROMPERÚ y MINCETUR para fortalecer la presencia de las empresas peruanas en los mercados de Asia y Oceanía. A través de reuniones estratégicas entre los Consejeros Económicos Comerciales de la región y los principales gremios empresariales —ADEX, SNI, AGAP, CCL— se analizaron oportunidades comerciales en Australia, India, Corea del Sur, Japón, China, Hong Kong, Taiwán, EAU y Tailandia.',
     objectives: [
       'Articular oferta exportable peruana con demanda en Asia y Oceanía',
@@ -421,7 +421,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Apertura de nuevos mercados asiáticos',
     year: '2026',
     status: 'En progreso',
-    image_url: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80',
     description: 'Iniciativa conjunta entre la Asociación de Exportadores (ADEX) y el Ministerio de Comercio Exterior y Turismo (MINCETUR) para posicionar la oferta agroexportadora peruana en el mercado asiático, con especial énfasis en superalimentos y frutas frescas originarias de la sierra y costa peruana. El proyecto articula misiones comerciales, inteligencia de mercados y acompañamiento a empresas exportadoras para sortear barreras no arancelarias.',
     objectives: [
       'Apertura de protocolos fitosanitarios para nuevos productos en China y Corea',
@@ -442,7 +442,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Implementación en 5 valles de Áncash',
     year: '2026',
     status: 'Implementación piloto',
-    image_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=800&q=80',
     description: 'Programa de modernización estatal enfocado en la trazabilidad y certificación fitosanitaria digital. El proyecto piloto en Áncash busca reducir los tiempos de emisión de certificados para exportación y aumentar la transparencia en la cadena de frío y empaque de los productos perecibles.',
     objectives: [
       'Digitalización al 100% de la certificación de exportación',
@@ -463,7 +463,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Campañas de posicionamiento en Europa',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1519999482648-25049ddd37b1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1560506840-ec148e82a604?auto=format&fit=crop&w=800&q=80',
     description: 'Alianza estratégica orientada a consolidar el posicionamiento de la Palta Hass peruana en Europa. A través de campañas de marketing directo a consumidores, supermercados y distribuidores, el proyecto resalta las propiedades nutricionales, la calidad y las certificaciones sostenibles de las paltas de valles andinos.',
     objectives: [
       'Aumento de participación de mercado en Alemania y Francia',

@@ -36,7 +36,7 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Exportación mango Kent 2026", "value": "200 t"},
     {"label": "Mercados destino", "value": "Europa y Asia"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1592982537447-6f2334208fb6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80',
   'Activo'
 ),
 
@@ -61,7 +61,7 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Agroexportaciones 2025", "value": "USD 14,578 M"},
     {"label": "Cobertura costa 2025", "value": "77% del total"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1559136555-9303baea8ebd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=80',
   'Activo'
 ),
 
@@ -88,7 +88,7 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Proyección Macfrut 2026", "value": "USD 1.90 M"},
     {"label": "Reuniones comerciales", "value": "21"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1464226184884-fa280b87c399?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80',
   'Activo'
 ),
 
@@ -115,7 +115,7 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Zonas productoras", "value": "13"},
     {"label": "Mercados destino", "value": "Europa y Asia"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1519162808019-7de1683fa2ad?auto=format&fit=crop&w=800&q=80',
   'Activo'
 ),
 
@@ -142,7 +142,7 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Crecimiento agro a Corea", "value": "+56.14%"},
     {"label": "Feria", "value": "Seoul Food 2026"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80',
   'Activo'
 ),
 
@@ -168,7 +168,7 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Arándanos — Indonesia/NZ", "value": "En gestión"},
     {"label": "Uva — Israel", "value": "En gestión"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=800&q=80',
   'En progreso'
 ),
 
@@ -194,7 +194,7 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Mercados objetivo", "value": "Alemania, Francia, Países Bajos, UK"},
     {"label": "Inversión conjunta", "value": "USD 2.5 M"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1519999482648-25049ddd37b1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1560506840-ec148e82a604?auto=format&fit=crop&w=800&q=80',
   'Activo'
 ),
 
@@ -220,6 +220,6 @@ INSERT INTO sector_partnerships (name, project, scope, year, is_active, slug, de
     {"label": "Países priorizados Asia", "value": "9"},
     {"label": "Crecimiento agro a Corea", "value": "+56%"}
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1550828520-4cb496926fc9?auto=format&fit=crop&w=800&q=80',
   'Activo'
 );
