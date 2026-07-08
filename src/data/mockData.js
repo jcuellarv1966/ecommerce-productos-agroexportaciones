@@ -1069,6 +1069,14 @@ export const SECTOR_2026 = {
     topProductUsd: 744,
     topProductGrowth: 15,
   },
+  q2: {
+    totalUsdBn: 2.34,
+    growth: 2.5,
+    companies: 1800,
+    topProduct: 'Palta Hass',
+    topProductUsd: 800,
+    topProductGrowth: 12,
+  },
   topCompanies: [
     { rank: 1, name: 'Los Olivos de Villacurí', volume: 96.4, growth: 36.6, products: 'Uvas, arándanos' },
     { rank: 2, name: 'Camposol', volume: 87.8, growth: 4.0, products: 'Arándanos, mangos' },
@@ -1079,10 +1087,14 @@ export const SECTOR_2026 = {
     { rank: 7, name: 'Sociedad Agrícola Drokasa', volume: 38.3, growth: 6.0, products: 'Espárragos, paltas' },
   ],
   ancashPartnerships: [
-    { name: 'Antamina', project: 'Cadenas de valor de palta y melocotón', scope: 'PURIFOR + Huarmey', year: 2026 },
-    { name: 'Cedepas Norte · CITE', project: 'Aceite artesanal de palta Hass', scope: 'XIII Festival de la Palta', year: 2026 },
-    { name: 'Agromercado MIDAGRI', project: 'Articulación comercial productor · empresa', scope: '18 transacciones formales Áncash', year: 2026 },
-    { name: 'ADEX · Agromercado', project: 'Macfrut Italia 2026', scope: 'Pabellón Áncash', year: 2026 },
+    { name: 'Antamina', slug: 'antamina-huarmey', project: 'Cadenas de valor de palta y mango en Huarmey', scope: 'Provincia de Huarmey · Áncash', year: 2026, status: 'Activo', image_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+    { name: 'ADEX · Agromercado MIDAGRI', slug: 'adex-agromercado-midagri', project: 'Incorporación de pequeños productores a la cadena agroexportadora', scope: 'Nacional con énfasis en Áncash', year: 2026, status: 'Activo', image_url: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+    { name: 'Agromercado MIDAGRI', slug: 'agromercado-ediflor', project: 'Articulación comercial y formalización de productores', scope: 'Provincia del Santa · Áncash', year: 2026, status: 'Activo', image_url: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+    { name: 'Antamina · TALSA', slug: 'antamina-talsa-valle-fortaleza', project: 'Récord de exportación de palta Hass · Valle Fortaleza', scope: 'Valle Fortaleza · Áncash', year: 2026, status: 'Activo', image_url: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+    { name: 'ADEX · PROMPERÚ', slug: 'adex-promperu-seoul-food-2026', project: 'Promoción de superalimentos peruanos en Asia · Seoul Food 2026', scope: 'Corea del Sur · Asia', year: 2026, status: 'Activo', image_url: 'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+    { name: 'SENASA · MIDAGRI', slug: 'senasa-midagri-accesos', project: 'Plan de Acceso a Mercados Internacionales y certificación fitosanitaria', scope: 'Nacional · Áncash', year: 2026, status: 'En progreso', image_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+    { name: 'ComexPerú · MIDAGRI', slug: 'comexperu-midagri-palta-europa', project: 'Posicionamiento de la Palta Hass peruana en el mercado europeo', scope: 'Europa', year: 2026, status: 'Activo', image_url: 'https://images.unsplash.com/photo-1519999482648-25049ddd37b1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+    { name: 'PROMPERÚ · MINCETUR', slug: 'promperu-mincetur-promo-asia-oceania', project: 'Promo Asia y Oceanía · articulación con gremios', scope: 'Asia, Oceanía', year: 2026, status: 'Activo', image_url: 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
   ],
   regulatory: {
     phh: '773 mil t (campaña 2026, +7% vs 2025)',

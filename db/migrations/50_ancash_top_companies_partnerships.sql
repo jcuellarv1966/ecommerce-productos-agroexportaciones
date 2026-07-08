@@ -34,9 +34,11 @@ CREATE TABLE IF NOT EXISTS public.sector_partnerships (
 ALTER TABLE public.sector_top_companies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sector_partnerships ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Public read access for sector_top_companies" ON public.sector_top_companies;
 CREATE POLICY "Public read access for sector_top_companies" ON public.sector_top_companies
   FOR SELECT USING (is_active = true);
 
+DROP POLICY IF EXISTS "Public read access for sector_partnerships" ON public.sector_partnerships;
 CREATE POLICY "Public read access for sector_partnerships" ON public.sector_partnerships
   FOR SELECT USING (is_active = true);
 

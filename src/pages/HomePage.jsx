@@ -61,7 +61,20 @@ export default function HomePage() {
   useEffect(() => {
     const shouldScrollToCooperatives = location.state?.scrollTo === 'cooperatives';
     const shouldScrollToDestacados = location.state?.scrollTo === 'before-destacados';
-    if (shouldScrollToCooperatives || shouldScrollToDestacados) window.history.replaceState({}, document.title);
+    const shouldScrollToDashboard = location.state?.scrollTo === 'dashboard-ancash';
+    if (shouldScrollToCooperatives || shouldScrollToDestacados || shouldScrollToDashboard) window.history.replaceState({}, document.title);
+
+    const scrollToDashboard = () => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById('dashboard-ancash');
+        if (el) {
+          const navbar = document.querySelector('header.sticky');
+          const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 80;
+          const y = el.getBoundingClientRect().top + window.scrollY - navbarHeight - 16;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      });
+    };
 
     if (dataLoaded.current) {
       if (shouldScrollToCooperatives) {
@@ -75,6 +88,9 @@ export default function HomePage() {
           const el = document.getElementById('before-destacados');
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
+      }
+      if (shouldScrollToDashboard) {
+        scrollToDashboard();
       }
       return;
     }
@@ -396,6 +412,7 @@ export default function HomePage() {
             .from('sector_highlights')
             .select('*')
             .eq('is_active', true)
+            .not('value', 'is', null)
             .order('year', { ascending: false })
             .limit(1)
             .single();
@@ -552,6 +569,9 @@ export default function HomePage() {
             const el = document.getElementById('before-destacados');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
+        }
+        if (shouldScrollToDashboard) {
+          scrollToDashboard();
         }
       }
     };
@@ -1027,7 +1047,7 @@ export default function HomePage() {
       </section>
 
       {/* Dashboard Intelligence */}
-      <section className="py-8 md:py-12 bg-gradient-to-br from-primary-50/50 to-secondary-50/30">
+      <section id="dashboard-ancash" className="py-8 md:py-12 bg-gradient-to-br from-primary-50/50 to-secondary-50/30">
         <div className="container-page">
           <SectionHeader
             eyebrow="Inteligencia comercial"

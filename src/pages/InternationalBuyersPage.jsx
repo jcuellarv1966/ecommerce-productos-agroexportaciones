@@ -1,9 +1,11 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, MapPin, Package, Building2, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, MapPin, Package, Building2, X, ArrowLeft } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import { getInternationalBuyers } from '../backend/dashboardService';
 
 export default function InternationalBuyersPage() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [buyers, setBuyers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -45,6 +47,9 @@ export default function InternationalBuyersPage() {
   return (
     <div className="bg-cream animate-fade-in">
       <div className="container-page py-10 md:py-14">
+        <button onClick={() => navigate('/', { state: { scrollTo: 'dashboard-ancash' } })} className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-primary mb-6">
+          <ArrowLeft className="h-4 w-4" /> Volver
+        </button>
         <SectionHeader
           eyebrow="Compradores"
           title="Directorio de compradores internacionales"

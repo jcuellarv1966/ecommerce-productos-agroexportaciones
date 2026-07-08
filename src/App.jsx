@@ -8,6 +8,7 @@ import ProducerDetailPage from './pages/ProducerDetailPage';
 import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import QuotesPage from './pages/QuotesPage';
+import AlianzaDetailPage from './pages/AlianzaDetailPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import LoginPage from './pages/LoginPage';
@@ -35,6 +36,7 @@ function App() {
           <Route path="news" element={<NewsPage />} />
           <Route path="news/:slug" element={<NewsDetailPage />} />
           <Route path="quotes" element={<QuotesPage />} />
+          <Route path="alianzas/:slug" element={<AlianzaDetailPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="team/:slug" element={<TeamMemberDetailPage />} />
           <Route path="documents/:id" element={<DocumentDetailPage />} />

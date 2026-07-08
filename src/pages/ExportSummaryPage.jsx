@@ -1,22 +1,39 @@
 import { useState, useEffect } from 'react';
-import { MapPin, Package, Users, Globe, Award, TrendingUp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { MapPin, Package, Users, Globe, Award, TrendingUp, ArrowLeft } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
-import { getAncashExportSummary } from '../backend/dashboardService';
+import { getAncashExportSummary, getExportProductTotal, getExportCertificationTotal, getExportDestinationTotal } from '../backend/dashboardService';
 import { ZONE_LABELS } from '../data/mockData';
 import { formatNumber } from '../utils/format';
 
 export default function ExportSummaryPage() {
+  const navigate = useNavigate();
   const [zones, setZones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const [productTotal, setProductTotal] = useState(0);
+  const [certificationTotal, setCertificationTotal] = useState(0);
+  const [destinationTotal, setDestinationTotal] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const { data, error } = await getAncashExportSummary();
-        if (error) throw error;
-        setZones(data || []);
+        const [summary, prodTotal, certTotal, destTotal] = await Promise.all([
+          getAncashExportSummary(),
+          getExportProductTotal(),
+          getExportCertificationTotal(),
+          getExportDestinationTotal(),
+        ]);
+        if (summary.error) throw summary.error;
+        if (prodTotal.error) throw prodTotal.error;
+        if (certTotal.error) throw certTotal.error;
+        if (destTotal.error) throw destTotal.error;
+        setZones(summary.data || []);
+        setProductTotal(prodTotal.count);
+        setCertificationTotal(certTotal.count);
+        setDestinationTotal(destTotal.count);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -28,14 +45,17 @@ export default function ExportSummaryPage() {
 
   const totals = zones.reduce((acc, z) => ({
     producers: acc.producers + (Number(z.producer_count) || 0),
-    products: acc.products + (Number(z.product_count) || 0),
-    certifications: acc.certifications + (Number(z.certification_count) || 0),
-    destinations: acc.destinations + (Number(z.destination_count) || 0),
+    products: productTotal,
+    certifications: certificationTotal,
+    destinations: destinationTotal,
   }), { producers: 0, products: 0, certifications: 0, destinations: 0 });
 
   return (
     <div className="bg-cream animate-fade-in">
       <div className="container-page py-10 md:py-14">
+        <button onClick={() => navigate('/', { state: { scrollTo: 'dashboard-ancash' } })} className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-primary mb-6">
+          <ArrowLeft className="h-4 w-4" /> Volver
+        </button>
         <SectionHeader
           eyebrow="Resumen exportador"
           title="Resumen exportador de Áncash por zona"

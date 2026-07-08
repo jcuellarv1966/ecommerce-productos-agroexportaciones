@@ -12,7 +12,7 @@ const NAV = [
     children: [
       { label: 'Cotizaciones en vivo', to: '/quotes#cotizaciones', desc: 'Precios FOB actualizados por producto' },
       { label: 'Resumenes Consolidados', to: '/quotes#indicadores', desc: 'Tendencia, máx, mín, volumen' },
-      { label: 'Histórico de transacciones', to: '/quotes#historico', desc: 'Últimas operaciones cerradas' },
+      { label: 'Resumen Mensual de Exportaciones', to: '/quotes#historico', desc: 'Últimas operaciones cerradas' },
       { label: 'Resumen exportador por zona', to: '/resumen-exportador', desc: 'Métrica agregada por valle de Áncash' },
     ],
   },

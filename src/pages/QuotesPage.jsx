@@ -4,6 +4,7 @@ import {
   ArrowUp, ArrowDown, Activity, Calendar, ChevronDown, ChevronRight,
   Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp, FileText, Tag
 } from 'lucide-react';
+import SafeImage from '../components/SafeImage';
 import SectionHeader from '../components/SectionHeader';
 import IndicatorCard from '../components/IndicatorCard';
 import MarketTable from '../components/MarketTable';
@@ -62,7 +63,7 @@ export default function QuotesPage() {
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const exportBtnRef = useRef(null);
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
-  const [filters, setFilters] = useState({ product: '', dateFrom: '', dateTo: '' });
+  const [filters, setFilters] = useState({ product: '', destination: '', dateFrom: '', dateTo: '' });
   const [catalogOriginFilter, setCatalogOriginFilter] = useState('');
   const [catalogProductFilter, setCatalogProductFilter] = useState('');
   const [indicatorProductFilter, setIndicatorProductFilter] = useState('');
@@ -139,7 +140,7 @@ export default function QuotesPage() {
       };
 
       const fetchSectorKPI = async () => {
-        try { return await getSectorKPI('Q1', new Date().getFullYear()); }
+        try { return await getSectorKPI('Q2', new Date().getFullYear()); }
         catch (err) {
           console.warn('Sector KPI failed, usando mock:', err);
           return { data: null, error: null };
@@ -196,7 +197,7 @@ export default function QuotesPage() {
             ancashPartnerships: sectorResult.data.ancash_partnerships,
           });
         } else {
-          setSectorData(SECTOR_2026.q1);
+          setSectorData(SECTOR_2026.q2);
         }
 
         setLoading(false);
@@ -309,6 +310,7 @@ export default function QuotesPage() {
   const sortedDisplayTransactions = useMemo(() => {
     let result = displayTransactions.filter(t => {
       if (filters.product && !(t.product_name || '').toLowerCase().includes(filters.product.toLowerCase())) return false;
+      if (filters.destination && !(t.destination || '').toLowerCase().includes(filters.destination.toLowerCase())) return false;
       return true;
     });
 
@@ -318,7 +320,7 @@ export default function QuotesPage() {
       return 0;
     });
     return result;
-  }, [displayTransactions, sortConfig, filters.product]);
+  }, [displayTransactions, sortConfig, filters.product, filters.destination]);
 
   const summary = useMemo(() => {
     const total = sortedDisplayTransactions.reduce((s, t) => s + Number(t.total_usd || t.totalUsd || 0), 0);
@@ -664,6 +666,17 @@ export default function QuotesPage() {
                   className="input py-1.5 text-sm min-w-0 w-full"
                 />
               </div>
+              <div className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+                <Globe2 className="h-4 w-4 text-ink-soft shrink-0" />
+                <span className="text-ink-muted whitespace-nowrap">Destino:</span>
+                <input
+                  type="text"
+                  placeholder="País..."
+                  value={filters.destination}
+                  onChange={(e) => setFilters(prev => ({ ...prev, destination: e.target.value }))}
+                  className="input py-1.5 text-sm min-w-0 w-full"
+                />
+              </div>
               <div className="flex items-center gap-1.5 text-sm shrink-0">
                 <Calendar className="h-4 w-4 text-ink-soft shrink-0" />
                 <span className="text-ink-muted whitespace-nowrap">Desde:</span>
@@ -684,9 +697,9 @@ export default function QuotesPage() {
                   className="input w-auto py-1.5 text-sm shrink-0"
                 />
               </div>
-              {(filters.product || filters.dateFrom || filters.dateTo) && (
+              {(filters.product || filters.destination || filters.dateFrom || filters.dateTo) && (
                 <button
-                  onClick={() => setFilters({ product: '', dateFrom: '', dateTo: '' })}
+                  onClick={() => setFilters({ product: '', destination: '', dateFrom: '', dateTo: '' })}
                   className="text-ink-muted hover:text-ink text-sm whitespace-nowrap shrink-0"
                 >
                   Limpiar filtros ✕
@@ -886,32 +899,32 @@ export default function QuotesPage() {
           </div>
         </div>
 
-        {/* Q1 2026 sector data */}
+        {/* Q2 2026 sector data */}
         <div className="mt-12">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-display font-bold text-2xl text-ink">Sector agroexportador · Q1 2026</h2>
-              <p className="text-sm text-ink-muted mt-1">Cifras consolidadas a febrero 2026 · ADEX / ComexPerú / SUNAT</p>
+              <h2 className="font-display font-bold text-2xl text-ink">Sector agroexportador · Q2 2026</h2>
+              <p className="text-sm text-ink-muted mt-1">Cifras consolidadas a junio 2026 · ADEX / ComexPerú / SUNAT</p>
             </div>
             <span className="badge-primary inline-flex items-center gap-1.5">
-              <TrendingUp className="h-3 w-3" /> +{sectorData?.growth || SECTOR_2026.q1.growth}% YoY
+              <TrendingUp className="h-3 w-3" /> +{sectorData?.growth || SECTOR_2026.q2.growth}% YoY
             </span>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Total FOB</div>
-              <div className="font-display font-bold text-2xl text-ink mt-1">USD {sectorData?.totalUsdBn || SECTOR_2026.q1.totalUsdBn} B</div>
-              <div className="text-xs text-success font-semibold mt-1">+{sectorData?.growth || SECTOR_2026.q1.growth}% vs Q1 2025</div>
+              <div className="font-display font-bold text-2xl text-ink mt-1">USD {sectorData?.totalUsdBn || SECTOR_2026.q2.totalUsdBn} B</div>
+              <div className="text-xs text-success font-semibold mt-1">+{sectorData?.growth || SECTOR_2026.q2.growth}% vs Q2 2025</div>
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Empresas activas</div>
-              <div className="font-display font-bold text-2xl text-ink mt-1">{formatNumber(sectorData?.companies || SECTOR_2026.q1.companies)}</div>
+              <div className="font-display font-bold text-2xl text-ink mt-1">{formatNumber(sectorData?.companies || SECTOR_2026.q2.companies)}</div>
               <div className="text-xs text-ink-soft mt-1">Perú exportador</div>
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Producto top</div>
-              <div className="font-display font-bold text-2xl text-ink mt-1">{sectorData?.topProduct || SECTOR_2026.q1.topProduct}</div>
-              <div className="text-xs text-success font-semibold mt-1">+{sectorData?.topProductGrowth || SECTOR_2026.q1.topProductGrowth}% · USD {sectorData?.topProductUsd || SECTOR_2026.q1.topProductUsd} M</div>
+              <div className="font-display font-bold text-2xl text-ink mt-1">{sectorData?.topProduct || SECTOR_2026.q2.topProduct}</div>
+              <div className="text-xs text-success font-semibold mt-1">+{sectorData?.topProductGrowth || SECTOR_2026.q2.topProductGrowth}% · USD {sectorData?.topProductUsd || SECTOR_2026.q2.topProductUsd} M</div>
             </div>
             <div className="card p-5">
               <div className="text-2xs uppercase tracking-wider text-ink-soft">Top destino</div>
@@ -923,8 +936,8 @@ export default function QuotesPage() {
           {/* Tabla top empresas */}
           <div className="card-flat overflow-hidden">
             <div className="px-4 py-3 border-b border-line bg-stone-50/40 flex items-center justify-between">
-              <span className="text-sm font-medium text-ink">Top 7 empresas agroexportadoras · Q1 2026</span>
-              <span className="text-xs text-ink-soft">Millones USD FOB · enero-febrero</span>
+              <span className="text-sm font-medium text-ink">Top 7 empresas agroexportadoras · Q2 2026</span>
+              <span className="text-xs text-ink-soft">Millones USD FOB · abril-junio</span>
             </div>
             <div className="overflow-x-auto">
               <table className="data-table min-w-[700px]">
@@ -957,28 +970,37 @@ export default function QuotesPage() {
         </div>
 
         {/* Alianzas Ancash */}
-        <div className="mt-12">
+        <div id="alianzas" className="mt-12">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-display font-bold text-2xl text-ink">Alianzas comerciales en Áncash</h2>
               <p className="text-sm text-ink-muted mt-1">Cooperación público-privada y cooperación internacional · 2026</p>
             </div>
             <span className="badge-secondary inline-flex items-center gap-1.5">
-              <Users className="h-3 w-3" /> 4 articulaciones
+              <Users className="h-3 w-3" /> {(sectorData?.ancashPartnerships || SECTOR_2026.ancashPartnerships).length} articulaciones
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {(sectorData?.ancashPartnerships || SECTOR_2026.ancashPartnerships).map((p, i) => (
-              <div key={i} className="card p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-2xs uppercase tracking-wider text-primary font-semibold">{p.name}</div>
-                    <h3 className="font-display font-bold text-lg text-ink mt-1">{p.project}</h3>
-                    <p className="text-sm text-ink-muted mt-2">{p.scope}</p>
+            {(sectorData?.ancashPartnerships?.length ? sectorData.ancashPartnerships : SECTOR_2026.ancashPartnerships).map((p, i) => (
+              <Link key={i} to={`/alianzas/${p.slug}`} className="card p-0 block hover:shadow-md transition-shadow cursor-pointer group overflow-hidden">
+                {p.image_url && (
+                  <div className="aspect-[3/1] overflow-hidden bg-stone-100">
+                    <SafeImage
+                      src={p.image_url}
+                      alt={p.project}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
-                  <span className="badge-neutral">{p.year}</span>
+                )}
+                <div className="p-5 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-2xs uppercase tracking-wider text-primary font-semibold group-hover:text-primary-600 transition-colors">{p.name}</div>
+                    <h3 className="font-display font-bold text-lg text-ink mt-1 group-hover:text-primary transition-colors line-clamp-2">{p.project}</h3>
+                    <p className="text-sm text-ink-muted mt-2 line-clamp-2">{p.scope}</p>
+                  </div>
+                  <span className="badge-neutral shrink-0">{p.year}</span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

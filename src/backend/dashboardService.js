@@ -25,3 +25,27 @@ export const getAncashExportSummary = async () => {
     .order('zone');
   return { data, error };
 };
+
+export const getExportProductTotal = async () => {
+  const { count, error } = await supabase
+    .from('products')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_active', true);
+  return { count: count || 0, error };
+};
+
+export const getExportCertificationTotal = async () => {
+  const { count, error } = await supabase
+    .from('certifications')
+    .select('id', { count: 'exact', head: true });
+  return { count: count || 0, error };
+};
+
+export const getExportDestinationTotal = async () => {
+  const { data, error } = await supabase
+    .from('producer_destinations')
+    .select('country');
+  if (error) return { count: 0, error };
+  const unique = new Set(data.map(d => d.country));
+  return { count: unique.size, error: null };
+};
