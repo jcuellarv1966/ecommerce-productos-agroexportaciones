@@ -43,12 +43,16 @@ export const submitInquiry = async (inquiryData) => {
  * Obtiene las solicitudes del comprador autenticado.
  */
 export const getMyInquiries = async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { data: null, error: new Error('Usuario no autenticado') };
+
   const { data, error } = await supabase
     .from('inquiries')
     .select(`
       *,
       products ( name, slug )
     `)
+    .eq('buyer_id', user.id)
     .order('created_at', { ascending: false });
 
   return { data, error };

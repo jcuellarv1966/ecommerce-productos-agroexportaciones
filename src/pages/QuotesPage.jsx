@@ -13,7 +13,7 @@ import { exportToCSV, exportToExcel } from '../utils/export';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { SECTOR_2026 } from '../data/mockData';
-import { getSectorKPI, getTopProductsYTD, getDailySummary } from '../backend';
+import { getSectorKPI, getTopProductsYTD, getDailySummary, getAllInquiries, updateInquiryStatus } from '../backend';
 const PERIODS = ['Todo', 'YTD', '30 días', '7 días', 'Hoy'];
 
 const CURRENCIES = [
@@ -197,7 +197,7 @@ export default function QuotesPage() {
             ancashPartnerships: sectorResult.data.ancash_partnerships,
           });
         } else {
-          setSectorData(SECTOR_2026.q2);
+          setSectorData(SECTOR_2026);
         }
 
         setLoading(false);
@@ -209,26 +209,12 @@ export default function QuotesPage() {
   }, []);
 
   useEffect(() => {
-    async function fetchAdminData() {
-      if (profile?.role === 'admin') {
-        try {
-          const { data: inqData, error } = await supabase
-            .from('inquiries')
-            .select(`
-              id, created_at, contact_company, contact_country, quantity_kg, status,
-              products(name)
-            `)
-            .order('created_at', { ascending: false });
-
-          if (!error && inqData) {
-            setAdminInquiries(inqData);
-          }
-        } catch (error) {
-          console.error('Error loading admin inquiries:', error);
-        }
-      }
+    if (profile?.role === 'admin') {
+      getAllInquiries().then(({ data, error }) => {
+        if (!error && data) setAdminInquiries(data);
+        else console.error('Error loading admin inquiries:', error);
+      });
     }
-    fetchAdminData();
   }, [profile]);
 
   useEffect(() => {
@@ -1079,7 +1065,7 @@ export default function QuotesPage() {
                           <td className="font-mono text-xs">{formatDate(inq.created_at)}</td>
                           <td className="font-medium text-ink">{inq.contact_company || 'N/A'}</td>
                           <td className="text-ink-muted">{inq.contact_country || 'N/A'}</td>
-                          <td className="text-ink-muted">{inq.products?.name || 'N/A'}</td>
+                          <td className="text-ink-muted">{inq.products?.name || inq.product_name || 'N/A'}</td>
                           <td className="font-mono">{formatNumber(inq.quantity_kg)} kg</td>
                           <td>
                             <span className={`px-2 py-1 rounded text-xs font-medium ${
@@ -1091,8 +1077,46 @@ export default function QuotesPage() {
                               {inq.status}
                             </span>
                           </td>
-                          <td className="text-right">
-                            <button className="text-primary hover:text-primary-dark text-sm font-medium">Ver Detalle</button>
+                          <td className="text-right space-x-2">
+                            {inq.status === 'pending' && (
+                              <button
+                                onClick={async () => {
+                                  await updateInquiryStatus(inq.id, { status: 'quoted' });
+                                  setAdminInquiries(prev => prev.map(i =>
+                                    i.id === inq.id ? { ...i, status: 'quoted' } : i
+                                  ));
+                                }}
+                                className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition-colors"
+                              >
+                                Cotizar
+                              </button>
+                            )}
+                            {inq.status === 'quoted' && (
+                              <button
+                                onClick={async () => {
+                                  await updateInquiryStatus(inq.id, { status: 'closed' });
+                                  setAdminInquiries(prev => prev.map(i =>
+                                    i.id === inq.id ? { ...i, status: 'closed' } : i
+                                  ));
+                                }}
+                                className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 transition-colors"
+                              >
+                                Cerrar
+                              </button>
+                            )}
+                            {(inq.status === 'pending' || inq.status === 'quoted') && (
+                              <button
+                                onClick={async () => {
+                                  await updateInquiryStatus(inq.id, { status: 'rejected' });
+                                  setAdminInquiries(prev => prev.map(i =>
+                                    i.id === inq.id ? { ...i, status: 'rejected' } : i
+                                  ));
+                                }}
+                                className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200 transition-colors"
+                              >
+                                Rechazar
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))
