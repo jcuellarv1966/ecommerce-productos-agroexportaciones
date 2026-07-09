@@ -427,7 +427,7 @@ export const categoriesService = {
 // ============================================================
 export const dashboardService = {
   getStats: async () => {
-    const [products, producers, inquiries, profiles, teamMembers, events, news, certifications, documents] = await Promise.all([
+    const [products, producers, inquiries, profiles, teamMembers, events, news, certifications, documents, partnerships] = await Promise.all([
       countRows('products'),
       countRows('producers'),
       countRows('inquiries'),
@@ -437,6 +437,7 @@ export const dashboardService = {
       countRows('news'),
       countRows('certifications'),
       countRows('documents'),
+      countRows('sector_partnerships'),
     ]);
     return {
       products: products.count,
@@ -448,7 +449,23 @@ export const dashboardService = {
       news: news.count,
       certifications: certifications.count,
       documents: documents.count,
+      partnerships: partnerships.count,
     };
+  },
+
+  getRecentPartnerships: async () => {
+    const { data, error } = await supabase
+      .from('sector_partnerships')
+      .select('id, name, slug, project, scope, year, status, image_url, description')
+      .eq('is_active', true)
+      .not('slug', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(6);
+    if (error) {
+      console.error('[getRecentPartnerships]', error.message);
+      return [];
+    }
+    return data || [];
   },
 
   getRecentInquiries: async () => {
@@ -536,4 +553,20 @@ export const dashboardService = {
       }
     }));
   },
+};
+
+// ============================================================
+// Partnerships (sector_partnerships)
+// ============================================================
+export const partnershipsService = {
+  getAll: () => fetchAll('sector_partnerships', {
+    select: 'id, name, slug, project, scope, year, status, description, objectives, impact_metrics, image_url, is_active, created_at',
+    orderBy: 'created_at',
+    ascending: false,
+  }),
+  getById: (id) => fetchById('sector_partnerships', id),
+  create: (data) => createRow('sector_partnerships', data),
+  update: (id, data) => updateRow('sector_partnerships', id, data),
+  delete: (id) => deleteRow('sector_partnerships', id),
+  count: () => countRows('sector_partnerships'),
 };

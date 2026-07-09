@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen, Search, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen, Search, ChevronDown, ChevronUp, RotateCcw, Handshake } from 'lucide-react';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
 
@@ -39,10 +39,11 @@ function SortIcon({ active, dir }) {
 }
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0, certifications: 0, documents: 0 });
+  const [stats, setStats] = useState({ products: 0, producers: 0, inquiries: 0, profiles: 0, team: 0, events: 0, news: 0, certifications: 0, documents: 0, partnerships: 0 });
   const [recentInquiries, setRecentInquiries] = useState([]);
   const [weeklyQuotes, setWeeklyQuotes] = useState([]);
   const [recentNews, setRecentNews] = useState([]);
+  const [recentPartnerships, setRecentPartnerships] = useState([]);
   const [loading, setLoading] = useState(true);
   // Search / Filter / Sort state for weekly quotes
   const [quoteSearch, setQuoteSearch] = useState('');
@@ -52,16 +53,18 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function load() {
-      const [s, recent, quotes, news] = await Promise.all([
+      const [s, recent, quotes, news, partnerships] = await Promise.all([
         dashboardService.getStats(),
         dashboardService.getRecentInquiries(),
         dashboardService.getWeeklyQuotes(),
         dashboardService.getRecentNews(),
+        dashboardService.getRecentPartnerships(),
       ]);
       setStats(s);
       setRecentInquiries(recent);
       setWeeklyQuotes(quotes);
       setRecentNews(news);
+      setRecentPartnerships(partnerships);
       setLoading(false);
     }
     load();
@@ -153,13 +156,20 @@ export default function DashboardPage() {
           color="indigo"
           to="/events"
         />
-        <StatsCard
-          title="Noticias"
-          value={stats.news}
-          icon={Newspaper}
-          color="red"
-          to="/news"
-        />
+          <StatsCard
+            title="Noticias"
+            value={stats.news}
+            icon={Newspaper}
+            color="red"
+            to="/news"
+          />
+          <StatsCard
+            title="Alianzas"
+            value={stats.partnerships}
+            icon={Handshake}
+            color="blue"
+            to="/partnerships"
+          />
           <StatsCard
             title="Consultas"
             value={stats.inquiries}
@@ -181,7 +191,6 @@ export default function DashboardPage() {
             color="orange"
             to="/documents"
           />
-
         </div>
 
       {/* Cotizaciones de la Semana */}
@@ -352,6 +361,48 @@ export default function DashboardPage() {
                   <span className="text-2xs text-ink-muted mt-1 block">
                     {new Date(item.date).toLocaleDateString('es-ES')}
                   </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Alianzas */}
+      {recentPartnerships.length > 0 && (
+        <div className="animate-slide-up" style={{ animationDelay: '0.17s' }}>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-display font-bold text-ink flex items-center gap-2">
+              <Handshake className="w-4 h-4 text-primary" />
+              Alianzas
+            </h3>
+            <a href="/partnerships" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
+              Ver todas <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {recentPartnerships.map((p) => (
+              <a
+                key={p.id}
+                href={p.slug ? `/partnerships/${p.slug}` : '#'}
+                className="card p-0 block hover:shadow-md transition-shadow cursor-pointer group overflow-hidden rounded-xl bg-white border border-line"
+              >
+                {p.image_url && (
+                  <div className="aspect-[3/1] overflow-hidden bg-stone-100">
+                    <img
+                      src={p.image_url}
+                      alt={p.project}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                )}
+                <div className="p-4 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-2xs uppercase tracking-wider text-primary font-semibold group-hover:text-primary-600 transition-colors">{p.name}</div>
+                    <h4 className="font-display font-bold text-sm text-ink mt-1 group-hover:text-primary transition-colors line-clamp-2">{p.project}</h4>
+                    <p className="text-xs text-ink-muted mt-1.5 line-clamp-2">{p.scope}</p>
+                  </div>
+                  <span className="badge-neutral shrink-0 text-2xs">{p.year}</span>
                 </div>
               </a>
             ))}
