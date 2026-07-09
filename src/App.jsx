@@ -21,6 +21,7 @@ import OpportunitiesPage from './pages/OpportunitiesPage';
 import BuyerRegistrationPage from './pages/BuyerRegistrationPage';
 import InternationalBuyersPage from './pages/InternationalBuyersPage';
 import NationalBuyersPage from './pages/NationalBuyersPage';
+import NationalBuyerDetailPage from './pages/NationalBuyerDetailPage';
 import ExportSummaryPage from './pages/ExportSummaryPage';
 
 function App() {
@@ -47,6 +48,7 @@ function App() {
           <Route path="registro-comprador" element={<BuyerRegistrationPage />} />
           <Route path="events/:slug" element={<EventDetailPage />} />
           <Route path="compradores-nacionales" element={<NationalBuyersPage />} />
+          <Route path="compradores-nacionales/:id" element={<NationalBuyerDetailPage />} />
           <Route path="compradores-internacionales" element={<InternationalBuyersPage />} />
           <Route path="resumen-exportador" element={<ExportSummaryPage />} />
           <Route path="*" element={<NotFoundPage />} />

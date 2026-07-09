@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, MapPin, Package, Building2, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Search, MapPin, Package, Building2, X, ChevronRight } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import { getNationalBuyers } from '../backend/dashboardService';
 
@@ -91,13 +92,20 @@ export default function NationalBuyersPage() {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {filtered.map(b => (
-                <div key={b.buyer_id} className="card p-5">
+                <Link
+                  key={b.buyer_id}
+                  to={`/compradores-nacionales/${b.buyer_id}`}
+                  className="card p-5 block hover:shadow-md hover:border-primary/30 transition-all group"
+                >
                   <div className="flex items-start gap-3 mb-3">
                     <div className="bg-primary-100 text-primary w-10 h-10 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0">
                       {b.company_name?.charAt(0) || '?'}
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="font-display font-semibold text-ink leading-tight">{b.company_name}</h3>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-display font-semibold text-ink leading-tight group-hover:text-primary transition-colors">{b.company_name}</h3>
+                        <ChevronRight className="h-4 w-4 text-ink-soft shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
                       <div className="text-xs text-ink-soft flex items-center gap-1 mt-0.5">
                         <MapPin className="h-3 w-3" /> {b.country || 'País no especificado'}
                       </div>
@@ -136,7 +144,7 @@ export default function NationalBuyersPage() {
                       </div>
                     )}
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
 
