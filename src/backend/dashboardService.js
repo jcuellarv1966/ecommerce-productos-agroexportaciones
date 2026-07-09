@@ -2,6 +2,15 @@ import { supabase } from '../lib/supabase';
 
 const BUYER_COLS = 'buyer_id, full_name, company_name, country, contact_email, is_verified, product_interests, total_inquiries';
 
+export const getInternationalBuyerById = async (buyerId) => {
+  const { data, error } = await supabase
+    .from('v_international_buyers')
+    .select('*')
+    .eq('buyer_id', buyerId)
+    .single();
+  return { data, error };
+};
+
 export const getNationalBuyerById = async (buyerId) => {
   const { data, error } = await supabase
     .from('v_national_buyers')

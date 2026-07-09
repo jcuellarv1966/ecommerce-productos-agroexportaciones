@@ -20,6 +20,7 @@ import ProfilePage from './pages/ProfilePage';
 import OpportunitiesPage from './pages/OpportunitiesPage';
 import BuyerRegistrationPage from './pages/BuyerRegistrationPage';
 import InternationalBuyersPage from './pages/InternationalBuyersPage';
+import InternationalBuyerDetailPage from './pages/InternationalBuyerDetailPage';
 import NationalBuyersPage from './pages/NationalBuyersPage';
 import NationalBuyerDetailPage from './pages/NationalBuyerDetailPage';
 import ExportSummaryPage from './pages/ExportSummaryPage';
@@ -50,6 +51,7 @@ function App() {
           <Route path="compradores-nacionales" element={<NationalBuyersPage />} />
           <Route path="compradores-nacionales/:id" element={<NationalBuyerDetailPage />} />
           <Route path="compradores-internacionales" element={<InternationalBuyersPage />} />
+          <Route path="compradores-internacionales/:id" element={<InternationalBuyerDetailPage />} />
           <Route path="resumen-exportador" element={<ExportSummaryPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Search, MapPin, Package, Building2, X, ArrowLeft } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import { getInternationalBuyers } from '../backend/dashboardService';
@@ -103,7 +103,7 @@ export default function InternationalBuyersPage() {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {filtered.map(b => (
-                <div key={b.buyer_id} className="card p-5">
+                <Link key={b.buyer_id} to={`/compradores-internacionales/${b.buyer_id}`} className="card p-5 hover:shadow-medium hover:-translate-y-0.5 transition-all duration-200 block">
                   <div className="flex items-start gap-3 mb-3">
                     <div className="bg-primary-100 text-primary w-10 h-10 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0">
                       {b.company_name?.charAt(0) || '?'}
@@ -148,7 +148,7 @@ export default function InternationalBuyersPage() {
                       </div>
                     )}
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
 
