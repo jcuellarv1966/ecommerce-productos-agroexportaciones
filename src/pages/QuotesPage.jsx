@@ -2,7 +2,8 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowUp, ArrowDown, Activity, Calendar, ChevronDown, ChevronRight,
-  Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp, FileText, Tag
+  Download, FileSpreadsheet, Globe2, Building2, Users, TrendingUp, FileText, Tag,
+  Search, X
 } from 'lucide-react';
 import SafeImage from '../components/SafeImage';
 import SectionHeader from '../components/SectionHeader';
@@ -71,6 +72,12 @@ export default function QuotesPage() {
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [adminSearch, setAdminSearch] = useState('');
+  const [adminCountryFilter, setAdminCountryFilter] = useState('');
+  const [adminProductFilter, setAdminProductFilter] = useState('');
+  const [adminVolumeMin, setAdminVolumeMin] = useState('');
+  const [adminVolumeMax, setAdminVolumeMax] = useState('');
+  const [adminStatusFilter, setAdminStatusFilter] = useState('');
 
   // Cerrar dropdown al hacer clic fuera
   useEffect(() => {
@@ -339,6 +346,35 @@ export default function QuotesPage() {
       return matchesProduct && matchesOrigin;
     });
   }, [catalogProducts, catalogProductFilter, catalogOriginFilter]);
+
+  const adminUniqueCountries = useMemo(() => {
+    if (!adminInquiries.length) return [];
+    return Array.from(new Set(adminInquiries.map(i => i.contact_country).filter(Boolean))).sort();
+  }, [adminInquiries]);
+
+  const adminUniqueProducts = useMemo(() => {
+    if (!adminInquiries.length) return [];
+    const names = adminInquiries.map(i => i.products?.name || i.product_name).filter(Boolean);
+    return Array.from(new Set(names)).sort();
+  }, [adminInquiries]);
+
+  const filteredAdminInquiries = useMemo(() => {
+    return adminInquiries.filter(inq => {
+      if (adminSearch) {
+        const company = (inq.contact_company || '').toLowerCase();
+        if (!company.includes(adminSearch.toLowerCase())) return false;
+      }
+      if (adminCountryFilter && inq.contact_country !== adminCountryFilter) return false;
+      if (adminProductFilter) {
+        const product = (inq.products?.name || inq.product_name || '').toLowerCase();
+        if (!product.includes(adminProductFilter.toLowerCase())) return false;
+      }
+      if (adminStatusFilter && inq.status !== adminStatusFilter) return false;
+      if (adminVolumeMin && Number(inq.quantity_kg) < Number(adminVolumeMin)) return false;
+      if (adminVolumeMax && Number(inq.quantity_kg) > Number(adminVolumeMax)) return false;
+      return true;
+    });
+  }, [adminInquiries, adminSearch, adminCountryFilter, adminProductFilter, adminStatusFilter, adminVolumeMin, adminVolumeMax]);
 
   if (loading) {
     return (
@@ -1039,7 +1075,96 @@ export default function QuotesPage() {
               </div>
             </div>
 
-            {adminOpen && (
+            {adminOpen && (<>
+            {adminInquiries.length > 0 && (
+            <div className="card p-4 mb-4 border-amber-200/40">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="flex-1 min-w-[200px]">
+                  <label className="text-2xs uppercase tracking-wider text-ink-soft font-semibold mb-1 block">Empresa Compradora</label>
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-soft" />
+                    <input
+                      type="text"
+                      placeholder="Buscar por empresa..."
+                      value={adminSearch}
+                      onChange={(e) => setAdminSearch(e.target.value)}
+                      className="input py-1.5 pl-8 pr-8 text-sm w-full"
+                    />
+                    {adminSearch && (
+                      <button onClick={() => setAdminSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="min-w-[150px]">
+                  <label className="text-2xs uppercase tracking-wider text-ink-soft font-semibold mb-1 block">País</label>
+                  <select value={adminCountryFilter} onChange={(e) => setAdminCountryFilter(e.target.value)} className="input py-1.5 text-sm w-full">
+                    <option value="">Todos los países</option>
+                    {adminUniqueCountries.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div className="min-w-[150px]">
+                  <label className="text-2xs uppercase tracking-wider text-ink-soft font-semibold mb-1 block">Producto</label>
+                  <input
+                    type="text"
+                    placeholder="Buscar producto..."
+                    value={adminProductFilter}
+                    onChange={(e) => setAdminProductFilter(e.target.value)}
+                    className="input py-1.5 text-sm w-full"
+                  />
+                </div>
+                <div className="min-w-[180px]">
+                  <label className="text-2xs uppercase tracking-wider text-ink-soft font-semibold mb-1 block">Volumen (kg)</label>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      placeholder="Mín"
+                      value={adminVolumeMin}
+                      onChange={(e) => setAdminVolumeMin(e.target.value)}
+                      className="input py-1.5 text-sm w-full"
+                      min="0"
+                    />
+                    <span className="text-ink-soft text-xs">—</span>
+                    <input
+                      type="number"
+                      placeholder="Máx"
+                      value={adminVolumeMax}
+                      onChange={(e) => setAdminVolumeMax(e.target.value)}
+                      className="input py-1.5 text-sm w-full"
+                      min="0"
+                    />
+                  </div>
+                </div>
+                <div className="min-w-[140px]">
+                  <label className="text-2xs uppercase tracking-wider text-ink-soft font-semibold mb-1 block">Estado</label>
+                  <select value={adminStatusFilter} onChange={(e) => setAdminStatusFilter(e.target.value)} className="input py-1.5 text-sm w-full">
+                    <option value="">Todos los estados</option>
+                    <option value="pending">pending</option>
+                    <option value="reviewed">reviewed</option>
+                    <option value="quoted">quoted</option>
+                    <option value="closed">closed</option>
+                    <option value="rejected">rejected</option>
+                  </select>
+                </div>
+                {(adminSearch || adminCountryFilter || adminProductFilter || adminVolumeMin || adminVolumeMax || adminStatusFilter) && (
+                  <button
+                    onClick={() => {
+                      setAdminSearch('');
+                      setAdminCountryFilter('');
+                      setAdminProductFilter('');
+                      setAdminVolumeMin('');
+                      setAdminVolumeMax('');
+                      setAdminStatusFilter('');
+                    }}
+                    className="text-ink-muted hover:text-ink text-sm whitespace-nowrap shrink-0 mb-0.5"
+                  >
+                    Limpiar filtros ✕
+                  </button>
+                )}
+              </div>
+            </div>
+            )}
             <div className="card-flat overflow-hidden border-amber-200/50 shadow-sm">
               <div className="overflow-x-auto">
                 <table className="data-table min-w-[900px]">
@@ -1055,12 +1180,16 @@ export default function QuotesPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {adminInquiries.length === 0 ? (
+                    {filteredAdminInquiries.length === 0 ? (
                       <tr>
-                        <td colSpan="7" className="text-center py-6 text-ink-soft">No hay solicitudes registradas.</td>
+                        <td colSpan="7" className="text-center py-6 text-ink-soft">
+                          {adminInquiries.length === 0
+                            ? 'No hay solicitudes registradas.'
+                            : 'Ninguna solicitud coincide con los filtros aplicados.'}
+                        </td>
                       </tr>
                     ) : (
-                      adminInquiries.map((inq) => (
+                      filteredAdminInquiries.map((inq) => (
                         <tr key={inq.id}>
                           <td className="font-mono text-xs">{formatDate(inq.created_at)}</td>
                           <td className="font-medium text-ink">{inq.contact_company || 'N/A'}</td>
@@ -1125,7 +1254,7 @@ export default function QuotesPage() {
                 </table>
               </div>
             </div>
-            )}
+            </>)}
           </div>
         )}
 
