@@ -54,6 +54,7 @@ export default function QuotesPage() {
   const [period, setPeriod] = useState('Todo');
   const [currency, setCurrency] = useState('USD');
   const [transactions, setTransactions] = useState([]);
+  const [recentTransactions, setRecentTransactions] = useState([]);
   const [indicators, setIndicators] = useState([]);
   const [sectorData, setSectorData] = useState(null);
   const [catalogProducts, setCatalogProducts] = useState([]);
@@ -170,12 +171,28 @@ export default function QuotesPage() {
         }
       };
 
-      const [txResult, catResult, sectorResult, topResult, dsResult] = await Promise.all([
-        fetchSummary(), fetchCatalog(), fetchSectorKPI(), fetchTopProducts(), fetchDailySummary()
+      const fetchRecentTransactions = async () => {
+        try {
+          const today = new Date().toISOString().split('T')[0];
+          return await supabase
+            .from('v_market_transactions')
+            .select('*')
+            .lte('date', today)
+            .order('date', { ascending: false })
+            .limit(10);
+        } catch (err) {
+          console.warn('Recent transactions query failed:', err);
+          return { data: [], error: null };
+        }
+      };
+
+      const [txResult, catResult, sectorResult, topResult, dsResult, recentTxResult] = await Promise.all([
+        fetchSummary(), fetchCatalog(), fetchSectorKPI(), fetchTopProducts(), fetchDailySummary(), fetchRecentTransactions()
       ]);
 
       if (!ignore) {
         if (txResult.data) setTransactions(txResult.data);
+        if (recentTxResult && recentTxResult.data) setRecentTransactions(recentTxResult.data);
 
         if (catResult.data && catResult.data.length > 0) {
           setCatalogProducts(catResult.data);
@@ -639,6 +656,70 @@ export default function QuotesPage() {
               ))}
           </div>
           </>)}
+        </div>
+
+        {/* Últimas Transacciones Realizadas */}
+        <div className="mt-12">
+          <h2 className="font-display font-bold text-2xl text-ink mb-6">Últimas transacciones realizadas</h2>
+          {recentTransactions.length > 0 ? (
+            <div className="bg-white border border-line rounded-xl overflow-hidden shadow-soft">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-surface/50 border-b border-line text-sm text-ink-muted">
+                      <th className="px-4 py-3 font-medium whitespace-nowrap">Fecha</th>
+                      <th className="px-4 py-3 font-medium whitespace-nowrap">Producto</th>
+                      <th className="px-4 py-3 font-medium whitespace-nowrap">Exportador ➔ Comprador</th>
+                      <th className="px-4 py-3 font-medium whitespace-nowrap">Origen ➔ Destino</th>
+                      <th className="px-4 py-3 font-medium whitespace-nowrap">Volumen / Valor (FOB)</th>
+                      <th className="px-4 py-3 font-medium whitespace-nowrap">Certificaciones</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line text-sm">
+                    {recentTransactions.map((tx) => (
+                      <tr key={tx.id} className="hover:bg-surface/30 transition-colors">
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {new Date(tx.date).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        </td>
+                        <td className="px-4 py-3 font-medium whitespace-nowrap">
+                          {tx.product_name}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-ink">{tx.producer_name}</div>
+                          <div className="text-xs text-ink-muted mt-0.5">➔ {tx.buyer}</div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="text-ink">{tx.port_of_departure || 'Callao'}</div>
+                          <div className="text-xs text-ink-muted mt-0.5">➔ {tx.destination}</div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="font-medium">{Number(tx.volume_kg).toLocaleString()} kg</div>
+                          <div className="text-xs text-primary mt-0.5">${Number(tx.total_usd).toLocaleString()}</div>
+                        </td>
+                        <td className="px-4 py-3 text-xs">
+                          {tx.certifications && tx.certifications.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {tx.certifications.map((cert, idx) => (
+                                <span key={idx} className="bg-surface border border-line px-1.5 py-0.5 rounded text-ink-muted">
+                                  {cert}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-ink-muted italic">N/A</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-surface rounded-xl p-8 text-center border border-line">
+              <p className="text-ink-muted">No hay transacciones recientes disponibles en este momento.</p>
+            </div>
+          )}
         </div>
 
         {/* Histórico de transacciones */}
