@@ -31,15 +31,15 @@ app.use((req, res, next) => {
   if (!targetPath.startsWith('/rest/') && !targetPath.startsWith('/auth/') && !targetPath.startsWith('/storage/') && !targetPath.startsWith('/realtime/')) {
     return next()
   }
-  const options = {
-    hostname: SUPABASE_HOST, port: SUPABASE_PORT, path: targetPath + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''),
-    method: req.method, headers: { ...req.headers, host: SUPABASE_HOST },
-  }
-  const proxyReq = http.request(options, (proxyRes) => {
+  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''
+  const target = { hostname: SUPABASE_HOST, port: SUPABASE_PORT, path: targetPath + qs, method: req.method, headers: { ...req.headers, host: SUPABASE_HOST } }
+  console.log('[PROXY]', req.method, req.url, '->', `${SUPABASE_HOST}:${SUPABASE_PORT}${targetPath}${qs}`)
+  const proxyReq = http.request(target, (proxyRes) => {
+    console.log('[PROXY] response status:', proxyRes.statusCode)
     res.writeHead(proxyRes.statusCode, proxyRes.headers)
     proxyRes.pipe(res)
   })
-  proxyReq.on('error', () => { res.status(502).json({ error: 'Proxy error' }) })
+  proxyReq.on('error', (err) => { console.error('[PROXY] error:', err.message); res.status(502).json({ error: 'Proxy error: ' + err.message }) })
   req.pipe(proxyReq)
 })
 
