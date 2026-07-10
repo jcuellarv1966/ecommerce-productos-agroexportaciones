@@ -12,12 +12,15 @@
     "etl:transactions": "node db/scripts/etl_generate_transactions.js"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^6.7.0",
+    "@stripe/stripe-js": "^9.9.0",
     "@supabase/auth-js": "2.108.1",
     "@supabase/realtime-js": "2.108.1",
     "@supabase/supabase-js": "2.108.1",
     "lucide-react": "^1.17.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
+    "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.17.0",
     "xlsx": "^0.18.5"
   },

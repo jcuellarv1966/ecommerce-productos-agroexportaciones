@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Read(//Users/jorgeeduardcuellarvelasquez/_SistemasPracticas/ecommerce-productos-agroexportaciones/src/pages/**)",
-      "Read(//Users/jorgeeduardcuel.../**)"
+      "Read(//Users/jorgeeduardcuel.../**)",
+      "WebFetch(stripe.com)",
+      "Read(//Users/jorgeeduardocuellasquez/_SistemasPracticas/ecommerce-productos-agroexportaciones/db/migrations/**)"
     ]
   },
   "$version": 4

@@ -24,6 +24,12 @@ import InternationalBuyerDetailPage from './pages/InternationalBuyerDetailPage';
 import NationalBuyersPage from './pages/NationalBuyersPage';
 import NationalBuyerDetailPage from './pages/NationalBuyerDetailPage';
 import ExportSummaryPage from './pages/ExportSummaryPage';
+import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import PaymentPage from './pages/PaymentPage';
+import MyOrdersPage from './pages/MyOrdersPage';
+import OrderDetailPage from './pages/OrderDetailPage';
+import ProducerOrdersPage from './pages/ProducerOrdersPage';
 
 function App() {
   return (
@@ -53,6 +59,12 @@ function App() {
           <Route path="compradores-internacionales" element={<InternationalBuyersPage />} />
           <Route path="compradores-internacionales/:id" element={<InternationalBuyerDetailPage />} />
           <Route path="resumen-exportador" element={<ExportSummaryPage />} />
+          <Route path="cart" element={<CartPage />} />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="payment/:orderId" element={<PaymentPage />} />
+          <Route path="my-orders" element={<MyOrdersPage />} />
+          <Route path="orders/:orderId" element={<OrderDetailPage />} />
+          <Route path="producer/orders" element={<ProducerOrdersPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

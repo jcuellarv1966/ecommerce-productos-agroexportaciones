@@ -1,9 +1,31 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUp, ArrowDown, CheckCircle2, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUp, ArrowDown, CheckCircle2, MapPin, ShoppingCart } from 'lucide-react';
 import { formatPrice } from '../utils/format';
 import SafeImage from './SafeImage';
+import { useCart } from '../context/CartContext';
+import toast from 'react-hot-toast';
 
 export default function ProductCard({ product, variant = 'default' }) {
+  const { addItem } = useCart();
+
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({
+      product_id: product.id,
+      product_name: product.name,
+      product_slug: product.slug,
+      producer_id: product.producer_id || '',
+      producer_name: product.origin || '',
+      image_url: product.image || product.fallback || '',
+      quantity_kg: product.min_order_kg || 1000,
+      unit_price: product.pricePerKg?.fob || product.price_usd_kg || 0,
+      incoterm: 'FOB',
+      incoterm_place: '',
+    });
+    toast.success(`${product.name} agregado al carrito`);
+  };
+
   if (variant === 'compact') {
     return (
       <Link to={`/product/${product.slug}`} className="flex gap-3 p-3 rounded-lg hover:bg-primary-50/40 group transition">
@@ -89,9 +111,13 @@ export default function ProductCard({ product, variant = 'default' }) {
             <Link to={`/product/${product.slug}`} className="flex-1 btn-outline btn-sm justify-center">
               Detalles
             </Link>
-            <Link to={`/contact?product=${product.slug}`} className="flex-1 btn-primary btn-sm justify-center">
-              Cotizar <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <button
+              onClick={handleAddToCart}
+              className="flex-1 btn-primary btn-sm justify-center gap-1"
+            >
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Agregar
+            </button>
           </div>
         </div>
       </div>

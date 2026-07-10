@@ -1,9 +1,12 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Sprout, ChevronDown, Search, UserCircle, LogOut, X, Menu } from 'lucide-react';
+import { Sprout, ChevronDown, Search, UserCircle, LogOut, X, Menu, ShoppingCart, Package, ClipboardList } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import { getAvatarUrl } from '../lib/cloudinary';
 import { supabase } from '../lib/supabase';
+import CartDrawer from './cart/CartDrawer';
+import NotificationsDropdown from './NotificationsDropdown';
 
 const NAV = [
   {
@@ -57,11 +60,13 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const [categories, setCategories] = useState([]);
   const userMenuRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { session, profile, signOut } = useAuth();
+  const { items } = useCart();
 
   useEffect(() => {
     supabase.from('categories').select('name').order('display_order').then(({ data }) => {
@@ -180,6 +185,23 @@ export default function Navbar() {
             <Search className="h-5 w-5" />
           </button>
 
+          <NotificationsDropdown />
+
+          <button
+            onClick={() => setCartOpen(true)}
+            className="relative p-2 rounded-md text-ink-muted hover:text-primary hover:bg-primary-50 transition"
+            aria-label="Carrito"
+          >
+            <ShoppingCart className="h-5 w-5" />
+            {items.length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 bg-secondary text-white text-[10px] font-bold w-4.5 h-4.5 flex items-center justify-center rounded-full leading-none">
+                {items.length}
+              </span>
+            )}
+          </button>
+
+          <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+
           {session && profile ? (
             <div className="relative" ref={userMenuRef}>
               <button
@@ -201,13 +223,27 @@ export default function Navbar() {
               </button>
 
               {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-line">
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50 border border-line">
                   <button
                     onClick={() => { navigate('/profile'); setShowUserMenu(false); }}
                     className="w-full text-left px-4 py-2 text-sm text-ink hover:bg-primary-50 flex items-center gap-2"
                   >
                     <UserCircle className="h-4 w-4" /> Perfil
                   </button>
+                  <button
+                    onClick={() => { navigate('/my-orders'); setShowUserMenu(false); }}
+                    className="w-full text-left px-4 py-2 text-sm text-ink hover:bg-primary-50 flex items-center gap-2"
+                  >
+                    <Package className="h-4 w-4" /> Mis órdenes
+                  </button>
+                  {(profile?.role === 'producer' || profile?.role === 'admin') && (
+                    <button
+                      onClick={() => { navigate('/producer/orders'); setShowUserMenu(false); }}
+                      className="w-full text-left px-4 py-2 text-sm text-ink hover:bg-primary-50 flex items-center gap-2"
+                    >
+                      <ClipboardList className="h-4 w-4" /> Pedidos como productor
+                    </button>
+                  )}
                   <button
                     onClick={handleLogout}
                     className="w-full text-left px-4 py-2 text-sm text-danger hover:bg-danger/10 flex items-center gap-2"
@@ -293,6 +329,10 @@ export default function Navbar() {
               );
             })}
             <div className="flex flex-col gap-2 pt-4">
+              <Link to="/cart" onClick={() => setMobileOpen(false)} className="btn-outline justify-center gap-2">
+                <ShoppingCart className="h-4 w-4" />
+                Mi Carrito {items.length > 0 && `(${items.length})`}
+              </Link>
               <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-outline justify-center">Acceder B2B</Link>
               <Link to="/contact" onClick={() => setMobileOpen(false)} className="btn-primary justify-center">Solicitar Cotización</Link>
             </div>
