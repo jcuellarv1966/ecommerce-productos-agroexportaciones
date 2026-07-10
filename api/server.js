@@ -39,7 +39,9 @@ function logError(context, err) {
   console.error(`${context}:`, err.message)
 }
 
-app.post('/stripe-payment/create-intent', requireAuth, async (req, res) => {
+app.use(express.static('dist'))
+
+app.post('/api/stripe-payment/create-intent', requireAuth, async (req, res) => {
   try {
     if (!stripe) return res.status(500).json({ error: 'Stripe no configurado' })
 
@@ -65,7 +67,7 @@ app.post('/stripe-payment/create-intent', requireAuth, async (req, res) => {
   }
 })
 
-app.post('/stripe-payment/confirm', requireAuth, async (req, res) => {
+app.post('/api/stripe-payment/confirm', requireAuth, async (req, res) => {
   try {
     if (!stripe) return res.status(500).json({ error: 'Stripe no configurado' })
 
@@ -96,7 +98,7 @@ app.post('/stripe-payment/confirm', requireAuth, async (req, res) => {
   }
 })
 
-app.post('/culqi-payment/charge', requireAuth, async (req, res) => {
+app.post('/api/culqi-payment/charge', requireAuth, async (req, res) => {
   try {
     if (!CULQI_SECRET_KEY) return res.status(500).json({ error: 'Culqi no configurado' })
 
@@ -150,7 +152,7 @@ app.post('/culqi-payment/charge', requireAuth, async (req, res) => {
   }
 })
 
-app.post('/generate-document', requireAuth, async (req, res) => {
+app.post('/api/generate-document', requireAuth, async (req, res) => {
   try {
     const { orderId, docType } = req.body
     if (!orderId || !docType) return res.status(400).json({ error: 'orderId y docType requeridos' })
@@ -257,6 +259,10 @@ function generatePDF(doc, order, docType) {
   doc.moveDown(2)
   doc.text('Documento generado electrónicamente por AgroAncash.', { align: 'center' })
 }
+
+app.get('*', (req, res) => {
+  res.sendFile('dist/index.html', { root: '.' })
+})
 
 const PORT = process.env.PORT || 3001
 app.listen(PORT, () => {
