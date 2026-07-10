@@ -1,5 +1,6 @@
 import express from 'express'
 import cors from 'cors'
+import http from 'http'
 import { createClient } from '@supabase/supabase-js'
 import Stripe from 'stripe'
 import PDFDocument from 'pdfkit'
@@ -21,6 +22,25 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null
+
+const SUPABASE_HOST = new URL(SUPABASE_URL).hostname
+const SUPABASE_PORT = new URL(SUPABASE_URL).port || 80
+
+app.use((req, res, next) => {
+  if (!req.path.startsWith('/rest/') && !req.path.startsWith('/auth/') && !req.path.startsWith('/storage/') && !req.path.startsWith('/realtime/')) {
+    return next()
+  }
+  const options = {
+    hostname: SUPABASE_HOST, port: SUPABASE_PORT, path: req.originalUrl,
+    method: req.method, headers: { ...req.headers, host: SUPABASE_HOST },
+  }
+  const proxyReq = http.request(options, (proxyRes) => {
+    res.writeHead(proxyRes.statusCode, proxyRes.headers)
+    proxyRes.pipe(res)
+  })
+  proxyReq.on('error', () => { res.status(502).json({ error: 'Proxy error' }) })
+  req.pipe(proxyReq)
+})
 
 async function getUser(token) {
   if (!token) return null
