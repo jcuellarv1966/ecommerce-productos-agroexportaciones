@@ -636,10 +636,10 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-primary-800 via-primary to-primary-700 text-white overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-30" />
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-secondary/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-primary-light/30 rounded-full blur-3xl" />
+        <div className="absolute -top-10 -right-10 w-48 h-48 bg-secondary/20 rounded-full blur-2xl" />
+        <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-primary-light/30 rounded-full blur-2xl" />
 
-        <div className="container-page relative py-16 md:py-24 lg:py-32 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="container-page relative py-4 md:py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 animate-fade-up">
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium backdrop-blur mb-6">
               <Sparkles className="h-3.5 w-3.5 text-secondary-light" />
@@ -659,7 +659,7 @@ export default function HomePage() {
                 Solicitar cotización B2B
               </button>
             </div>
-            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl">
+            <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl">
               <div className="border-l-2 border-secondary pl-3">
                 <div className="font-display font-bold text-xl sm:text-2xl text-white">{getKpiValue('usdYtd', '487M')}</div>
                 <div className="text-2xs uppercase tracking-wider text-white/60 mt-1 leading-tight">USD exportados YTD</div>
@@ -721,7 +721,7 @@ export default function HomePage() {
       </section>
 
       {/* Mercado / Tabla cotizaciones */}
-      <section className="py-8 md:py-12">
+      <section className="py-4 md:py-6">
         <div className="container-page">
           <div
             onClick={() => setQuotesOpen(!quotesOpen)}
@@ -779,7 +779,7 @@ export default function HomePage() {
       </section>
 
       {/* Indicadores Cards */}
-      <section className="py-8 md:py-12 bg-stone-50/50">
+      <section className="py-2 md:py-3 bg-stone-50/50">
         <div className="container-page">
           <div
             onClick={() => setIndicatorsOpen(!indicatorsOpen)}
@@ -799,7 +799,7 @@ export default function HomePage() {
           </div>
 
           {indicatorsOpen && (
-            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {indicators.length > 0 ? (
                 indicators.slice(0, 12).map(ind => (
                   <IndicatorCard
@@ -825,7 +825,7 @@ export default function HomePage() {
       </section>
 
       {/* Top Exportados */}
-      <section className="py-8 md:py-12">
+      <section className="py-2 md:py-3">
         <div className="container-page">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-5">
@@ -945,7 +945,7 @@ export default function HomePage() {
 
       {/* Productos destacados */}
       <span id="before-destacados" />
-      <section className="py-8 md:py-12 bg-stone-50/50">
+      <section className="py-4 md:py-6 bg-stone-50/50">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
@@ -985,7 +985,7 @@ export default function HomePage() {
       </section>
 
       {/* ¿Cómo funciona? */}
-      <section id="before-cooperatives" className="py-8 md:py-12">
+      <section id="before-cooperatives" className="py-4 md:py-6">
         <div className="container-page">
           <SectionHeader
             eyebrow="¿Cómo funciona?"
@@ -1006,7 +1006,7 @@ export default function HomePage() {
       </section>
 
       {/* Productores destacados */}
-      <section id="cooperatives" className="py-8 md:py-12 bg-stone-50/50">
+      <section id="cooperatives" className="py-4 md:py-6 bg-stone-50/50">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
@@ -1047,7 +1047,7 @@ export default function HomePage() {
       </section>
 
       {/* Dashboard Intelligence */}
-      <section id="dashboard-ancash" className="py-8 md:py-12 bg-gradient-to-br from-primary-50/50 to-secondary-50/30">
+      <section id="dashboard-ancash" className="py-4 md:py-6 bg-gradient-to-br from-primary-50/50 to-secondary-50/30">
         <div className="container-page">
           <SectionHeader
             eyebrow="Inteligencia comercial"
@@ -1081,7 +1081,7 @@ export default function HomePage() {
       </section>
 
       {/* Noticias */}
-      <section className="py-8 md:py-12">
+      <section className="py-4 md:py-6">
         <div className="container-page">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
@@ -1109,7 +1109,7 @@ export default function HomePage() {
       </section>
 
       {/* Value props */}
-      <section className="py-8 md:py-12 bg-primary-800 text-white relative overflow-hidden">
+      <section className="py-4 md:py-6 bg-primary-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-10" />
         <div className="container-page relative">
           <SectionHeader
