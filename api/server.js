@@ -27,11 +27,12 @@ const SUPABASE_HOST = new URL(SUPABASE_URL).hostname
 const SUPABASE_PORT = new URL(SUPABASE_URL).port || 80
 
 app.use((req, res, next) => {
-  if (!req.path.startsWith('/rest/') && !req.path.startsWith('/auth/') && !req.path.startsWith('/storage/') && !req.path.startsWith('/realtime/')) {
+  const targetPath = req.path.replace(/^\/supabase/, '')
+  if (!targetPath.startsWith('/rest/') && !targetPath.startsWith('/auth/') && !targetPath.startsWith('/storage/') && !targetPath.startsWith('/realtime/')) {
     return next()
   }
   const options = {
-    hostname: SUPABASE_HOST, port: SUPABASE_PORT, path: req.originalUrl,
+    hostname: SUPABASE_HOST, port: SUPABASE_PORT, path: targetPath + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''),
     method: req.method, headers: { ...req.headers, host: SUPABASE_HOST },
   }
   const proxyReq = http.request(options, (proxyRes) => {
