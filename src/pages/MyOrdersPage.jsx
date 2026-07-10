@@ -55,7 +55,7 @@ export default function MyOrdersPage() {
 
   const filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
 
-  const statuses = [...new Set(orders.map(o => o.status))];
+  const statuses = [...new Set(orders.map(o => o.status).filter(Boolean))];
 
   if (loading) {
     return (

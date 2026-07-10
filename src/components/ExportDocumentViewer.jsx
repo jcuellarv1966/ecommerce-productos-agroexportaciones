@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileText, Download, Loader2, Eye, ExternalLink } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 import { formatDate } from '../utils/format';
 
 const DOC_TYPE_LABELS = {
@@ -17,7 +18,6 @@ export default function ExportDocumentViewer({ orderId, documents = [] }) {
     setGenerating(docType);
     try {
       const functionsUrl = import.meta.env.VITE_SUPABASE_FUNCTIONS_URL;
-      const { supabase } = await import('../lib/supabase');
       const { data: { session } } = await supabase.auth.getSession();
 
       const response = await fetch(`${functionsUrl}/generate-document`, {

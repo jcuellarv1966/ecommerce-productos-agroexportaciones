@@ -31,25 +31,6 @@ export default function CartPage() {
 
     setSubmitting(true);
     try {
-      // Crear orden desde el carrito
-      const orderData = {
-        buyer_id: user.id,
-        status: 'pending',
-        currency: 'USD',
-        subtotal_usd: totalUsd,
-        total_usd: totalUsd,
-        incoterm: items[0]?.incoterm || 'FOB',
-        items: items.map(i => ({
-          product_id: i.product_id,
-          producer_id: i.producer_id,
-          quantity_kg: i.quantity_kg,
-          unit_price: i.unit_price,
-          incoterm: i.incoterm,
-        })),
-      };
-
-      // Guardar en localStorage para la página de checkout
-      localStorage.setItem('agroancash_checkout', JSON.stringify(orderData));
       navigate('/checkout');
     } catch (err) {
       console.error('Error preparing checkout:', err);

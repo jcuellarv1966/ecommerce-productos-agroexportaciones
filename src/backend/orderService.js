@@ -92,7 +92,7 @@ export async function getMyOrders(userId) {
   return data || [];
 }
 
-export async function getOrderById(orderId, userId) {
+export async function getOrderById(orderId) {
   const { data, error } = await supabase
     .from('orders')
     .select(`
