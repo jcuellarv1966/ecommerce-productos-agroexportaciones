@@ -7,11 +7,25 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.error('[Supabase] Faltan variables de entorno');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
+const isProxy = supabaseUrl.startsWith('/');
+
+export const supabase = createClient(
+  isProxy ? 'http://localhost' : supabaseUrl,
+  supabaseAnonKey,
+  {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+    global: {
+      fetch: isProxy
+        ? async (url, options) => {
+            const u = new URL(url);
+            return fetch(`/supabase${u.pathname}${u.search}`, options);
+          }
+        : undefined,
+    },
   },
-});
+);
 
