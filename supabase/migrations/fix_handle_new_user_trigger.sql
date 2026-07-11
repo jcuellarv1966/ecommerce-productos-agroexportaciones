@@ -24,26 +24,22 @@ BEGIN
   v_country := COALESCE(NULLIF(NEW.raw_user_meta_data->>'country', ''), 'Peru');
   v_company := COALESCE(NEW.raw_user_meta_data->>'company_name', '');
 
-  -- 4. Insertar el perfil con los campos NOT NULL requeridos por la base de datos
+  -- 4. Insertar el perfil con los campos correctos de la tabla profiles
+  --    NOTA: user_type NO existe en profiles (era del schema legacy).
+  --          Se usa solo role + email.
   INSERT INTO public.profiles (
-    id, 
-    full_name, 
-    role, 
-    company_name, 
-    country, 
-    user_type,
+    id,
+    full_name,
+    role,
+    company_name,
+    country,
     email
   ) VALUES (
-    NEW.id, 
-    v_name, 
+    NEW.id,
+    v_name,
     v_role,
     v_company,
     v_country,
-    CASE 
-      WHEN v_role = 'admin' THEN 'seller'
-      WHEN v_role = 'producer' THEN 'seller'
-      ELSE 'buyer'
-    END,
     NEW.email
   );
 

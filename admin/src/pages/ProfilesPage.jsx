@@ -95,6 +95,7 @@ export default function ProfilesPage() {
   async function handleEdit(profile) {
     setEditing(profile);
     setForm({
+      email: profile.email || '',
       full_name: profile.full_name || '',
       company_name: profile.company_name || '',
       phone: profile.phone || '',
@@ -497,7 +498,25 @@ export default function ProfilesPage() {
               required
             />
           </div>
-          {!editing && (
+          <div>
+            <label className="admin-label">Empresa</label>
+            <input
+              className="admin-input"
+              value={form.company_name}
+              onChange={(e) => setForm({ ...form, company_name: e.target.value })}
+              placeholder="Nombre de la empresa"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="admin-label">Teléfono</label>
+              <input
+                className="admin-input"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder="+51 999 999 999"
+              />
+            </div>
             <div>
               <label className="admin-label">Correo Electrónico *</label>
               <input
@@ -509,24 +528,6 @@ export default function ProfilesPage() {
                 required
               />
             </div>
-          )}
-          <div>
-            <label className="admin-label">Empresa</label>
-            <input
-              className="admin-input"
-              value={form.company_name}
-              onChange={(e) => setForm({ ...form, company_name: e.target.value })}
-              placeholder="Nombre de la empresa"
-            />
-          </div>
-          <div>
-            <label className="admin-label">Teléfono</label>
-            <input
-              className="admin-input"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="+51 999 999 999"
-            />
           </div>
           <div>
             <label className="admin-label">País</label>

@@ -16,6 +16,7 @@ export default function ProfilePage() {
     company_name: '',
     country: '',
     phone: '',
+    email: '',
     bio: '',
     avatar_url: '',
   });
@@ -80,6 +81,7 @@ export default function ProfilePage() {
         company_name: profile.company_name || '',
         country: profile.country || '',
         phone: profile.phone || '',
+        email: profile.email || session?.user?.email || '',
         bio: profile.bio || '',
         avatar_url: profile.avatar_url || '',
       });
@@ -211,8 +213,8 @@ export default function ProfilePage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="sm:col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-3">
                 <label className="label">Nombre completo</label>
                 <input
                   required
@@ -222,7 +224,7 @@ export default function ProfilePage() {
                   disabled={saving}
                 />
               </div>
-              <div className="sm:col-span-2">
+              <div className="sm:col-span-3">
                 <label className="label">Empresa</label>
                 <input
                   className="input"
@@ -252,7 +254,18 @@ export default function ProfilePage() {
                   disabled={saving}
                 />
               </div>
-              <div className="sm:col-span-2">
+              <div>
+                <label className="label">Email</label>
+                <input
+                  type="email"
+                  className="input"
+                  value={form.email}
+                  onChange={update('email')}
+                  placeholder="correo@ejemplo.com"
+                  disabled={saving}
+                />
+              </div>
+              <div className="sm:col-span-3">
                 <label className="label">Biografía / Descripción</label>
                 <textarea
                   className="input min-h-[100px] resize-y"
