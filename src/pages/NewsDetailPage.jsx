@@ -80,7 +80,7 @@ export default function NewsDetailPage() {
           <span className="text-ink line-clamp-1">{news.title}</span>
         </nav>
 
-        <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-primary mb-6">
+        <button onClick={() => navigate('/', { state: { scrollTo: 'before-news' } })} className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-primary mb-6">
           <ArrowLeft className="h-4 w-4" /> Volver
         </button>
 

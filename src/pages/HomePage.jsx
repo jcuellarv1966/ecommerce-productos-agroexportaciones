@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, ArrowUp, ArrowDown, ChevronDown, ChevronRight, TrendingUp,
@@ -44,6 +44,28 @@ const STEPS = [
 export default function HomePage() {
   const location = useLocation();
   const dataLoaded = useRef(false);
+  const pendingScrollRef = useRef(null);
+
+  const scrollToElement = (id, behavior = 'instant') => {
+    const el = document.getElementById(id);
+    if (el) {
+      const navbar = document.querySelector('header.sticky');
+      const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 80;
+      const y = el.getBoundingClientRect().top + window.scrollY - navbarHeight - 16;
+      window.scrollTo({ top: y, behavior });
+    }
+  };
+
+  useLayoutEffect(() => {
+    const target = location.state?.scrollTo;
+    const validTargets = ['cooperatives', 'before-destacados', 'dashboard-ancash', 'before-news'];
+    if (target && validTargets.includes(target)) {
+      pendingScrollRef.current = target;
+      window.history.replaceState({}, document.title);
+      scrollToElement(target);
+    }
+  }, []);
+
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quotesOpen, setQuotesOpen] = useState(false);
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
@@ -59,41 +81,7 @@ export default function HomePage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const shouldScrollToCooperatives = location.state?.scrollTo === 'cooperatives';
-    const shouldScrollToDestacados = location.state?.scrollTo === 'before-destacados';
-    const shouldScrollToDashboard = location.state?.scrollTo === 'dashboard-ancash';
-    if (shouldScrollToCooperatives || shouldScrollToDestacados || shouldScrollToDashboard) window.history.replaceState({}, document.title);
-
-    const scrollToDashboard = () => {
-      requestAnimationFrame(() => {
-        const el = document.getElementById('dashboard-ancash');
-        if (el) {
-          const navbar = document.querySelector('header.sticky');
-          const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 80;
-          const y = el.getBoundingClientRect().top + window.scrollY - navbarHeight - 16;
-          window.scrollTo({ top: y, behavior: 'smooth' });
-        }
-      });
-    };
-
-    if (dataLoaded.current) {
-      if (shouldScrollToCooperatives) {
-        requestAnimationFrame(() => {
-          const el = document.getElementById('cooperatives');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }
-      if (shouldScrollToDestacados) {
-        requestAnimationFrame(() => {
-          const el = document.getElementById('before-destacados');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }
-      if (shouldScrollToDashboard) {
-        scrollToDashboard();
-      }
-      return;
-    }
+    if (dataLoaded.current) return;
 
     const fetchData = async () => {
       try {
@@ -558,20 +546,11 @@ export default function HomePage() {
       } finally {
         setLoading(false);
         dataLoaded.current = true;
-        if (shouldScrollToCooperatives) {
+        if (pendingScrollRef.current) {
           requestAnimationFrame(() => {
-            const el = document.getElementById('cooperatives');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            scrollToElement(pendingScrollRef.current, 'instant');
+            pendingScrollRef.current = null;
           });
-        }
-        if (shouldScrollToDestacados) {
-          requestAnimationFrame(() => {
-            const el = document.getElementById('before-destacados');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }
-        if (shouldScrollToDashboard) {
-          scrollToDashboard();
         }
       }
     };
@@ -825,7 +804,7 @@ export default function HomePage() {
       </section>
 
       {/* Top Exportados */}
-      <section className="py-2 md:py-3">
+      <section className="py-4 md:py-6">
         <div className="container-page">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-5">
@@ -944,9 +923,9 @@ export default function HomePage() {
       </section>
 
       {/* Productos destacados */}
-      <span id="before-destacados" />
       <section className="py-4 md:py-6 bg-stone-50/50">
         <div className="container-page">
+          <span id="before-destacados" />
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
               eyebrow="Catálogo"
@@ -1066,6 +1045,17 @@ export default function HomePage() {
               </span>
             </Link>
 
+            <Link to="/producers" className="card p-6 group hover:border-primary/30 transition">
+              <Users className="h-8 w-8 text-primary mb-4" />
+              <h3 className="font-display font-semibold text-lg text-ink group-hover:text-primary transition">Directorio de productores</h3>
+              <p className="text-sm text-ink-muted mt-2 leading-relaxed">
+                Cooperativas, asociaciones y fundos certificados con contacto directo, volumen disponible y perfil exportador.
+              </p>
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-4">
+                Explorar <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+
             <Link to="/compradores-internacionales" className="card p-6 group hover:border-primary/30 transition">
               <Globe2 className="h-8 w-8 text-primary mb-4" />
               <h3 className="font-display font-semibold text-lg text-ink group-hover:text-primary transition">Compradores internacionales</h3>
@@ -1083,6 +1073,7 @@ export default function HomePage() {
       {/* Noticias */}
       <section className="py-4 md:py-6">
         <div className="container-page">
+          <span id="before-news" />
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <SectionHeader
               eyebrow="Sala de prensa"

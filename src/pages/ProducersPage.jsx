@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, TrendingUp, ArrowUp, Users, Building2, MapPin, Award, X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, TrendingUp, ArrowUp, Users, Building2, MapPin, Award, ArrowLeft, X } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import { formatNumber } from '../utils/format';
 import { supabase } from '../lib/supabase';
@@ -9,6 +9,7 @@ import { ZONE_LABELS } from '../data/mockData';
 import { getColorForZone, getInitials } from '../utils/helpers';
 
 export default function ProducersPage() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [valley, setValley] = useState('all');
   const [sort, setSort] = useState('volume');
@@ -149,6 +150,12 @@ export default function ProducersPage() {
   return (
     <div className="bg-cream animate-fade-in">
       <div className="container-page py-10 md:py-14">
+        <button
+          onClick={() => navigate('/', { state: { scrollTo: 'dashboard-ancash' } })}
+          className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-primary transition mb-4"
+        >
+          <ArrowLeft className="h-4 w-4" /> Volver
+        </button>
         <SectionHeader
           eyebrow="Productores"
           title="Directorio de cooperativas y asociaciones"

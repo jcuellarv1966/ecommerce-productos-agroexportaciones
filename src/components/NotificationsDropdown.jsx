@@ -38,7 +38,7 @@ export default function NotificationsDropdown() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setOpen(!open)}
-        className="relative p-2 rounded-lg hover:bg-stone-100 transition"
+        className="relative p-1.5 rounded-lg hover:bg-stone-100 transition"
       >
         <Bell className="h-5 w-5 text-ink-muted" />
         {unreadCount > 0 && (
