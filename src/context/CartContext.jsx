@@ -87,6 +87,11 @@ export function CartProvider({ children }) {
             await supabase.from('carrito_items').upsert({
               buyer_id: user.id,
               product_id: item.product_id,
+              product_name: item.product_name || '',
+              product_slug: item.product_slug || '',
+              producer_id: item.producer_id || null,
+              producer_name: item.producer_name || '',
+              image_url: item.image_url || '',
               quantity_kg: item.quantity_kg,
               unit_price: item.unit_price,
               incoterm: item.incoterm,
@@ -113,6 +118,11 @@ export function CartProvider({ children }) {
           await supabase.from('carrito_items').insert({
             buyer_id: user.id,
             product_id: item.product_id,
+            product_name: item.product_name || '',
+            product_slug: item.product_slug || '',
+            producer_id: item.producer_id || null,
+            producer_name: item.producer_name || '',
+            image_url: item.image_url || '',
             quantity_kg: item.quantity_kg,
             unit_price: item.unit_price,
             incoterm: item.incoterm,

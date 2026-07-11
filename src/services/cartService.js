@@ -17,6 +17,11 @@ export async function addCartItem(userId, item) {
     .upsert({
       buyer_id: userId,
       product_id: item.product_id,
+      product_name: item.product_name || '',
+      product_slug: item.product_slug || '',
+      producer_id: item.producer_id || null,
+      producer_name: item.producer_name || '',
+      image_url: item.image_url || '',
       quantity_kg: item.quantity_kg,
       unit_price: item.unit_price,
       incoterm: item.incoterm || 'FOB',
@@ -39,6 +44,11 @@ export async function updateCartItem(userId, productId, updates) {
       incoterm: updates.incoterm,
       incoterm_place: updates.incoterm_place,
       notes: updates.notes,
+      product_name: updates.product_name,
+      product_slug: updates.product_slug,
+      producer_id: updates.producer_id,
+      producer_name: updates.producer_name,
+      image_url: updates.image_url,
     })
     .eq('buyer_id', userId)
     .eq('product_id', productId)
