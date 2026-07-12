@@ -56,7 +56,7 @@ export default function MarketTable({ data, showProduct = true, compact = false,
   }, [data]);
 
   const filtered = useMemo(() => {
-    let result = [...data];
+    let result = data;
     if (searchTerm.trim()) {
       const term = searchTerm.trim().toLowerCase();
       result = result.filter(p =>
@@ -165,20 +165,6 @@ export default function MarketTable({ data, showProduct = true, compact = false,
                 trend === 'down' ? 'text-danger bg-red-50' :
                 'text-ink-muted bg-stone-50';
 
-              const trendDisplay = trend === 'up' ? (
-                <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold ${trendClass}`}>
-                  <ArrowUp className="h-3 w-3" /> {Math.abs(p.weeklyChange).toFixed(1)}%
-                </span>
-              ) : trend === 'down' ? (
-                <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold ${trendClass}`}>
-                  <ArrowDown className="h-3 w-3" /> {Math.abs(p.weeklyChange).toFixed(1)}%
-                </span>
-              ) : (
-                <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold ${trendClass}`}>
-                  <Minus className="h-3 w-3" /> 0.0%
-                </span>
-              );
-
               return (
                 <tr key={p.id}>
                   {showProduct && (
@@ -195,12 +181,14 @@ export default function MarketTable({ data, showProduct = true, compact = false,
                     </span>
                   </td>
                   <td className="font-mono font-medium text-ink">
-                    {formatPrice(p.pricePerKg.fob, currency)}
+                    {formatPrice(p.pricePerKg?.fob || 0, currency)}
                     <span className="text-ink-soft text-xs">/kg</span>
                   </td>
-                  <td className="text-ink-muted text-xs font-mono">{p.pricePerKg.range}</td>
+                  <td className="text-ink-muted text-xs font-mono">{p.pricePerKg?.range || '\u2014'}</td>
                   <td>
-                    {trendDisplay}
+                    <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold ${trendClass}`}>
+                      <TrendIcon className="h-3 w-3" /> {Math.abs(p.weeklyChange).toFixed(1)}%
+                    </span>
                   </td>
                   <td className="font-mono text-ink-muted text-xs whitespace-nowrap">
                     {p.daysSinceLastTx != null

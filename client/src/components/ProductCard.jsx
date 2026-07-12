@@ -1,9 +1,31 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUp, ArrowDown, CheckCircle2, MapPin, Minus } from 'lucide-react';
+import { ArrowUp, ArrowDown, CheckCircle2, MapPin, ShoppingCart } from 'lucide-react';
 import { formatPrice } from '../utils/format';
 import SafeImage from './SafeImage';
+import { useCart } from '../context/CartContext';
+import toast from 'react-hot-toast';
 
 export default function ProductCard({ product, variant = 'default' }) {
+  const { addItem } = useCart();
+
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({
+      product_id: product.id,
+      product_name: product.name,
+      product_slug: product.slug,
+      producer_id: product.producer_id || null,
+      producer_name: product.origin || '',
+      image_url: product.image || product.fallback || '',
+      quantity_kg: product.min_order_kg || 1000,
+      unit_price: product.pricePerKg?.fob || product.price_usd_kg || 0,
+      incoterm: 'FOB',
+      incoterm_place: '',
+    });
+    toast.success(`${product.name} agregado al carrito`);
+  };
+
   if (variant === 'compact') {
     return (
       <Link to={`/product/${product.slug}`} className="flex gap-3 p-3 rounded-lg hover:bg-primary-50/40 group transition">
@@ -18,25 +40,14 @@ export default function ProductCard({ product, variant = 'default' }) {
         <div className="min-w-0 flex-1">
           <div className="font-medium text-sm text-ink truncate group-hover:text-primary">{product.name}</div>
           <div className="text-xs text-ink-soft truncate">{product.origin} · {product.variety}</div>
-          <div className="text-xs font-mono text-primary mt-0.5">{formatPrice(product.pricePerKg.fob)}/kg</div>
+          <div className="text-xs font-mono text-primary mt-0.5">{formatPrice(product.pricePerKg?.fob || 0)}/kg</div>
         </div>
       </Link>
     );
   }
 
-  const trendDisplay = product.weeklyChange > 0 ? (
-    <span className="text-success inline-flex items-center gap-0.5 text-2xs font-semibold">
-      <ArrowUp className="h-3 w-3" /> {Math.abs(product.weeklyChange).toFixed(1)}%
-    </span>
-  ) : product.weeklyChange < 0 ? (
-    <span className="text-danger inline-flex items-center gap-0.5 text-2xs font-semibold">
-      <ArrowDown className="h-3 w-3" /> {Math.abs(product.weeklyChange).toFixed(1)}%
-    </span>
-  ) : (
-    <span className="text-ink-muted inline-flex items-center gap-0.5 text-2xs font-semibold">
-      <Minus className="h-3 w-3" /> 0.0%
-    </span>
-  );
+  const trend = product.weeklyChange > 0 ? 'up' : product.weeklyChange < 0 ? 'down' : 'flat';
+  const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : null;
 
   return (
     <div className="card group flex flex-col h-full">
@@ -68,7 +79,11 @@ export default function ProductCard({ product, variant = 'default' }) {
             <MapPin className="h-3.5 w-3.5" />
             <span>{product.origin}</span>
           </div>
-          {trendDisplay}
+          {TrendIcon && (
+            <span className={`inline-flex items-center gap-0.5 text-2xs font-semibold ${trend === 'up' ? 'text-success' : 'text-danger'}`}>
+              <TrendIcon className="h-3 w-3" /> {Math.abs(product.weeklyChange).toFixed(1)}%
+            </span>
+          )}
         </div>
 
         <Link to={`/product/${product.slug}`}>
@@ -84,7 +99,7 @@ export default function ProductCard({ product, variant = 'default' }) {
             <div>
               <div className="text-2xs uppercase tracking-wider text-ink-soft">FOB Referencial</div>
               <div className="font-mono font-bold text-ink text-lg leading-none mt-1">
-                {formatPrice(product.pricePerKg.fob)}<span className="text-xs text-ink-soft">/kg</span>
+                {formatPrice(product.pricePerKg?.fob || 0)}<span className="text-xs text-ink-soft">/kg</span>
               </div>
             </div>
             <div className="text-right">
@@ -96,9 +111,13 @@ export default function ProductCard({ product, variant = 'default' }) {
             <Link to={`/product/${product.slug}`} className="flex-1 btn-outline btn-sm justify-center">
               Detalles
             </Link>
-            <Link to={`/contact?product=${product.slug}`} className="flex-1 btn-primary btn-sm justify-center">
-              Cotizar <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <button
+              onClick={handleAddToCart}
+              className="flex-1 btn-primary btn-sm justify-center gap-1"
+            >
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Agregar
+            </button>
           </div>
         </div>
       </div>

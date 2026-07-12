@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { X, CheckCircle2, Building2, Mail, Phone, MapPin, Package, MessageSquare, Send } from 'lucide-react';
 import { getProducts } from '../backend';
+import { supabase } from '../lib/supabase';
+import toast from 'react-hot-toast';
 
 export default function QuoteModal({ open, onClose, preselectedSlug }) {
   const [sent, setSent] = useState(false);
@@ -8,22 +10,18 @@ export default function QuoteModal({ open, onClose, preselectedSlug }) {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({
     company: '', contact: '', email: '', phone: '', country: '',
-    product: preselectedSlug || '', quantity: '', incoterm: 'FOB', message: '',
+    product: preselectedSlug || '', quantity: '', incoterm: 'FOB', message: '', frecuency: 'Única',
   });
 
-  const resetForm = () => {
-    setSent(false);
-    setForm({
-      company: '', contact: '', email: '', phone: '', country: '',
-      product: preselectedSlug || '',
-      quantity: '', incoterm: 'FOB', message: '',
-    });
+  const handleOpenChange = (isOpen) => {
+    if (isOpen) {
+      setSent(false);
+      setForm(f => ({ ...f, product: preselectedSlug || f.product }));
+    }
   };
 
   useEffect(() => {
-    if (open) {
-      resetForm();
-    }
+    handleOpenChange(open);
   }, [open, preselectedSlug]);
 
   useEffect(() => {
@@ -35,7 +33,7 @@ export default function QuoteModal({ open, onClose, preselectedSlug }) {
           setProducts(data);
         }
       } catch (err) {
-        console.error('Error fetching products:', err);
+        toast.error('Error al cargar productos');
       } finally {
         setLoading(false);
       }
@@ -59,17 +57,28 @@ export default function QuoteModal({ open, onClose, preselectedSlug }) {
 
   if (!open) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    try {
+      const { error } = await supabase.from('quotes').insert({
+        company: form.company,
+        contact_name: form.contact,
+        email: form.email,
+        phone: form.phone,
+        country: form.country,
+        product_slug: form.product,
+        quantity: form.quantity,
+        incoterm: form.incoterm,
+        message: form.message,
+      });
+      if (error) throw error;
+      setSent(true);
+    } catch (err) {
+      toast.error('Error al enviar solicitud. Intente de nuevo.');
+    }
   };
 
   const update = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSent(true);
-  };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 animate-fade-in" aria-modal="true" role="dialog">
@@ -145,7 +154,7 @@ export default function QuoteModal({ open, onClose, preselectedSlug }) {
               </div>
               <div>
                 <label className="label">Frecuencia</label>
-                <select className="input">
+                <select className="input" value={form.frecuency || 'Única'} onChange={update('frecuency')}>
                   <option>Única</option><option>Mensual</option><option>Trimestral</option><option>Campaña completa</option>
                 </select>
               </div>

@@ -1,7 +1,7 @@
 export default function SectionHeader({ eyebrow, title, subtitle, action, align = 'left', light = false }) {
   const alignClass = align === 'center' ? 'text-center mx-auto' : 'text-left';
   return (
-    <div className={`max-w-3xl ${alignClass} ${align === 'center' ? '' : ''}`}>
+    <div className={`max-w-3xl ${alignClass}`}>
       {eyebrow && (
         <div className={`text-2xs font-semibold uppercase tracking-[0.18em] mb-3 ${light ? 'text-secondary-300' : 'text-secondary'}`}>
           {eyebrow}

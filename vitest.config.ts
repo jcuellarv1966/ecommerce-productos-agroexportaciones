@@ -17,7 +17,7 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
       exclude: [
         'node_modules/',
-        'src/main.tsx',
+        'client/src/main.tsx',
         '**/*.css',
         '**/*.stories.{ts,tsx}',
         '**/*.config.{ts,js}',

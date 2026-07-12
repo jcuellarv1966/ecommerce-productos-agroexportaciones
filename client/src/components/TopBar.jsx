@@ -33,7 +33,7 @@ export default function TopBar() {
               onBlur={() => setTimeout(() => setOpenLang(false), 150)}
               className="inline-flex items-center gap-1 hover:text-white transition"
             >
-              <Globe className="h-3.5 w-3.5" /> {LANGUAGES.find(l => l.code === lang).label}
+              <Globe className="h-3.5 w-3.5" /> {LANGUAGES.find(l => l.code === lang)?.label || 'ES'}
             </button>
             {openLang && (
               <div className="absolute right-0 top-full mt-1 bg-white text-ink shadow-pop rounded-md py-1 w-24 animate-slide-down z-50">

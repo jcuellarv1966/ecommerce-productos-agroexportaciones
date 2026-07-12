@@ -148,17 +148,6 @@ export default function ProductsPage() {
     setLoading(false);
   }
 
-  async function loadProducts() {
-    setLoading(true);
-    const { data } = await productsService.getAll();
-    setProducts(data);
-    setLoading(false);
-  }
-
-  async function loadProducers() {
-    const { data } = await producersService.getAll();
-    setProducers(data || []);
-  }
 
   function openCreate() {
     setEditing(null);
@@ -385,13 +374,13 @@ export default function ProductsPage() {
     }
     setModalOpen(false);
     setSaving(false);
-    loadProducts();
+    loadProductsWithSorting();
   }
 
   async function handleDelete(row) {
     if (window.confirm(`¿Eliminar producto "${row.name}"?`)) {
       await productsService.delete(row.id);
-      loadProducts();
+      loadProductsWithSorting();
     }
   }
 

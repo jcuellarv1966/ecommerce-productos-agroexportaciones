@@ -128,9 +128,16 @@ export default function PartnershipsPage() {
     { header: 'Año', accessor: 'year', render: (r) => (
       <span className="admin-badge-neutral">{r.year}</span>
     )},
-    { header: 'Estado', accessor: 'status', render: (r) => (
-      <span className={`admin-badge-${r.status === 'Activo' ? 'success' : 'warning'}`}>{r.status}</span>
-    )},
+    { header: 'Estado', accessor: 'status', render: (r) => {
+      const statusMap = {
+        'Activo': 'success',
+        'En progreso': 'warning',
+        'Implementación piloto': 'primary',
+        'Completado': 'neutral',
+        'Standby': 'danger',
+      };
+      return <span className={`admin-badge-${statusMap[r.status] || 'neutral'}`}>{r.status}</span>;
+    }},
     { header: 'Imagen', accessor: 'image_url', render: (r) => r.image_url ? (
       <img src={r.image_url} alt="" className="w-8 h-8 rounded-lg object-cover" />
     ) : '-' },

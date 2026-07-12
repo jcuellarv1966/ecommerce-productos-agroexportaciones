@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen, Search, ChevronDown, ChevronUp, RotateCcw, Handshake } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
 
@@ -301,15 +302,15 @@ export default function DashboardPage() {
               <Newspaper className="w-4 h-4 text-primary" />
               Noticias del sector
             </h3>
-            <a href="/news" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
-              Ver todas <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+            <Link to="/news" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
+               Ver todas <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-3 gap-4">
             {/* Main news — left column, spans all 3 rows */}
             {recentNews[0] && (
-              <a
-                href={recentNews[0].slug ? `/news/${recentNews[0].slug}` : '#'}
+              <Link
+                to={recentNews[0].slug ? `/news/${recentNews[0].slug}` : '#'}
                 className="relative rounded-xl overflow-hidden group block md:col-span-2 md:row-span-3"
               >
                 <div className="h-full min-h-[280px] bg-gradient-to-br from-primary/20 to-primary/5">
@@ -335,13 +336,13 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
-              </a>
+              </Link>
             )}
             {/* Right column — 3 items, one per grid row */}
             {recentNews.slice(1, 4).map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={item.slug ? `/news/${item.slug}` : '#'}
+                to={item.slug ? `/news/${item.slug}` : '#'}
                 className="flex gap-3 p-3 rounded-xl bg-white border border-line hover:border-primary/30 hover:shadow-sm transition-all group md:row-span-1"
               >
                 <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-bg-subtle">
@@ -362,7 +363,7 @@ export default function DashboardPage() {
                     {new Date(item.date).toLocaleDateString('es-ES')}
                   </span>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -376,15 +377,15 @@ export default function DashboardPage() {
               <Handshake className="w-4 h-4 text-primary" />
               Alianzas
             </h3>
-            <a href="/partnerships" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
-              Ver todas <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+              <Link to="/partnerships" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
+               Ver todas <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {recentPartnerships.map((p) => (
-              <a
+              <Link
                 key={p.id}
-                href={p.slug ? `/partnerships/${p.slug}` : '#'}
+                to={p.slug ? `/partnerships/${p.slug}` : '#'}
                 className="card p-0 block hover:shadow-md transition-shadow cursor-pointer group overflow-hidden rounded-xl bg-white border border-line"
               >
                 {p.image_url && (
@@ -404,7 +405,7 @@ export default function DashboardPage() {
                   </div>
                   <span className="badge-neutral shrink-0 text-2xs">{p.year}</span>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -414,9 +415,9 @@ export default function DashboardPage() {
       <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.2s' }}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-display font-bold text-ink">Consultas Recientes</h3>
-          <a href="/inquiries" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
+          <Link to="/inquiries" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
             Ver todas <ArrowRight className="w-3.5 h-3.5" />
-          </a>
+          </Link>
         </div>
         <div className="space-y-3">
           {recentInquiries.length === 0 ? (

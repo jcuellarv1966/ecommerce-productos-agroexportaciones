@@ -15,6 +15,7 @@ import {
   UserCheck,
   Tags,
   Globe,
+  Shield,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -25,6 +26,7 @@ const menuItems = [
   { to: '/producers', icon: Users, label: 'Productores' },
   { to: '/profiles', icon: Users, label: 'Perfiles' },
   { to: '/peru-buyers', icon: Globe, label: 'Compradores Perú' },
+  { to: '/users', icon: Shield, label: 'Usuarios' },
   { to: '/team', icon: UserCheck, label: 'Equipo' },
   { to: '/events', icon: Calendar, label: 'Eventos' },
   { to: '/news', icon: Newspaper, label: 'Noticias' },

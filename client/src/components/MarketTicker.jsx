@@ -13,12 +13,11 @@ export default function MarketTicker({ items = [] }) {
         </div>
         <div className="flex-1 overflow-hidden mask-fade-r">
           <div className="flex gap-8 py-2.5 animate-marquee whitespace-nowrap">
-    {displayItems.map((p, i) => {
-              const weeklyChange = p.weeklyChange;
-              const up = (weeklyChange || 0) >= 0;
+            {displayItems.map((p, i) => {
+              const up = (p.weeklyChange || p.change || 0) >= 0;
               const price = p.pricePerKg?.fob || p.value || 0;
               const name = p.name || p.label?.split(' · ')[0] || '';
-              const change = weeklyChange || 0;
+              const change = p.weeklyChange || p.change || 0;
               return (
                 <div key={`${p.id || p.label || i}-${i}`} className="flex items-center gap-2.5 text-sm shrink-0">
                   <span className="font-medium text-white/90">{name}</span>
@@ -29,10 +28,10 @@ export default function MarketTicker({ items = [] }) {
                   </span>
                 </div>
               );
-            })
-          )}
-        }
-      )
-    }
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

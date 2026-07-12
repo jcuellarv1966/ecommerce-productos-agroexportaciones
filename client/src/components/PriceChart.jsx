@@ -20,7 +20,7 @@ export default function PriceChart({ data, color = '#1F4D2A', height = 180, show
     const min = Math.min(...values);
     const max = Math.max(...values);
     const range = max - min || 1;
-    const stepX = data.length > 1 ? chartW / (data.length - 1) : 0;
+    const stepX = data.length > 1 ? chartW / (data.length - 1) : chartW;
 
     const points = data.map((d, i) => {
       const x = padding.left + i * stepX;

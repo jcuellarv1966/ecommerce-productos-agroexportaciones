@@ -126,9 +126,9 @@ export default function Footer() {
         <div className="container-page py-5 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-white/40">
           <p>© {new Date().getFullYear()} AgroAncash. Todos los derechos reservados.</p>
           <div className="flex gap-5">
-            <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-white transition">Política de privacidad</a>
-            <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-white transition">Términos de servicio</a>
-            <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-white transition">Cookies</a>
+            <Link to="/about#documentos" className="hover:text-white transition">Política de privacidad</Link>
+            <Link to="/about#documentos" className="hover:text-white transition">Términos de servicio</Link>
+            <Link to="/about#documentos" className="hover:text-white transition">Cookies</Link>
           </div>
         </div>
       </div>
