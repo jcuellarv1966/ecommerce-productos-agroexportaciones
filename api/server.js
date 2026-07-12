@@ -1,5 +1,9 @@
 import dotenv from 'dotenv'
-dotenv.config({ path: '../.env' })
+import { fileURLToPath } from 'url'
+import path from 'path'
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+dotenv.config({ path: path.resolve(__dirname, '../.env') })
 import express from 'express'
 import cors from 'cors'
 import http from 'http'
@@ -311,7 +315,7 @@ app.get('*', (req, res) => {
   res.sendFile('dist/index.html', { root: '.' })
 })
 
-const PORT = process.env.PORT || 3001
+const PORT = process.env.PORT || 3002
 app.listen(PORT, () => {
   console.log(`API corriendo en puerto ${PORT}`)
 })
