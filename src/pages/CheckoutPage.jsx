@@ -56,10 +56,10 @@ export default function CheckoutPage() {
 
     setCreating(true);
     try {
-      const order = await createOrder(user.id, items, shipping);
+      const result = await createOrder(user.id, items, shipping);
       await clearCart();
       toast.success('Orden creada exitosamente');
-      navigate(`/payment/${order.id}`);
+      navigate(`/payment/${result.order.id}`);
     } catch (err) {
       console.error('Error creating order:', err);
       toast.error(err.message || 'Error al crear la orden');

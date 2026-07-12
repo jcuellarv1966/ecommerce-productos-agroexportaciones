@@ -15,7 +15,7 @@ export default function ProductCard({ product, variant = 'default' }) {
       product_id: product.id,
       product_name: product.name,
       product_slug: product.slug,
-      producer_id: product.producer_id || '',
+      producer_id: product.producer_id || null,
       producer_name: product.origin || '',
       image_url: product.image || product.fallback || '',
       quantity_kg: product.min_order_kg || 1000,

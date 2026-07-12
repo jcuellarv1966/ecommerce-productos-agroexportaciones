@@ -38,20 +38,6 @@ export async function initStripePayment(orderId, buyerId) {
 
   const { clientSecret, paymentIntentId } = await response.json();
 
-  const { error: pErr } = await supabase
-    .from('payments')
-    .insert({
-      order_id: orderId,
-      provider: 'stripe',
-      provider_payment_id: paymentIntentId,
-      amount: order.total_usd,
-      currency: order.currency || 'USD',
-      status: 'pending',
-      metadata: { client_secret: clientSecret },
-    });
-
-  if (pErr) throw pErr;
-
   return { clientSecret, paymentIntentId };
 }
 
@@ -77,28 +63,6 @@ export async function confirmStripePayment(orderId, paymentIntentId) {
   }
 
   const result = await response.json();
-
-  if (result.status === 'succeeded') {
-    await supabase
-      .from('payments')
-      .update({ status: 'succeeded' })
-      .eq('order_id', orderId)
-      .eq('provider_payment_id', paymentIntentId);
-
-    await supabase
-      .from('orders')
-      .update({
-        status: 'payment_completed',
-        paid_at: new Date().toISOString(),
-      })
-      .eq('id', orderId);
-  } else {
-    await supabase
-      .from('payments')
-      .update({ status: 'failed' })
-      .eq('order_id', orderId)
-      .eq('provider_payment_id', paymentIntentId);
-  }
 
   return result;
 }

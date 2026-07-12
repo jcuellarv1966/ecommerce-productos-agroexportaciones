@@ -33,7 +33,7 @@ export async function createOrder(buyerId, cartItems, shipping = {}) {
     .from('orders')
     .insert({
       buyer_id: buyerId,
-      status: 'quote_requested',
+      status: 'payment_pending',
       currency: 'USD',
       subtotal_usd: subtotal,
       freight_usd: freight,
@@ -53,15 +53,34 @@ export async function createOrder(buyerId, cartItems, shipping = {}) {
   const items = cartItems.map(i => ({
     order_id: order.id,
     product_id: i.product_id,
-    producer_id: i.producer_id,
+    producer_id: i.producer_id || null,
     quantity_kg: i.quantity_kg,
     unit_price_usd: i.unit_price,
     incoterm: i.incoterm || incoterm,
   }));
 
+  // Ensure producer_id from products table for items missing it
+  const missingProducer = items.some(i => !i.producer_id);
+  if (missingProducer) {
+    const productIds = items.filter(i => !i.producer_id).map(i => i.product_id);
+    const { data: products } = await supabase
+      .from('products')
+      .select('id, producer_id')
+      .in('id', productIds);
+    const prodMap = new Map((products || []).map(p => [p.id, p.producer_id]));
+    for (const item of items) {
+      if (!item.producer_id) {
+        item.producer_id = prodMap.get(item.product_id) || null;
+      }
+    }
+  }
+
+  // Filter out items still missing producer_id
+  const validItems = items.filter(i => i.producer_id);
+
   const { error: itemsErr } = await supabase
     .from('order_items')
-    .insert(items);
+    .insert(validItems);
 
   if (itemsErr) {
     await supabase.from('orders').delete().eq('id', order.id);
@@ -80,7 +99,7 @@ export async function getMyOrders(userId) {
       *,
       order_items (
         id, product_id, producer_id, quantity_kg, unit_price_usd, total_price_usd, incoterm,
-        products ( name, slug, image_url ),
+        products ( name, slug ),
         producers ( farm_name )
       ),
       quotes ( id, amount_usd, status, valid_until, notes, created_at )
@@ -136,9 +155,6 @@ export async function getOrderById(orderId) {
 
 export async function updateOrderStatus(orderId, status) {
   const validTransitions = {
-    quote_requested: ['quote_sent', 'cancelled'],
-    quote_sent: ['quote_accepted', 'quote_declined', 'cancelled'],
-    quote_accepted: ['payment_pending', 'cancelled'],
     payment_pending: ['payment_completed', 'cancelled'],
     payment_completed: ['documentation', 'shipped', 'cancelled'],
     documentation: ['shipped', 'cancelled'],

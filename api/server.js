@@ -1,3 +1,5 @@
+import dotenv from 'dotenv'
+dotenv.config({ path: '../.env' })
 import express from 'express'
 import cors from 'cors'
 import http from 'http'
@@ -44,14 +46,20 @@ app.use((req, res, next) => {
 })
 
 async function getUser(token) {
-  if (!token) return null
+  console.log('[requireAuth] Received token:', token ? token.substring(0, 20) + '...' : 'NONE')
+  if (!token || token === 'Bearer undefined') return null
   const { data: { user }, error } = await supabase.auth.getUser(token.replace('Bearer ', ''))
+  if (error) console.error('[requireAuth] Get user error:', error.message)
   return error ? null : user
 }
 
 async function requireAuth(req, res, next) {
+  console.log(`[requireAuth] Intercepting ${req.method} ${req.path}`)
   const user = await getUser(req.headers.authorization)
-  if (!user) return res.status(401).json({ error: 'No autorizado' })
+  if (!user) {
+    console.error(`[requireAuth] 401 Unauthorized for ${req.path}`)
+    return res.status(401).json({ error: 'No autorizado' })
+  }
   req.user = user
   next()
 }
@@ -67,8 +75,12 @@ app.post('/api/stripe-payment/create-intent', requireAuth, async (req, res) => {
     if (!stripe) return res.status(500).json({ error: 'Stripe no configurado' })
 
     const { orderId, amount, currency } = req.body
+    console.log(`[stripe-payment] orderId received:`, orderId)
+    
     const { data: order, error: oErr } = await supabase
       .from('orders').select('id, total_usd, buyer_id, status').eq('id', orderId).single()
+      
+    console.log(`[stripe-payment] Query result:`, { order, oErr })
 
     if (oErr || !order) return res.status(404).json({ error: 'Orden no encontrada' })
     if (order.buyer_id !== req.user.id) return res.status(403).json({ error: 'No eres el dueño' })
@@ -80,6 +92,18 @@ app.post('/api/stripe-payment/create-intent', requireAuth, async (req, res) => {
       metadata: { order_id: orderId },
       automatic_payment_methods: { enabled: true },
     })
+
+    const { error: pErr } = await supabase.from('payments').insert({
+      order_id: orderId,
+      provider: 'stripe',
+      provider_payment_id: paymentIntent.id,
+      amount: order.total_usd,
+      currency: order.currency || 'USD',
+      status: 'pending',
+      metadata: { client_secret: paymentIntent.client_secret }
+    })
+
+    if (pErr) console.error('[stripe-payment] Insert payment error:', pErr)
 
     res.json({ clientSecret: paymentIntent.client_secret, paymentIntentId: paymentIntent.id })
   } catch (err) {
@@ -182,7 +206,7 @@ app.post('/api/generate-document', requireAuth, async (req, res) => {
     }
 
     const { data: order, error: oErr } = await supabase
-      .from('orders').select('*, profiles!buyer_id(full_name, email), order_items(id, producer_id, product_name, quantity, unit, unit_price_usd, total_price_usd, incoterm, origin_port, destination_port, producers(farm_name))')
+      .from('orders').select('*, profiles!buyer_id(full_name, email), order_items(id, producer_id, product_id, quantity_kg, unit_price_usd, total_price_usd, incoterm, products(name, slug), producers(farm_name))')
       .eq('id', orderId).single()
 
     if (oErr || !order) return res.status(404).json({ error: 'Orden no encontrada' })
@@ -257,15 +281,17 @@ function generatePDF(doc, order, docType) {
   let total = 0
   for (const item of (order.order_items || [])) {
     const y = doc.y
-    doc.text(item.product_name || 'Producto', 50, y, { width: 200 })
-    doc.text(String(item.quantity || ''), 270, y, { width: 50 })
+    const productName = item.products?.name || 'Producto'
+    const qty = item.quantity_kg || 0
+    doc.text(productName, 50, y, { width: 200 })
+    doc.text(`${qty} kg`, 270, y, { width: 50 })
     if (docType === 'commercial_invoice') {
       doc.text(`$${Number(item.unit_price_usd || 0).toFixed(2)}`, 340, y, { width: 80 })
-      const lineTotal = (item.quantity || 0) * (item.unit_price_usd || 0)
+      const lineTotal = qty * (item.unit_price_usd || 0)
       doc.text(`$${lineTotal.toFixed(2)}`, 430, y, { width: 80 })
       total += lineTotal
     } else {
-      doc.text(item.unit || 'unidad', 320, y, { width: 80 })
+      doc.text('kg', 320, y, { width: 80 })
     }
     doc.moveDown(0.3)
   }
