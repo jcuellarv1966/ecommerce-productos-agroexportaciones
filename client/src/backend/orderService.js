@@ -56,7 +56,6 @@ export async function createOrder(buyerId, cartItems, shipping = {}) {
     producer_id: i.producer_id || null,
     quantity_kg: i.quantity_kg,
     unit_price_usd: i.unit_price,
-    total_price_usd: i.quantity_kg * i.unit_price,
     incoterm: i.incoterm || incoterm,
   }));
 

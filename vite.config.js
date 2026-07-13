@@ -14,7 +14,18 @@ export default defineConfig({
       '/supabase': {
         target: 'https://agroexportaciones-ancash-supabase.educadigital.cloud',
         changeOrigin: true,
+        secure: false,
+        ws: true,
         rewrite: (path) => path.replace(/^\/supabase/, ''),
+        configure: (proxy) => {
+          proxy.on('error', (err, _req, res) => {
+            console.error('[vite proxy /supabase]', err.message);
+            if (res && typeof res.writeHead === 'function' && !res.headersSent) {
+              res.writeHead(502, { 'Content-Type': 'text/plain' });
+            }
+            if (res && typeof res.end === 'function') res.end('Bad gateway (Supabase dev proxy)');
+          });
+        },
       },
       '/api': {
         target: 'http://localhost:3002',

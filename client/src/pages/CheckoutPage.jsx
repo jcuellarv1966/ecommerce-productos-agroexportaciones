@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { ShoppingCart, ArrowLeft, Package, Shield, FileText, Loader2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -23,6 +23,7 @@ export default function CheckoutPage() {
   const [step, setStep] = useState('review');
   const [shipping, setShipping] = useState(null);
   const [creating, setCreating] = useState(false);
+  const submittingRef = useRef(false);
 
   const groups = groupItemsByProducer(items);
 
@@ -48,12 +49,14 @@ export default function CheckoutPage() {
   const totalWeight = items.reduce((s, i) => s + (i.quantity_kg || 0), 0);
 
   const handleCreateOrder = async () => {
+    if (submittingRef.current) return;
     if (!shipping?.destination_country || !shipping?.destination_port) {
       toast.error('Completa los datos de envío primero');
       setStep('shipping');
       return;
     }
 
+    submittingRef.current = true;
     setCreating(true);
     try {
       const result = await createOrder(user.id, items, shipping);
@@ -64,6 +67,7 @@ export default function CheckoutPage() {
       toast.error(err.message || 'Error al crear la orden');
     } finally {
       setCreating(false);
+      submittingRef.current = false;
     }
   };
 
