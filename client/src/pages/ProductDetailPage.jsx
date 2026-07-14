@@ -23,6 +23,29 @@ const TABS = [
   { id: 'certifications', label: 'Certificaciones' },
 ];
 
+// Mapea el nombre de certificación (usado en product.certifications y en la DB) al slug del PDF.
+const CERT_PDF_SLUG = {
+  'Global GAP': 'global-gap',
+  'SENASA': 'senasa',
+  'Orgánico': 'organico',
+  'Orgánico (USDA)': 'organico-usda',
+  'Orgánico (EU)': 'organico-eu',
+  'Fair Trade': 'fair-trade',
+  'HACCP': 'haccp',
+  'BRC': 'brc',
+  'Campo Limpio': 'campo-limpio',
+  'For Life': 'for-life',
+  'GMP': 'gmp',
+  'Grasp': 'grasp',
+  'GRASP': 'grasp',
+  'Huella de Carbono': 'huella-de-carbono',
+  'Kosher': 'kosher',
+  'LEAF Marque': 'leaf-marque',
+  'Rainforest Alliance': 'rainforest-alliance',
+  'SMETA': 'smeta',
+  'SPRING': 'spring',
+};
+
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -513,17 +536,40 @@ export default function ProductDetailPage() {
             )}
             {tab === 'certifications' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {product.certifications.map(c => (
-                  <div key={c} className="flex items-start gap-3 p-4 rounded-lg border border-line">
-                    <div className="w-10 h-10 rounded-md bg-primary-50 text-primary flex items-center justify-center shrink-0">
-                      <Award className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-ink">{c}</div>
-                      <div className="text-xs text-ink-soft mt-0.5">Certificación vigente · Auditoría anual</div>
-                    </div>
-                  </div>
-                ))}
+                {product.certifications.map(c => {
+                  const slug = CERT_PDF_SLUG[c];
+                  const hasPdf = Boolean(slug);
+                  const logoSrc = slug ? `/certifications/logos/${slug}.svg` : null;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      disabled={!hasPdf}
+                      onClick={() => hasPdf && window.open(`/certifications/${slug}.pdf`, '_blank', 'noopener,noreferrer')}
+                      className={
+                        'text-left flex items-start gap-3 p-4 rounded-lg border border-line transition-colors ' +
+                        (hasPdf
+                          ? 'hover:border-primary hover:bg-primary-50 cursor-pointer'
+                          : 'opacity-60 cursor-not-allowed')
+                      }
+                      title={hasPdf ? `Ver detalle de la certificación ${c} (PDF)` : `Detalle de ${c} en preparación`}
+                    >
+                      <div className="w-10 h-10 rounded-md bg-primary-50 text-primary flex items-center justify-center shrink-0 overflow-hidden">
+                        {logoSrc ? (
+                          <img src={logoSrc} alt={c} className="w-full h-full object-contain p-1" />
+                        ) : (
+                          <Award className="h-5 w-5" />
+                        )}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-ink">{c}</div>
+                        <div className="text-xs text-ink-soft mt-0.5">
+                          {hasPdf ? 'Certificación vigente · Ver detalle (PDF)' : 'Detalle en preparación'}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -1,9 +1,10 @@
-import { Eye, Edit, Trash2, Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Eye, Edit, Trash2, Search, X, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react';
 import { useState, useMemo } from 'react';
 
 export default function DataTable({ columns, data, onEdit, onDelete, onView, actions = true, pageSize = 10 }) {
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   
   const filteredData = useMemo(() => {
     if (!search) return data;
@@ -16,8 +17,30 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
     );
   }, [data, search, columns]);
   
-  const totalPages = Math.ceil(filteredData.length / pageSize);
-  const paginatedData = filteredData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const sortedData = useMemo(() => {
+    if (sortConfig.key == null) return filteredData;
+    const col = columns[sortConfig.key];
+    if (!col) return filteredData;
+    const dir = sortConfig.direction === 'asc' ? 1 : -1;
+    return [...filteredData].sort((a, b) => {
+      const av = col.accessor ? (typeof col.accessor === 'function' ? col.accessor(a) : a[col.accessor]) : '';
+      const bv = col.accessor ? (typeof col.accessor === 'function' ? col.accessor(b) : b[col.accessor]) : '';
+      return String(av ?? '').localeCompare(String(bv ?? ''), 'es', { sensitivity: 'base' }) * dir;
+    });
+  }, [filteredData, sortConfig, columns]);
+  
+  const totalPages = Math.ceil(sortedData.length / pageSize);
+  const paginatedData = sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  function handleSort(idx) {
+    if (!columns[idx]?.sortable) return;
+    setCurrentPage(1);
+    setSortConfig((prev) =>
+      prev.key === idx
+        ? { key: idx, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
+        : { key: idx, direction: 'asc' }
+    );
+  }
   
   return (
     <div className="space-y-4">
@@ -56,7 +79,25 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
               <tr>
                 {columns.map((col, idx) => (
                   <th key={idx} className="font-semibold text-xs">
-                    {col.header}
+                    {col.sortable ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSort(idx)}
+                        className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                        title="Ordenar"
+                      >
+                        {col.header}
+                        {sortConfig.key === idx ? (
+                          sortConfig.direction === 'asc'
+                            ? <ArrowUp className="w-3 h-3" />
+                            : <ArrowDown className="w-3 h-3" />
+                        ) : (
+                          <ChevronsUpDown className="w-3 h-3 opacity-40" />
+                        )}
+                      </button>
+                    ) : (
+                      col.header
+                    )}
                   </th>
                 ))}
                 {actions && <th className="text-right pr-4">Acciones</th>}

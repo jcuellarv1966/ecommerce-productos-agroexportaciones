@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Search, SlidersHorizontal, X, LayoutGrid, Table2,
@@ -19,6 +19,93 @@ const SORTS = [
   { id: 'volume', label: 'Mayor volumen' },
   { id: 'change', label: 'Mayor variación' },
 ];
+
+const CatalogFilters = memo(function CatalogFilters({
+  selectedValleys,
+  setSelectedValleys,
+  selectedCerts,
+  setSelectedCerts,
+  priceRange,
+  setPriceRange,
+  clearFilters,
+  activeFiltersCount,
+}) {
+  const toggleSet = (setter) => (value) => {
+    setter(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="font-semibold text-sm text-ink mb-3 flex items-center justify-between">
+          Valle de origen
+          {selectedValleys.length > 0 && (
+            <button onClick={() => setSelectedValleys([])} className="text-2xs text-primary hover:underline">Limpiar</button>
+          )}
+        </h3>
+        <div className="space-y-2">
+          {VALLEYS.map(v => (
+            <label key={v.id} className="flex items-center gap-2 cursor-pointer group">
+              <input
+                type="checkbox"
+                checked={selectedValleys.includes(v.id)}
+                onChange={() => toggleSet(setSelectedValleys)(v.id)}
+                className="rounded text-primary focus:ring-primary h-4 w-4 border-line"
+              />
+              <span className="text-sm text-ink-muted group-hover:text-ink">{v.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-semibold text-sm text-ink mb-3 flex items-center justify-between">
+          Certificaciones
+          {selectedCerts.length > 0 && (
+            <button onClick={() => setSelectedCerts([])} className="text-2xs text-primary hover:underline">Limpiar</button>
+          )}
+        </h3>
+        <div className="space-y-2">
+          {CERTIFICATIONS.map(c => (
+            <label key={c} className="flex items-center gap-2 cursor-pointer group">
+              <input
+                type="checkbox"
+                checked={selectedCerts.includes(c)}
+                onChange={() => toggleSet(setSelectedCerts)(c)}
+                className="rounded text-primary focus:ring-primary h-4 w-4 border-line"
+              />
+              <span className="text-sm text-ink-muted group-hover:text-ink inline-flex items-center gap-1">
+                <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-semibold text-sm text-ink mb-3">Precio FOB máximo</h3>
+        <input
+          type="range"
+          min="2" max="30" step="0.5"
+          value={priceRange}
+          onChange={(e) => setPriceRange(Number(e.target.value))}
+          className="w-full accent-primary"
+        />
+        <div className="flex items-center justify-between mt-1 text-xs text-ink-soft font-mono">
+          <span>USD 2.00</span>
+          <span className="font-semibold text-ink">Hasta {formatPrice(priceRange)}/kg</span>
+          <span>USD 30.00</span>
+        </div>
+      </div>
+
+      {activeFiltersCount > 0 && (
+        <button onClick={clearFilters} className="btn-outline btn-sm w-full">
+          <X className="h-3.5 w-3.5" /> Limpiar todos los filtros
+        </button>
+      )}
+    </div>
+  );
+});
 
 export default function CatalogPage() {
   const [params, setParams] = useSearchParams();
@@ -114,76 +201,17 @@ export default function CatalogPage() {
 
   const activeFiltersCount = selectedValleys.length + selectedCerts.length + (priceRange < 30 ? 1 : 0);
 
-  const FiltersPanel = (
-    <div className="space-y-6">
-      <div>
-        <h3 className="font-semibold text-sm text-ink mb-3 flex items-center justify-between">
-          Valle de origen
-          {selectedValleys.length > 0 && (
-            <button onClick={() => setSelectedValleys([])} className="text-2xs text-primary hover:underline">Limpiar</button>
-          )}
-        </h3>
-        <div className="space-y-2">
-          {VALLEYS.map(v => (
-            <label key={v.id} className="flex items-center gap-2 cursor-pointer group">
-              <input
-                type="checkbox"
-                checked={selectedValleys.includes(v.id)}
-                onChange={() => toggleSet(setSelectedValleys)(v.id)}
-                className="rounded text-primary focus:ring-primary h-4 w-4 border-line"
-              />
-              <span className="text-sm text-ink-muted group-hover:text-ink">{v.label}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 className="font-semibold text-sm text-ink mb-3 flex items-center justify-between">
-          Certificaciones
-          {selectedCerts.length > 0 && (
-            <button onClick={() => setSelectedCerts([])} className="text-2xs text-primary hover:underline">Limpiar</button>
-          )}
-        </h3>
-        <div className="space-y-2">
-          {CERTIFICATIONS.map(c => (
-            <label key={c} className="flex items-center gap-2 cursor-pointer group">
-              <input
-                type="checkbox"
-                checked={selectedCerts.includes(c)}
-                onChange={() => toggleSet(setSelectedCerts)(c)}
-                className="rounded text-primary focus:ring-primary h-4 w-4 border-line"
-              />
-              <span className="text-sm text-ink-muted group-hover:text-ink inline-flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 className="font-semibold text-sm text-ink mb-3">Precio FOB máximo</h3>
-          <input
-            type="range"
-            min="2" max="30" step="0.5"
-            value={priceRange}
-            onChange={(e) => setPriceRange(Number(e.target.value))}
-            className="w-full accent-primary"
-          />
-          <div className="flex items-center justify-between mt-1 text-xs text-ink-soft font-mono">
-            <span>USD 2.00</span>
-            <span className="font-semibold text-ink">Hasta {formatPrice(priceRange)}/kg</span>
-            <span>USD 30.00</span>
-        </div>
-      </div>
-
-      {activeFiltersCount > 0 && (
-        <button onClick={clearFilters} className="btn-outline btn-sm w-full">
-          <X className="h-3.5 w-3.5" /> Limpiar todos los filtros
-        </button>
-      )}
-    </div>
+  const renderFilters = (
+    <CatalogFilters
+      selectedValleys={selectedValleys}
+      setSelectedValleys={setSelectedValleys}
+      selectedCerts={selectedCerts}
+      setSelectedCerts={setSelectedCerts}
+      priceRange={priceRange}
+      setPriceRange={setPriceRange}
+      clearFilters={clearFilters}
+      activeFiltersCount={activeFiltersCount}
+    />
   );
 
   return (
@@ -255,7 +283,7 @@ export default function CatalogPage() {
                   <span className="ml-auto badge-primary">{activeFiltersCount}</span>
                 )}
               </div>
-              {FiltersPanel}
+              {renderFilters}
             </div>
           </aside>
 
@@ -270,7 +298,7 @@ export default function CatalogPage() {
                     <X className="h-5 w-5" />
                   </button>
                 </div>
-                <div className="p-5">{FiltersPanel}</div>
+                <div className="p-5">{renderFilters}</div>
               </div>
             </div>
           )}
