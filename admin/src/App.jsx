@@ -13,7 +13,6 @@ import EventsPage from './pages/EventsPage';
 import DocumentsPage from './pages/DocumentsPage';
 import NewsPage from './pages/NewsPage';
 import PartnershipsPage from './pages/PartnershipsPage';
-import UsersPage from './pages/UsersPage';
 import TeamPage from './pages/TeamPage';
 import PeruBuyersPage from './pages/PeruBuyersPage';
 
@@ -37,7 +36,6 @@ export default function App() {
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="news" element={<NewsPage />} />
             <Route path="partnerships" element={<PartnershipsPage />} />
-            <Route path="users" element={<UsersPage />} />
             <Route path="peru-buyers" element={<PeruBuyersPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
