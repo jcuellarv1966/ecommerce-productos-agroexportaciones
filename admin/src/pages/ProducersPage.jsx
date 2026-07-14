@@ -148,7 +148,7 @@ export default function ProducersPage() {
       zone: row.zone || 'callejon_de_huaylas',
       address: row.address || '',
       phone: row.profiles?.phone || '',
-      contact_email: row.profiles?.contact_email || '',
+      contact_email: row.profiles?.contact_email || row.profiles?.email || '',
       website: row.social_media?.website || '',
       ruc: row.social_media?.ruc || '',
       hectares: row.hectares || '',
@@ -315,6 +315,23 @@ export default function ProducersPage() {
       },
     },
     { header: 'Zona', accessor: 'zone', render: (r) => <span className="admin-badge-primary">{r.zone?.replace(/_/g, ' ')}</span> },
+    {
+      header: 'Teléfono',
+      accessor: 'profiles.phone',
+      render: (r) => r.profiles?.phone
+        ? <a href={`tel:${r.profiles.phone}`} className="text-sm font-mono text-ink hover:text-primary">{r.profiles.phone}</a>
+        : <span className="text-ink-muted text-xs">—</span>,
+    },
+    {
+      header: 'Email',
+      accessor: 'profiles.contact_email',
+      render: (r) => {
+        const email = r.profiles?.contact_email || r.profiles?.email;
+        return email
+          ? <a href={`mailto:${email}`} className="text-sm text-ink hover:text-primary break-all">{email}</a>
+          : <span className="text-ink-muted text-xs">—</span>;
+      },
+    },
     {
       header: 'RUC',
       accessor: 'social_media',
