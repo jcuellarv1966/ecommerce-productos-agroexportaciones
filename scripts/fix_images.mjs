@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { readFile } from 'fs/promises';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -16,8 +17,50 @@ if (!supabaseUrl || !supabaseKey || supabaseUrl.startsWith('/')) {
 
 const APPLY = process.argv.includes('--apply');
 const FORCE = process.argv.includes('--force');
+const PER_PRODUCT = 4;
 const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
 const TIMEOUT_MS = 15000;
+
+// ---------------------------------------------------------------------------
+// Pool de imágenes libres y verificadas por CATEGORÍA (scripts/find_free_images.mjs:
+// Unsplash/Pexels + Wikimedia Commons). Cada categoría tiene suficientes imágenes
+// ÚNICAS para dar 4 DISTINTAS a cada producto de esa categoría sin repeticiones:
+// se asignan porciones distintas mediante un cursor por categoría.
+// ---------------------------------------------------------------------------
+let poolByCat = new Map();
+try {
+  const raw = await readFile(path.resolve(__dirname, 'product_images_pool.json'), 'utf8');
+  for (const [cat, imgs] of Object.entries(JSON.parse(raw))) {
+    poolByCat.set(cat, imgs.map((im) => ({ url: im.url, alt: im.alt || '' })));
+  }
+  console.log(`ℹ️  Pool libre por categoría cargado: ${poolByCat.size} categoría(s).`);
+} catch (e) {
+  console.log('ℹ️  No se pudo cargar product_images_pool.json (se usará IMAGE_LIBRARY).');
+}
+// Cursor de asignación por categoría (garantiza imágenes distintas por producto).
+const cursorByCat = new Map();
+// Conjunto global de URLs ya asignadas a algún producto (evita repeticiones
+// entre productos de distintas categorías que comparten semillas).
+const globalUsed = new Set();
+// Devuelve 4 imágenes distintas del pool de la categoría (y no usadas en otro
+// producto), avanzando el cursor de la categoría.
+function nextSlice(key) {
+  const pool = (key && poolByCat.get(key)) || [];
+  if (!pool.length) return null;
+  const start = cursorByCat.get(key) || 0;
+  const slice = [];
+  let idx = start;
+  let guard = 0;
+  while (slice.length < PER_PRODUCT && guard < pool.length * 4 + 4) {
+    const im = pool[idx % pool.length];
+    idx++; guard++;
+    if (globalUsed.has(im.url)) continue;
+    globalUsed.add(im.url);
+    slice.push(im);
+  }
+  cursorByCat.set(key, idx);
+  return slice;
+}
 
 // ---------------------------------------------------------------------------
 // Generadores de URL (todas verificadas como imagen válida en pexels/unsplash,
@@ -222,22 +265,30 @@ let fixed = 0, inserted = 0, replaced = 0, skipped = 0, unmatched = 0;
 
 for (const p of products) {
   const match = matchLibrary(p);
-  if (!match) { unmatched++; console.log(`  ⚠ ${p.name}: sin biblioteca pertinente (omitido)`); continue; }
-  const { key, lib } = match;
-  if (process.argv.includes('--debug')) console.log(`  • ${p.name}  ->  [${key}]`);
+  const key = match ? match.key : null;
+  const lib = match ? match.lib : null;
+  if (process.argv.includes('--debug')) console.log(`  • ${p.name}  ->  [${key || '?'}] poolSlice=${slice ? slice.length : 0}`);
   const imgs = imagesByProduct.get(p.id) || [];
   const used = new Set();
 
-  if (FORCE) {
-    // Repoblar: borrar existentes e insertar el set pertinente verificado.
-    const toInsert = [];
-    for (let pos = 0; pos < 3; pos++) {
+  const buildFromLibrary = async () => {
+    const arr = [];
+    for (let pos = 0; pos < PER_PRODUCT; pos++) {
       const pick = await pickValidUrl(lib, used);
       if (!pick) break;
-      toInsert.push({ product_id: p.id, url: pick.url, alt_text: pick.alt, position: pos });
+      arr.push({ product_id: p.id, url: pick.url, alt_text: pick.alt, position: pos });
     }
+    return arr;
+  };
+  // 4 imágenes DISTINTAS del pool de la categoría (porciones distintas por producto).
+  const slice = nextSlice(key);
+  const buildFromSlice = () => (slice ? slice.map((im, pos) => ({ product_id: p.id, url: im.url, alt_text: im.alt, position: pos })) : []);
+
+  if (FORCE) {
+    // Repoblar: borrar existentes e insertar el set verificado (pool o librería).
+    const toInsert = slice ? buildFromSlice() : (lib ? await buildFromLibrary() : []);
     if (!toInsert.length) { console.log(`  ⚠ ${p.name}: no hay URL válida`); skipped++; continue; }
-    console.log(`  ⟳ ${p.name}: repoblar con ${toInsert.length} imagen(es)`);
+    console.log(`  ⟳ ${p.name}: repoblar con ${toInsert.length} imagen(es) distintas`);
     if (APPLY) {
       const { error: dErr } = await supabase.from('product_images').delete().eq('product_id', p.id);
       if (dErr) { console.error(`    ERROR delete ${p.name}: ${dErr.message}`); skipped++; continue; }
@@ -249,15 +300,10 @@ for (const p of products) {
   }
 
   if (!imgs.length) {
-    // Producto sin imágenes -> insertar set pertinente.
-    const toInsert = [];
-    for (let pos = 0; pos < 3; pos++) {
-      const pick = await pickValidUrl(lib, used);
-      if (!pick) break;
-      toInsert.push({ product_id: p.id, url: pick.url, alt_text: pick.alt, position: pos });
-    }
+    // Producto sin imágenes -> insertar set pertinente (pool o librería).
+    const toInsert = slice ? buildFromSlice() : (lib ? await buildFromLibrary() : []);
     if (!toInsert.length) { console.log(`  ⚠ ${p.name}: no hay URL válida`); skipped++; continue; }
-    console.log(`  + ${p.name}: insertar ${toInsert.length} imagen(es) pertinentes`);
+    console.log(`  + ${p.name}: insertar ${toInsert.length} imagen(es) distintas`);
     if (APPLY) {
       const { error } = await supabase.from('product_images').insert(toInsert);
       if (error) { console.error(`    ERROR insert ${p.name}: ${error.message}`); skipped++; continue; }
@@ -266,12 +312,12 @@ for (const p of products) {
     continue;
   }
 
-  // Producto con imágenes -> reparar las rotas en su sitio.
+  // Producto con imágenes -> reparar las rotas en su sitio (usando el pool si existe).
   for (const img of imgs) {
     const ok = await checkUrl(img.url);
     if (ok) continue;
     console.log(`  ~ ${p.name}: imagen rota (pos ${img.position}, ${img.url.slice(0, 50)}…)`);
-    const replacement = await pickValidUrl(lib, used);
+    const replacement = (slice && slice[img.position]) ? { url: slice[img.position].url, alt: slice[img.position].alt } : await pickValidUrl(lib, used);
     if (!replacement) { console.log(`      sin reemplazo disponible`); skipped++; continue; }
     console.log(`      -> reemplazar con ${replacement.url.slice(0, 50)}…`);
     if (APPLY) {

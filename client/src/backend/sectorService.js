@@ -229,7 +229,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Provincia de Huarmey · Valles Fortaleza y Huarmey · Áncash',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1726177551991-270f9e79b65e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
     description: 'Alianza público-privada liderada por Antamina, la Municipalidad Provincial de Huarmey, SENASA y la Agencia Agraria Huarmey para el desarrollo agroexportador de la provincia. Con 16+ años de trayectoria, el programa brinda asistencia técnica, plantones de alto valor genético, riego tecnificado por goteo y acompañamiento en certificación Global GAP. En 2025 se logró la primera exportación de palta Hass a Europa y Asia desde Huarmey, y en febrero 2026 la primera exportación de mango Kent a Francia, España, Rusía y Países Bajos, beneficiando a 98 familias.',
     objectives: [
       'Fortalecer capacidades técnicas de productores en BPA y manejo fitosanitario',
@@ -254,7 +254,7 @@ const PARTNERSHIPS_MOCK = [
     scope: 'Nacional con énfasis en Áncash, sierra y selva',
     year: '2026',
     status: 'Activo',
-    image_url: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=80',
+    image_url: 'https://images.unsplash.com/photo-1769660957771-9e4fd5f43971?auto=format&fit=crop&w=800&q=80',
     description: 'Convenio marco firmado el 15 de febrero de 2026 entre la Asociación de Exportadores (ADEX) y Agromercado (MIDAGRI) para incorporar a pequeños agricultores y la agricultura familiar a la cadena agroexportadora, replicando el éxito de la costa peruana en la sierra y la selva. El acuerdo fue suscrito por César Tello Ramírez (presidente de ADEX) y Luis Llanos Cabanillas (jefe de Agromercado).',
     objectives: [
       'Capacitar a organizaciones de productores en comercio exterior y logística',
