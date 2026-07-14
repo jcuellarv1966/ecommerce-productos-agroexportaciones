@@ -94,6 +94,14 @@ const SLUG_KEYWORDS = {
   'uva-iqf-chavin': ['grape', 'uva'],
   'uva-red-globe': ['red globe grape', 'uva'],
   zarzamora: ['blackberry', 'zarzamora'],
+  // Productos nuevos (creados en la sesión de catálogo)
+  'cafe-arabigo-especial': ['coffee beans', 'café arábigo'],
+  'cacao-fino-aroma-conchucos': ['cacao beans', 'cocoa pods'],
+  'arandano-mv-berries': ['blueberry', 'arándano'],
+  'arandano-o-blue-berry': ['blueberry', 'arándano'],
+  'mango-kent-misate': ['mango', 'mango kent'],
+  'chirimoya-cumbe-conchucos': ['cherimoya', 'chirimoya fruit'],
+  'palta-hass-conchucos': ['avocado', 'palta hass'],
 };
 
 function extFrom(u, ct) {
@@ -192,7 +200,12 @@ async function main() {
     .eq('is_active', true)
     .order('name');
   if (error) { console.error(error.message); process.exit(1); }
-  console.log(`Productos activos: ${products.length}`);
+
+  // Filtro opcional --only=slug1,slug2 para actuar solo sobre algunos productos
+  const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const onlySet = onlyArg ? new Set(onlyArg.split('=')[1].split(',')) : null;
+  const targetProducts = onlySet ? products.filter((p) => onlySet.has(p.slug)) : products;
+  console.log(`Productos activos: ${products.length}${onlySet ? ` | objetivo (--only): ${targetProducts.length}` : ''}`);
 
   const { data: rows } = await supabase.from('product_images').select('id, product_id, position').order('product_id').order('position');
   const rowsByProduct = new Map();
@@ -204,7 +217,14 @@ async function main() {
   const globalUsed = new Set();
   let totalOk = 0, totalFail = 0, totalShort = 0;
 
-  for (const p of products) {
+  for (const p of targetProducts) {
+    // Limpiar imágenes previas en 'products/<slug>-*' (evita huérfanos)
+    if (!DRY) {
+      const { data: oldFiles } = await supabase.storage.from(BUCKET).list('products', { search: p.slug });
+      const toRemove = (oldFiles || []).map((f) => `products/${f.name}`).filter((n) => n.includes(p.slug));
+      if (toRemove.length) await supabase.storage.from(BUCKET).remove(toRemove);
+    }
+
     const kws = SLUG_KEYWORDS[p.slug] || [p.category, p.name];
     let chosen = [];
     for (const kw of kws) {
