@@ -88,7 +88,7 @@ export default function ProducerDetailPage() {
             pcRes,
           ] = await Promise.all([
             supabase.from('producers')
-              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, export_since, is_active, profile_id, sectors, campaign_2025, campaign_2026')
+              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, export_since, is_active, profile_id, sectors, campaign_2025, campaign_2026, social_media')
               .eq('id', id).eq('is_active', true).single(),
             supabase.from('product_producers')
               .select('product_id').eq('producer_id', id),
@@ -146,6 +146,9 @@ export default function ProducerDetailPage() {
             ? Math.round(((data.campaign_2026 - data.campaign_2025) / data.campaign_2025) * 100)
             : null;
 
+          const socialMedia = data.social_media || {};
+          const ruc = socialMedia.ruc || null;
+
           producerData = {
             ...data,
             producer_name: data.farm_name,
@@ -156,6 +159,7 @@ export default function ProducerDetailPage() {
             bio: profileBio,
             phone: profilePhone,
             email: profileEmail,
+            ruc,
             sectors: data.sectors,
             campaign2025: data.campaign_2025,
             campaign2026: data.campaign_2026,
@@ -773,6 +777,11 @@ export default function ProducerDetailPage() {
                   <a href={`mailto:${producer.email}`} className="flex items-center gap-2 text-ink-muted hover:text-primary">
                     <Mail className="h-4 w-4" /> {producer.email}
                   </a>
+                )}
+                {producer.ruc && (
+                  <p className="flex items-center gap-2 text-ink-muted">
+                    <FileText className="h-4 w-4" /> RUC: {producer.ruc}
+                  </p>
                 )}
                 <p className="flex items-start gap-2 text-ink-muted">
                   <MapPin className="h-4 w-4 mt-0.5 shrink-0" /> {producer.location}, Ancash - Perú

@@ -10,7 +10,7 @@ import { supabase } from '../lib/supabase';
 const ZONES = ['callejon_de_huaylas', 'santa', 'casma', 'huarmey', 'recuay', 'sihuas', 'corongo', 'maranon'];
 
 const initialForm = {
-  farm_name: '', zone: 'callejon_de_huaylas', address: '', hectares: '', founded_year: '', export_since: '', is_active: true, profile_id: '', logo_url: '',
+  farm_name: '', zone: 'callejon_de_huaylas', address: '', phone: '', contact_email: '', website: '', ruc: '', hectares: '', founded_year: '', export_since: '', is_active: true, profile_id: '', logo_url: '',
 };
 
 export default function ProducersPage() {
@@ -147,6 +147,10 @@ export default function ProducersPage() {
       farm_name: row.farm_name || '',
       zone: row.zone || 'callejon_de_huaylas',
       address: row.address || '',
+      phone: row.profiles?.phone || '',
+      contact_email: row.profiles?.contact_email || '',
+      website: row.social_media?.website || '',
+      ruc: row.social_media?.ruc || '',
       hectares: row.hectares || '',
       founded_year: row.founded_year || '',
       export_since: row.export_since || '',
@@ -196,11 +200,15 @@ export default function ProducersPage() {
     }
 
     const payload = {
-      ...form,
+      farm_name: form.farm_name,
+      zone: form.zone,
+      address: form.address,
       profile_id: form.profile_id || null,
       hectares: form.hectares ? parseFloat(form.hectares) : null,
       founded_year: form.founded_year ? parseInt(form.founded_year) : null,
       export_since: form.export_since ? parseInt(form.export_since) : null,
+      is_active: form.is_active,
+      logo_url: form.logo_url,
     };
     let result;
     if (editing) {
@@ -215,6 +223,22 @@ export default function ProducersPage() {
     }
     const producerId = editing?.id || result.data?.id;
     if (producerId) {
+      // Save phone & email to profiles table
+      if (form.profile_id) {
+        await supabase
+          .from('profiles')
+          .update({
+            phone: form.phone || null,
+            contact_email: form.contact_email || null,
+          })
+          .eq('id', form.profile_id);
+      }
+      // Save website to producers.social_media
+      const existingSocial = editing?.social_media || {};
+      await supabase
+        .from('producers')
+        .update({ social_media: { ...existingSocial, website: form.website || undefined } })
+        .eq('id', producerId);
       await productProducersService.syncByProducer(producerId, selectedProducts);
       await producerCertificationsService.syncByProducer(producerId, selectedCertifications);
     }
@@ -291,6 +315,14 @@ export default function ProducersPage() {
       },
     },
     { header: 'Zona', accessor: 'zone', render: (r) => <span className="admin-badge-primary">{r.zone?.replace(/_/g, ' ')}</span> },
+    {
+      header: 'RUC',
+      accessor: 'social_media',
+      render: (r) => {
+        const ruc = r.social_media?.ruc;
+        return ruc ? <span className="text-sm font-mono text-ink">{ruc}</span> : <span className="text-ink-muted text-xs">—</span>;
+      },
+    },
     { header: 'Hectáreas', accessor: 'hectares' },
     { header: 'Exporta desde', accessor: 'export_since' },
     { header: 'Estado', accessor: 'is_active', render: (r) => (
@@ -473,6 +505,15 @@ export default function ProducersPage() {
               ))}
             </select>
           </div>
+          <div>
+            <label className="admin-label text-sm">RUC</label>
+            <input
+              className="admin-input text-sm bg-gray-50"
+              value={form.ruc || ''}
+              readOnly
+              placeholder="Sin RUC registrado"
+            />
+          </div>
           <div className="col-span-2">
             <label className="admin-label text-sm">Dirección</label>
             <input
@@ -481,6 +522,36 @@ export default function ProducersPage() {
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               placeholder="Ej: Jr. Comercio 123, Casma"
             />
+          </div>
+          <div className="col-span-2 grid grid-cols-3 gap-3">
+            <div>
+              <label className="admin-label text-sm">Teléfono</label>
+              <input
+                className="admin-input text-sm"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder="Ej: (043) 278-0006"
+              />
+            </div>
+            <div>
+              <label className="admin-label text-sm">Email</label>
+              <input
+                type="email"
+                className="admin-input text-sm"
+                value={form.contact_email}
+                onChange={(e) => setForm({ ...form, contact_email: e.target.value })}
+                placeholder="Ej: contacto@empresa.com"
+              />
+            </div>
+            <div>
+              <label className="admin-label text-sm">Website</label>
+              <input
+                className="admin-input text-sm"
+                value={form.website}
+                onChange={(e) => setForm({ ...form, website: e.target.value })}
+                placeholder="Ej: www.empresa.com"
+              />
+            </div>
           </div>
           <div>
             <label className="admin-label text-sm">Hectáreas</label>
