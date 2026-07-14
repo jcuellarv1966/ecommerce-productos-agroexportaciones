@@ -35,7 +35,6 @@ export const getSectorKPI = async (quarter = 'Q1', year = new Date().getFullYear
         .from('sector_partnerships')
         .select('name, slug, project, scope, year, description, image_url, status')
         .eq('is_active', true)
-        .not('slug', 'is', null)
     ]);
 
     // Fusionar DB + mock: usar mock como base para asegurar image_url,
@@ -48,7 +47,7 @@ export const getSectorKPI = async (quarter = 'Q1', year = new Date().getFullYear
     const partnershipsData = dbPartnerships.length > 0
       ? dbPartnerships.map(dbP => {
           const mock = mockBySlug[dbP.slug];
-          return mock ? { ...mock, ...dbP, image_url: mock.image_url } : dbP;
+          return mock ? { ...mock, ...dbP, image_url: dbP.image_url || mock.image_url } : dbP;
         })
       : SECTOR_2026.ancashPartnerships;
 
@@ -499,7 +498,7 @@ export const getPartnershipBySlug = async (slug) => {
 
     if (!error && data) {
       const mock = PARTNERSHIPS_ALL_SLUGS[slug];
-      return { data: mock ? { ...data, image_url: mock.image_url } : data, error: null };
+      return { data: mock ? { ...data, image_url: data.image_url || mock.image_url } : data, error: null };
     }
   } catch (err) {
     console.warn('Error fetching partnership by slug:', err);

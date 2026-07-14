@@ -3,7 +3,7 @@ import { Plus, Handshake, Camera, Loader2, X, Edit2, Trash2, Search } from 'luci
 import CRUDModal from '../components/Tables/CRUDModal';
 import { partnershipsService } from '../services';
 import { uploadImage } from '../lib/cloudinary';
-import { generateSlug } from '../lib/utils';
+import { generateSlug, proxyUrl } from '../lib/utils';
 
 const initialForm = {
   name: '', slug: '', project: '', scope: '', year: String(new Date().getFullYear()),
@@ -139,7 +139,7 @@ export default function PartnershipsPage() {
       return <span className={`admin-badge-${statusMap[r.status] || 'neutral'}`}>{r.status}</span>;
     }},
     { header: 'Imagen', accessor: 'image_url', render: (r) => r.image_url ? (
-      <img src={r.image_url} alt="" className="w-8 h-8 rounded-lg object-cover" />
+      <img src={proxyUrl(r.image_url)} alt="" className="w-8 h-8 rounded-lg object-cover" />
     ) : '-' },
   ];
 
@@ -196,7 +196,7 @@ export default function PartnershipsPage() {
             >
               {item.image_url ? (
                 <div className="aspect-[3/1] bg-stone-100 overflow-hidden">
-                  <img src={item.image_url} alt={item.project} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img src={proxyUrl(item.image_url)} alt={item.project} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 </div>
               ) : (
                 <div className="aspect-[3/1] bg-bg-subtle flex items-center justify-center text-ink-muted/30">
@@ -248,7 +248,7 @@ export default function PartnershipsPage() {
             <div className="relative flex-shrink-0">
               <div className="w-28 h-20 rounded-lg border-2 border-dashed border-border bg-bg-subtle overflow-hidden flex items-center justify-center">
                 {previewImage ? (
-                  <img src={previewImage} alt={form.name || 'Alianza'} className="w-full h-full object-cover" />
+                  <img src={proxyUrl(previewImage)} alt={form.name || 'Alianza'} className="w-full h-full object-cover" />
                 ) : (
                   <Camera className="w-8 h-8 text-ink-muted/40" />
                 )}

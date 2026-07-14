@@ -3,6 +3,7 @@ import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper,
 import { Link } from 'react-router-dom';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
+import { proxyUrl } from '../lib/utils';
 
 const statusColors = {
   pending: 'bg-warning/10 text-warning',
@@ -391,7 +392,7 @@ export default function DashboardPage() {
                 {p.image_url && (
                   <div className="aspect-[3/1] overflow-hidden bg-stone-100">
                     <img
-                      src={p.image_url}
+                      src={proxyUrl(p.image_url)}
                       alt={p.project}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
