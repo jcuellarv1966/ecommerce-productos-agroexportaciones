@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera, ArrowUpDown, Filter } from 'lucide-react';
+import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera, ArrowUpDown, Filter, Globe } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { profilesService } from '../services';
@@ -14,6 +14,7 @@ const initialForm = {
   role: 'producer',
   avatar_url: '',
   bio: '',
+  website: '',
   is_verified: false,
 };
 
@@ -103,6 +104,7 @@ export default function ProfilesPage() {
       role: profile.role || 'producer',
       avatar_url: profile.avatar_url || '',
       bio: profile.bio || '',
+      website: profile.website || '',
       is_verified: profile.is_verified ?? false,
     });
     setPreviewAvatar(profile.avatar_url || null);
@@ -168,6 +170,7 @@ export default function ProfilesPage() {
       role: form.role,
       avatar_url: previewAvatar || '',
       bio: form.bio,
+      website: form.website,
       is_verified: form.is_verified,
     };
     
@@ -270,6 +273,24 @@ export default function ProfilesPage() {
           <Phone className="w-3 h-3 text-ink-muted" />
           <span className="text-sm">{profile.phone || '-'}</span>
         </div>
+      ),
+    },
+    {
+      accessor: 'website',
+      header: 'Sitio Web',
+      render: (profile) => profile.website ? (
+        <a
+          href={profile.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline max-w-[220px] truncate"
+          title={profile.website}
+        >
+          <Globe className="w-3 h-3 flex-shrink-0" />
+          {profile.website.replace(/^https?:\/\//, '')}
+        </a>
+      ) : (
+        <span className="text-sm text-ink-muted">-</span>
       ),
     },
     {
@@ -536,6 +557,15 @@ export default function ProfilesPage() {
               value={form.country}
               onChange={(e) => setForm({ ...form, country: e.target.value })}
               placeholder="Perú"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Sitio Web</label>
+            <input
+              className="admin-input"
+              value={form.website}
+              onChange={(e) => setForm({ ...form, website: e.target.value })}
+              placeholder="https://ejemplo.com"
             />
           </div>
           <div>
