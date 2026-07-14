@@ -1,3 +1,13 @@
+const SUPABASE_HOST = 'agroexportaciones-ancash-supabase.educadigital.cloud';
+
+export function proxyUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (import.meta.env.DEV && url.includes(SUPABASE_HOST)) {
+    return url.replace(`https://${SUPABASE_HOST}`, '/supabase');
+  }
+  return url;
+}
+
 export function generateSlug(text) {
   return text
     .toLowerCase()

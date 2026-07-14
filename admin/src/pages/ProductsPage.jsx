@@ -6,7 +6,7 @@ import Combobox from '../components/Combobox';
 import { productsService, producersService, productImagesService, certificationsService, productCertificationsService, productProducersService, categoriesService } from '../services';
 import { uploadImage, getProductImageUrl } from '../lib/cloudinary';
 import { supabase } from '../lib/supabase';
-import { generateSlug } from '../lib/utils';
+import { generateSlug, proxyUrl } from '../lib/utils';
 
 const FALLBACK_IMG = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22%3E%3Crect fill=%22%23f3f4f6%22 width=%22400%22 height=%22400%22/%3E%3Ctext x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%239ca3af%22 font-size=%2214%22 font-family=%22sans-serif%22%3EImagen no disponible%3C/text%3E%3C/svg%3E';
 
@@ -384,7 +384,29 @@ export default function ProductsPage() {
     }
   }
 
+  const thumbUrl = (r) => {
+    const imgs = r.product_images;
+    if (!imgs || imgs.length === 0) return null;
+    const sorted = [...imgs].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    return proxyUrl(sorted[0]?.url) || null;
+  };
+
   const columns = [
+    { header: 'Imagen', accessor: null, render: (r) => {
+      const url = thumbUrl(r);
+      return url ? (
+        <img
+          src={url}
+          alt={r.name}
+          className="w-10 h-10 rounded-md object-cover bg-bg-subtle"
+          onError={handleImageError}
+        />
+      ) : (
+        <div className="w-10 h-10 rounded-md bg-bg-subtle flex items-center justify-center">
+          <Image className="w-4 h-4 text-ink-soft" />
+        </div>
+      );
+    }},
     { header: 'Nombre', accessor: 'name', render: (r) => <span className="font-semibold text-ink">{r.name}</span> },
     { header: 'Categoría', accessor: 'category', render: (r) => <span className="admin-badge-primary">{r.category}</span> },
     { header: 'Variedad', accessor: 'variety' },

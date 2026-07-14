@@ -1,0 +1,782 @@
+{
+  "arandano": [
+    {
+      "url": "https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Arándanos (blueberries) frescos de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Arándanos (blueberries) frescos de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Ripening_Blueberry_%27Bluecrop%27_-_geograph.org.uk_-_1397769.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ARipening%20Blueberry%20'Bluecrop'%20-%20geograph.org.uk%20-%201397769.jpg",
+      "alt": "Arándanos (blueberries) frescos de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Blueberries-In-Pack.jpg/1280px-Blueberries-In-Pack.jpg",
+      "source": "wikimedia",
+      "license": "cc0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ABlueberries-In-Pack.jpg",
+      "alt": "Arándanos (blueberries) frescos de exportación"
+    }
+  ],
+  "cacao": [
+    {
+      "url": "https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Cacao fino de aroma de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1481391319762-47dff72954d9?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Cacao fino de aroma de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Cocoa_seeds.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 2.5",
+      "page": "https://commons.wikimedia.org/wiki/File%3ACocoa%20seeds.jpg",
+      "alt": "Cacao fino de aroma de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Roast_cocoa_beans_ready_to_pounded_into_a_paste_for_the_Samoan_koko_drink..JPG/1280px-Roast_cocoa_beans_ready_to_pounded_into_a_paste_for_the_Samoan_koko_drink..JPG",
+      "source": "wikimedia",
+      "license": "public domain",
+      "page": "https://commons.wikimedia.org/wiki/File%3ARoast%20cocoa%20beans%20ready%20to%20pounded%20into%20a%20paste%20for%20the%20Samoan%20koko%20drink..JPG",
+      "alt": "Cacao fino de aroma de exportación"
+    }
+  ],
+  "cafe": [
+    {
+      "url": "https://images.unsplash.com/photo-1497515114629-f71d768fd07c?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Café arábigo especial de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Café arábigo especial de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Roasted_coffee_beans.jpg/1280px-Roasted_coffee_beans.jpg",
+      "source": "wikimedia",
+      "license": "public domain",
+      "page": "https://commons.wikimedia.org/wiki/File%3ARoasted%20coffee%20beans.jpg",
+      "alt": "Café arábigo especial de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Roasted_coffee_vs_over-roasted_coffee.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ARoasted%20coffee%20vs%20over-roasted%20coffee.jpg",
+      "alt": "Café arábigo especial de exportación"
+    }
+  ],
+  "chia": [
+    {
+      "url": "https://images.pexels.com/photos/4753635/pexels-photo-4753635.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Chía andina orgánica de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Chia_seeds_bag.JPG/1280px-Chia_seeds_bag.JPG",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AChia%20seeds%20bag.JPG",
+      "alt": "Chía andina orgánica de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Semillas_de_Ch%C3%ADa.jpg/1280px-Semillas_de_Ch%C3%ADa.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ASemillas%20de%20Ch%C3%ADa.jpg",
+      "alt": "Chía andina orgánica de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Salviahispanicaseeds.jpg/1280px-Salviahispanicaseeds.jpg",
+      "source": "wikimedia",
+      "license": "public domain",
+      "page": "https://commons.wikimedia.org/wiki/File%3ASalviahispanicaseeds.jpg",
+      "alt": "Chía andina orgánica de exportación"
+    }
+  ],
+  "esparrago": [
+    {
+      "url": "https://images.unsplash.com/photo-1515471209610-dae1c92d8777?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Espárragos verdes de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1597362925123-77861d3fbac7?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Espárragos verdes de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Asparagus_produce-1.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AAsparagus%20produce-1.jpg",
+      "alt": "Espárragos verdes de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Asparagus_bundles.jpg/1280px-Asparagus_bundles.jpg",
+      "source": "wikimedia",
+      "license": "cc by 2.5",
+      "page": "https://commons.wikimedia.org/wiki/File%3AAsparagus%20bundles.jpg",
+      "alt": "Espárragos verdes de exportación"
+    }
+  ],
+  "frambuesa": [
+    {
+      "url": "https://images.pexels.com/photos/33052661/pexels-photo-33052661.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Frambuesas frescas de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/13898841/pexels-photo-13898841.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Frambuesas frescas de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/1685581/pexels-photo-1685581.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Frambuesas frescas de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Frambuesas.jpg/1280px-Frambuesas.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AFrambuesas.jpg",
+      "alt": "Frambuesas frescas de exportación"
+    }
+  ],
+  "kiwicha": [
+    {
+      "url": "https://images.unsplash.com/photo-1623428187969-5da2dcea5ebf?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Kiwicha andina de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Kiwicha andina de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Amaranthus_caudatus1.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AAmaranthus%20caudatus1.jpg",
+      "alt": "Kiwicha andina de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Love-Lies-Bleeding%2C_Tassel_Flower_%28Amaranthus_caudatus%29.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ALove-Lies-Bleeding%2C%20Tassel%20Flower%20(Amaranthus%20caudatus).jpg",
+      "alt": "Kiwicha andina de exportación"
+    }
+  ],
+  "maca": [
+    {
+      "url": "https://images.pexels.com/photos/32146989/pexels-photo-32146989.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Maca negra andina orgánica de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/13059602/pexels-photo-13059602.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Maca negra andina orgánica de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/2889344/pexels-photo-2889344.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Maca negra andina orgánica de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Maca.gif",
+      "source": "wikimedia",
+      "license": "public domain",
+      "page": "https://commons.wikimedia.org/wiki/File%3AMaca.gif",
+      "alt": "Maca negra andina orgánica de exportación"
+    }
+  ],
+  "mango": [
+    {
+      "url": "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Mango Kent de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1591073113125-e46713c829ed?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Mango Kent de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Mango Kent de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Mango_Kent_Asit_fs8.jpg/1280px-Mango_Kent_Asit_fs8.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AMango%20Kent%20Asit%20fs8.jpg",
+      "alt": "Mango Kent de exportación"
+    }
+  ],
+  "palta": [
+    {
+      "url": "https://images.unsplash.com/photo-1601039641847-7857b994d704?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Palta Hass de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1519162808019-7de1683fa2ad?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Palta Hass de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Hass_avocado_-white_background.jpg/1280px-Hass_avocado_-white_background.jpg",
+      "source": "wikimedia",
+      "license": "gfdl 1.2",
+      "page": "https://commons.wikimedia.org/wiki/File%3AHass%20avocado%20-white%20background.jpg",
+      "alt": "Palta Hass de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Avocado_seed%2C_whole.jpg/1280px-Avocado_seed%2C_whole.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AAvocado%20seed%2C%20whole.jpg",
+      "alt": "Palta Hass de exportación"
+    }
+  ],
+  "quinua": [
+    {
+      "url": "https://images.unsplash.com/photo-1623428187969-5da2dcea5ebf?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Quinua andina de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Quinua andina de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/QuinoaGrains.jpg",
+      "source": "wikimedia",
+      "license": "public domain",
+      "page": "https://commons.wikimedia.org/wiki/File%3AQuinoaGrains.jpg",
+      "alt": "Quinua andina de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Peru_Chenopodium_quinoa.jpg/1280px-Peru_Chenopodium_quinoa.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3APeru%20Chenopodium%20quinoa.jpg",
+      "alt": "Quinua andina de exportación"
+    }
+  ],
+  "aguaymanto": [
+    {
+      "url": "https://images.pexels.com/photos/5103296/pexels-photo-5103296.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Aguaymanto (Physalis peruviana) orgánico de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/5945913/pexels-photo-5945913.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Aguaymanto (Physalis peruviana) orgánico de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Physalis_peruviana0.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3APhysalis%20peruviana0.jpg",
+      "alt": "Aguaymanto (Physalis peruviana) orgánico de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Physalis_Peruviana2.JPG/1280px-Physalis_Peruviana2.JPG",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3APhysalis%20Peruviana2.JPG",
+      "alt": "Aguaymanto (Physalis peruviana) orgánico de exportación"
+    }
+  ],
+  "aji": [
+    {
+      "url": "https://images.pexels.com/photos/31025313/pexels-photo-31025313.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Ajíes / pimientos capsicum de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/9938169/pexels-photo-9938169.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Ajíes / pimientos capsicum de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/28513543/pexels-photo-28513543.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Ajíes / pimientos capsicum de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Aj%C3%ADes_catalanes.jpg/1280px-Aj%C3%ADes_catalanes.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AAj%C3%ADes%20catalanes.jpg",
+      "alt": "Ajíes / pimientos capsicum de exportación"
+    }
+  ],
+  "arveja": [
+    {
+      "url": "https://images.pexels.com/photos/32188885/pexels-photo-32188885.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Arvejas frescas de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/12044883/pexels-photo-12044883.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Arvejas frescas de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/768090/pexels-photo-768090.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Arvejas frescas de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Snap_pea_pods_on_cutting_board.JPG/1280px-Snap_pea_pods_on_cutting_board.JPG",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ASnap%20pea%20pods%20on%20cutting%20board.JPG",
+      "alt": "Arvejas frescas de exportación"
+    }
+  ],
+  "camote": [
+    {
+      "url": "https://images.pexels.com/photos/32146989/pexels-photo-32146989.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Camote (batata) de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/13059602/pexels-photo-13059602.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Camote (batata) de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/2889344/pexels-photo-2889344.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Camote (batata) de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Ipomoea_batatas_006.JPG/1280px-Ipomoea_batatas_006.JPG",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AIpomoea%20batatas%20006.JPG",
+      "alt": "Camote (batata) de exportación"
+    }
+  ],
+  "chirimoya": [
+    {
+      "url": "https://images.unsplash.com/photo-1564849827938-7bbc8260293e?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Chirimoya de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Cherimoya_tree_hg.jpg/1280px-Cherimoya_tree_hg.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 2.5",
+      "page": "https://commons.wikimedia.org/wiki/File%3ACherimoya%20tree%20hg.jpg",
+      "alt": "Chirimoya de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Range_of_Annona_cherimola-Native.svg/1280px-Range_of_Annona_cherimola-Native.svg.png",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ARange%20of%20Annona%20cherimola-Native.svg",
+      "alt": "Chirimoya de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Range_of_Annona_cherimola-Current.svg/1280px-Range_of_Annona_cherimola-Current.svg.png",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ARange%20of%20Annona%20cherimola-Current.svg",
+      "alt": "Chirimoya de exportación"
+    }
+  ],
+  "frejol": [
+    {
+      "url": "https://images.pexels.com/photos/33559597/pexels-photo-33559597.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Frejol fresco de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/11763578/pexels-photo-11763578.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Frejol fresco de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/37270950/pexels-photo-37270950.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Frejol fresco de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Frejol_colado.jpg/1280px-Frejol_colado.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AFrejol%20colado.jpg",
+      "alt": "Frejol fresco de exportación"
+    }
+  ],
+  "fresa": [
+    {
+      "url": "https://images.pexels.com/photos/37266850/pexels-photo-37266850.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Fresas de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/37354949/pexels-photo-37354949.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Fresas de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/36721549/pexels-photo-36721549.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Fresas de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Amorodo_-_Fresa_-_Strawberry_-_01.jpg/1280px-Amorodo_-_Fresa_-_Strawberry_-_01.jpg",
+      "source": "wikimedia",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Fresas de exportación"
+    }
+  ],
+  "granada": [
+    {
+      "url": "https://images.pexels.com/photos/7033816/pexels-photo-7033816.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Granada de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/10112873/pexels-photo-10112873.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Granada de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/14823278/pexels-photo-14823278.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Granada de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Pomegranate_fruit.jpg/1280px-Pomegranate_fruit.jpg",
+      "source": "wikimedia",
+      "license": "gfdl 1.2",
+      "page": "https://commons.wikimedia.org/wiki/File%3APomegranate%20fruit.jpg",
+      "alt": "Granada de exportación"
+    }
+  ],
+  "granadilla": [
+    {
+      "url": "https://images.pexels.com/photos/3963370/pexels-photo-3963370.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Granadilla (Passiflora ligularis) orgánica de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/5945951/pexels-photo-5945951.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Granadilla (Passiflora ligularis) orgánica de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Granadilla_BW_1.JPG/1280px-Granadilla_BW_1.JPG",
+      "source": "wikimedia",
+      "license": "public domain",
+      "page": "https://commons.wikimedia.org/wiki/File%3AGranadilla%20BW%201.JPG",
+      "alt": "Granadilla (Passiflora ligularis) orgánica de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Escudo_de_Granadilla_de_Abona.svg/1280px-Escudo_de_Granadilla_de_Abona.svg.png",
+      "source": "wikimedia",
+      "license": "cc by-sa 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AEscudo%20de%20Granadilla%20de%20Abona.svg",
+      "alt": "Granadilla (Passiflora ligularis) orgánica de exportación"
+    }
+  ],
+  "hortalizas_mixtas": [
+    {
+      "url": "https://images.pexels.com/photos/32188885/pexels-photo-32188885.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Hortalizas orgánicas mixtas de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/31025313/pexels-photo-31025313.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Hortalizas orgánicas mixtas de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1515471209610-dae1c92d8777?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Hortalizas orgánicas mixtas de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Romaine_lettuce.jpg/1280px-Romaine_lettuce.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ARomaine%20lettuce.jpg",
+      "alt": "Hortalizas orgánicas mixtas de exportación"
+    }
+  ],
+  "limon": [
+    {
+      "url": "https://images.pexels.com/photos/35804764/pexels-photo-35804764.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Limón Tahití de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/33885332/pexels-photo-33885332.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Limón Tahití de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/186841/pexels-photo-186841.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Limón Tahití de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Limes.jpg/1280px-Limes.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 2.5",
+      "page": "https://commons.wikimedia.org/wiki/File%3ALimes.jpg",
+      "alt": "Limón Tahití de exportación"
+    }
+  ],
+  "maracuya": [
+    {
+      "url": "https://images.pexels.com/photos/3963370/pexels-photo-3963370.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Maracuyá de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/5945951/pexels-photo-5945951.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Maracuyá de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Passiflora_edulis_forma_flavicarpa.jpg",
+      "source": "wikimedia",
+      "license": "public domain",
+      "page": "https://commons.wikimedia.org/wiki/File%3APassiflora%20edulis%20forma%20flavicarpa.jpg",
+      "alt": "Maracuyá de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Passiflora_Edulis_Closed_Fruit.jpg/1280px-Passiflora_Edulis_Closed_Fruit.jpg",
+      "source": "wikimedia",
+      "license": "cc by 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3APassiflora%20Edulis%20Closed%20Fruit.jpg",
+      "alt": "Maracuyá de exportación"
+    }
+  ],
+  "pitahaya": [
+    {
+      "url": "https://images.unsplash.com/photo-1613753749015-2a0c0a911429?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Pitahaya (fruta del dragón) orgánica de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1552611787-23d093458b2e?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Pitahaya (fruta del dragón) orgánica de exportación"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1676630034199-ae499d5c4c1c?auto=format&fit=crop&w=1200&q=80",
+      "source": "unsplash",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Pitahaya (fruta del dragón) orgánica de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Pitaya_P1190424.jpg/1280px-Pitaya_P1190424.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3APitaya%20P1190424.jpg",
+      "alt": "Pitahaya (fruta del dragón) orgánica de exportación"
+    }
+  ],
+  "uva": [
+    {
+      "url": "https://images.pexels.com/photos/29081101/pexels-photo-29081101.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Uva de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/8473137/pexels-photo-8473137.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Uva de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/7890085/pexels-photo-7890085.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Uva de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Arctostaphylos-uva-ursi.JPG/1280px-Arctostaphylos-uva-ursi.JPG",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3AArctostaphylos-uva-ursi.JPG",
+      "alt": "Uva de exportación"
+    }
+  ],
+  "zarzamora": [
+    {
+      "url": "https://images.pexels.com/photos/37257841/pexels-photo-37257841.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Zarzamora de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/33212289/pexels-photo-33212289.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Zarzamora de exportación"
+    },
+    {
+      "url": "https://images.pexels.com/photos/30285136/pexels-photo-30285136.jpeg",
+      "source": "pexels",
+      "license": "libre (Unsplash/Pexels)",
+      "page": "",
+      "alt": "Zarzamora de exportación"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Blackberries_Rubus_ulmifolius2.jpg/1280px-Blackberries_Rubus_ulmifolius2.jpg",
+      "source": "wikimedia",
+      "license": "cc by-sa 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File%3ABlackberries%20Rubus%20ulmifolius2.jpg",
+      "alt": "Zarzamora de exportación"
+    }
+  ]
+}

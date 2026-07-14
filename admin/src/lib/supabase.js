@@ -9,18 +9,24 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(errorMsg);
 }
 
-const isDev = import.meta.env.DEV;
-const customFetch = isDev && supabaseUrl?.startsWith('http://')
-  ? async (url, options) => fetch(url, options)
-  : undefined;
+const isProxy = supabaseUrl?.startsWith('/') ?? false;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
+export const supabase = createClient(
+  isProxy ? 'http://localhost' : supabaseUrl,
+  supabaseAnonKey,
+  {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+    global: {
+      fetch: isProxy
+        ? async (url, options) => {
+            const u = new URL(url);
+            return fetch(`/supabase${u.pathname}${u.search}`, options);
+          }
+        : undefined,
+    },
   },
-  global: {
-    fetch: customFetch,
-  },
-});
+);

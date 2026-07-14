@@ -61,7 +61,7 @@ async function countRows(table, filters = {}) {
 // ============================================================
 export const productsService = {
   getAll: (filters) => fetchAll('products', {
-    select: 'id, name, slug, category, variety, price_usd_kg, min_order_kg, is_featured, is_active, producer_id, description, caliber, packaging, price_cif_kg, price_range',
+    select: 'id, name, slug, category, variety, price_usd_kg, min_order_kg, is_featured, is_active, producer_id, description, caliber, packaging, price_cif_kg, price_range, product_images(id, url, position)',
     filters: filters || {},
     orderBy: 'created_at',
   }),

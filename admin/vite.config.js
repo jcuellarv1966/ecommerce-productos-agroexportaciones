@@ -11,5 +11,13 @@ export default defineConfig({
   },
   server: {
     port: 3001,
+    proxy: {
+      '/supabase': {
+        target: 'https://agroexportaciones-ancash-supabase.educadigital.cloud',
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/supabase/, ''),
+      },
+    },
   },
 })

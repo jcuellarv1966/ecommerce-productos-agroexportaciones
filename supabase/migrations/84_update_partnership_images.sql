@@ -6,7 +6,7 @@
 
 -- Antamina · Huarmey: Mango en árbol (producto estrella de la alianza)
 UPDATE sector_partnerships SET image_url =
-  'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80'
+  'https://images.unsplash.com/photo-1726177551991-270f9e79b65e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
 WHERE slug = 'antamina-huarmey';
 
 -- ADEX · Agromercado MIDAGRI: Frutas frescas en mercado

@@ -71,6 +71,16 @@ export const uploadImage = async (file, folder = 'uploads') => {
   return data.secure_url;
 };
 
+const SUPABASE_HOST = 'agroexportaciones-ancash-supabase.educadigital.cloud';
+
+function devProxyUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (import.meta.env.DEV && url.includes(SUPABASE_HOST)) {
+    return url.replace(`https://${SUPABASE_HOST}`, '/supabase');
+  }
+  return url;
+}
+
 export const getProductImageUrl = (url) => {
   if (!url) return null;
   if (url.includes('cloudinary.com')) {
@@ -79,5 +89,5 @@ export const getProductImageUrl = (url) => {
       return `${parts[0]}/upload/w_600,h_400,c_fill,q_auto,f_auto/${parts[1]}`;
     }
   }
-  return url;
+  return devProxyUrl(url);
 };
