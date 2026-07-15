@@ -88,7 +88,7 @@ export default function ProducerDetailPage() {
             pcRes,
           ] = await Promise.all([
             supabase.from('producers')
-              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, export_since, is_active, profile_id, sectors, campaign_2025, campaign_2026, social_media')
+              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, founded_source, export_since, is_active, profile_id, sectors, campaign_2025, campaign_2026, social_media, members, members_source')
               .eq('id', id).eq('is_active', true).single(),
             supabase.from('product_producers')
               .select('product_id').eq('producer_id', id),
@@ -141,7 +141,7 @@ export default function ProducerDetailPage() {
             totalUsd: tx.total_usd,
           }));
 
-          const membersEst = data.hectares ? Math.max(1, Math.floor(data.hectares / 5)) : null;
+          const membersEst = data.members ?? null;
           const campaignGrowth = data.campaign_2025 && data.campaign_2025 > 0
             ? Math.round(((data.campaign_2026 - data.campaign_2025) / data.campaign_2025) * 100)
             : null;
@@ -154,6 +154,7 @@ export default function ProducerDetailPage() {
             producer_name: data.farm_name,
             founded_year: data.founded_year,
             estimated_members: membersEst,
+            members_source: data.members_source || null,
             total_monthly_volume: totalVolume,
             certifications: producerCerts,
             bio: profileBio,
@@ -175,7 +176,9 @@ export default function ProducerDetailPage() {
           ...producerData,
           location: ZONE_LABELS[producerData.zone] || producerData.zone,
           founded: producerData.founded_year,
+          foundedSource: producerData.founded_source || null,
           members: producerData.estimated_members,
+          membersSource: producerData.members_source || null,
           volume: producerData.total_monthly_volume,
           certifications: Array.isArray(producerData.certifications) ? producerData.certifications : [],
           logo_url: producerData.logo_url || null,
@@ -413,8 +416,8 @@ export default function ProducerDetailPage() {
                 <h1 className="font-display font-bold text-3xl md:text-4xl text-balance leading-tight text-white">{producer.name}</h1>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/80 text-sm mt-3">
                   <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {producer.location}</span>
-                  <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" /> Fundada en {producer.founded}</span>
-                  <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" /> {producer.members} socios</span>
+                  <span className="inline-flex items-center gap-1.5" title={producer.foundedSource || undefined}><Calendar className="h-4 w-4" /> Fundada en {producer.founded}</span>
+                  <span className="inline-flex items-center gap-1.5" title={producer.membersSource || undefined}><Users className="h-4 w-4" /> {producer.members ? `${producer.membersSource && producer.membersSource.startsWith('Estimación') ? '≈' : ''}${producer.members} socios` : 'socios —'}</span>
                   {producer.sectors && (
                     <span className="inline-flex items-center gap-1.5"><Globe className="h-4 w-4" /> {producer.sectors} sectores</span>
                   )}
@@ -435,10 +438,10 @@ export default function ProducerDetailPage() {
           {[
             { icon: TrendingUp, value: `${formatNumber(producer.volume)} t`, label: 'Volumen exportado YTD' },
             { icon: Sprout, value: producer.products.length, label: 'Líneas de producto' },
-            { icon: Users, value: producer.members, label: 'Socios activos' },
+            { icon: Users, value: producer.members ? `${producer.membersSource && producer.membersSource.startsWith('Estimación') ? '≈' : ''}${formatNumber(producer.members)}` : '—', label: 'Socios activos', title: producer.membersSource || undefined },
             { icon: Award, value: producer.certifications.length, label: 'Certificaciones' },
           ].map(s => (
-            <div key={s.label} className="card p-5">
+            <div key={s.label} className="card p-5" title={s.title}>
               <s.icon className="h-5 w-5 text-primary mb-2" />
               <div className="font-display font-bold text-2xl text-ink">{s.value}</div>
               <div className="text-xs text-ink-soft mt-1">{s.label}</div>
