@@ -31,6 +31,9 @@ const normalizeCert = (c) => {
   return { name: c, logoUrl: `/certifications/logos/${slug}.svg`, pdfUrl: `/certifications/${slug}.pdf`, description: null };
 };
 
+const CURRENT_YEAR = new Date().getFullYear();
+const BASE_YEAR = CURRENT_YEAR - 1; // último año calendario cerrado
+
 export default function ProducerDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -39,7 +42,7 @@ export default function ProducerDetailPage() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [period, setPeriod] = useState('YTD');
+  const [period, setPeriod] = useState(String(BASE_YEAR));
   const [filters, setFilters] = useState({ product: '', buyer: '', dateFrom: '', dateTo: '' });
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
   const [transactionsOpen, setTransactionsOpen] = useState(false);
@@ -115,7 +118,7 @@ export default function ProducerDetailPage() {
             pcRes,
           ] = await Promise.all([
             supabase.from('producers')
-              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, founded_source, export_since, is_active, profile_id, sectors, campaign_2025, campaign_2026, social_media, members, members_source')
+              .select('id, farm_name, zone, logo_url, banner_url, hectares, founded_year, founded_source, export_since, is_active, profile_id, sectors, campaign_2025, campaign_2026, social_media, members, members_source, export_volume_tons, export_volume_source')
               .eq('id', id).eq('is_active', true).single(),
             supabase.from('product_producers')
               .select('product_id').eq('producer_id', id),
@@ -125,16 +128,9 @@ export default function ProducerDetailPage() {
 
           if (producerRes.error) throw producerRes.error;
           const data = producerRes.data;
-          const prodIds = (ppRes.data || []).map((p) => p.product_id);
 
-          // Fetch volume from products
-          let totalVolume = 0;
-          if (prodIds.length > 0) {
-            const { data: volData } = await supabase
-              .from('products')
-              .select('monthly_volume').in('id', prodIds).eq('is_active', true);
-            totalVolume = (volData || []).reduce((sum, p) => sum + (Number(p.monthly_volume) || 0), 0);
-          }
+          // Volumen exportado anual verificado/estimado por productor (fuente única de verdad)
+          const totalVolume = Number(data.export_volume_tons) || 0;
           // Solo certificaciones a nivel productor (producer_certifications)
           const producerCerts = (pcRes.data || []).map(pc => pc.certifications).filter(c => c && c.name);
 
@@ -207,6 +203,7 @@ export default function ProducerDetailPage() {
           members: producerData.estimated_members,
           membersSource: producerData.members_source || null,
           volume: producerData.total_monthly_volume,
+          volumeSource: producerData.export_volume_source || null,
           certifications: Array.isArray(producerData.certifications) ? producerData.certifications : [],
           logo_url: producerData.logo_url || null,
           logo: getInitials(producerData.producer_name),
@@ -240,10 +237,12 @@ export default function ProducerDetailPage() {
           let certsMap = new Map();
           if (prodIds.length > 0) {
             const [imgsResult, certsResult] = await Promise.all([
-              supabase.from('product_images').select('product_id, url').in('product_id', prodIds).eq('position', 0),
+              supabase.from('product_images').select('product_id, url, position').in('product_id', prodIds).order('position'),
               supabase.from('product_certifications').select('product_id, certifications(name)').in('product_id', prodIds),
             ]);
-            imagesMap = new Map((imgsResult.data || []).map(img => [img.product_id, img.url]));
+            (imgsResult.data || []).forEach(img => {
+              if (!imagesMap.has(img.product_id)) imagesMap.set(img.product_id, img.url);
+            });
             (certsResult.data || []).forEach(c => {
               if (c.certifications?.name) {
                 const existing = certsMap.get(c.product_id) || [];
@@ -332,10 +331,24 @@ export default function ProducerDetailPage() {
     fetchData();
   }, [id]);
 
-  const PERIODS = ['Hoy', '7 días', '30 días', 'YTD'];
+  // Años calendario disponibles en las transacciones (desc), p. ej. 2026, 2025, ...
+  const availableYears = useMemo(() => {
+    const years = new Set(transactions.map(t => new Date(t.date).getFullYear()));
+    return Array.from(years).sort((a, b) => b - a);
+  }, [transactions]);
+
+  const PERIODS = useMemo(
+    () => ['Hoy', '7 días', '30 días', 'YTD', ...availableYears.map(String)],
+    [availableYears]
+  );
 
   const filteredTransactions = useMemo(() => {
     const now = new Date();
+    // Filtro por año calendario (período numérico de 4 dígitos)
+    if (/^\d{4}$/.test(period)) {
+      const y = Number(period);
+      return transactions.filter(t => new Date(t.date).getFullYear() === y);
+    }
     let cutoff;
     if (period === 'Hoy') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 1); }
     else if (period === '7 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 7); }
@@ -384,6 +397,17 @@ export default function ProducerDetailPage() {
     const volume = sortedTransactions.reduce((s, t) => s + Number(t.volumeKg || 0), 0);
     return { total, count: sortedTransactions.length, volume };
   }, [sortedTransactions]);
+
+  // Volumen exportado del año base (último cerrado): suma real de transacciones
+  // de ese año, para que la cabecera coincida exactamente con el histórico.
+  // Fallback a export_volume_tons si no hay transacciones de ese año.
+  const baseYearVolume = useMemo(() => {
+    const kg = transactions
+      .filter(t => new Date(t.date).getFullYear() === BASE_YEAR)
+      .reduce((s, t) => s + Number(t.volumeKg || 0), 0);
+    if (kg > 0) return Math.round(kg / 1000);
+    return producer ? Number(producer.volume) || 0 : 0;
+  }, [transactions, producer]);
 
   if (loading) {
     return (
@@ -463,7 +487,7 @@ export default function ProducerDetailPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 -mt-20 mb-12 relative z-10">
           {[
-            { icon: TrendingUp, value: `${formatNumber(producer.volume)} t`, label: 'Volumen exportado YTD' },
+            { icon: TrendingUp, value: `${formatNumber(baseYearVolume)} t`, label: `Volumen exportado ${BASE_YEAR}`, title: producer.volumeSource || undefined },
             { icon: Sprout, value: producer.products.length, label: 'Líneas de producto' },
             { icon: Users, value: producer.members ? `${producer.membersSource && producer.membersSource.startsWith('Estimación') ? '≈' : ''}${formatNumber(producer.members)}` : '—', label: 'Socios activos', title: producer.membersSource || undefined },
             { icon: Award, value: producer.certifications.length, label: 'Certificaciones' },

@@ -133,8 +133,10 @@ export default function HomePage() {
             .from('product_images')
             .select('product_id, url, position')
             .in('product_id', productIds)
-            .eq('position', 0);
-          imagesMap = new Map((imagesData || []).map(img => [img.product_id, img.url]));
+            .order('position');
+          (imagesData || []).forEach(img => {
+            if (!imagesMap.has(img.product_id)) imagesMap.set(img.product_id, img.url);
+          });
         }
 
         // Fetch certifications for each product

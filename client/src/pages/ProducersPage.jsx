@@ -26,7 +26,7 @@ export default function ProducersPage() {
         // Obtener productores desde Supabase (tabla producers directamente)
         const { data: producersData, error: producersError } = await supabase
           .from('producers')
-          .select('id, farm_name, zone, logo_url, hectares, founded_year, founded_source, is_active, members, members_source')
+          .select('id, farm_name, zone, logo_url, hectares, founded_year, founded_source, is_active, members, members_source, export_volume_tons')
           .eq('is_active', true);
         if (producersError) throw producersError;
 
@@ -96,7 +96,7 @@ export default function ProducersPage() {
             location: ZONE_LABELS[p.zone] || p.zone,
             zone: p.zone,
             products: prodInfo.names || [],
-            volume: prodInfo.volume || 0,
+            volume: Number(p.export_volume_tons) || 0,
             certifications: Array.from(certsByProducer.get(p.id) || []),
             founded: p.founded_year,
             foundedSource: p.founded_source || null,

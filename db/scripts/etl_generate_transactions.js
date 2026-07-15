@@ -158,6 +158,24 @@ function randomFrom(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/**
+ * Selección ponderada por peso (ruleta).
+ * items: [{ value, weight }]; devuelve uno al azar según su peso.
+ * Si todos los pesos son 0 (o no hay pesos), cae a selección uniforme.
+ */
+function weightedPick(items) {
+  const totalWeight = items.reduce((s, it) => s + Math.max(0, it.weight || 0), 0);
+  if (totalWeight <= 0) {
+    return randomFrom(items).value;
+  }
+  let r = Math.random() * totalWeight;
+  for (const it of items) {
+    r -= Math.max(0, it.weight || 0);
+    if (r <= 0) return it.value;
+  }
+  return items[items.length - 1].value;
+}
+
 function randomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -228,11 +246,11 @@ async function main() {
     console.log('⚠️  MODO DRY-RUN: No se insertarán datos.\n');
   }
 
-  // 1. Cargar productores desde la BD y agrupar por zona
+  // 1. Cargar productores y su volumen real de exportación
   console.log('👤 Cargando productores...');
   const { data: producers, error: prodErr } = await supabase
     .from('producers')
-    .select('id, farm_name, zone')
+    .select('id, farm_name, zone, export_volume_tons')
     .eq('is_active', true);
 
   if (prodErr) {
@@ -240,7 +258,7 @@ async function main() {
     process.exit(1);
   }
 
-  // Agrupar por zona
+  // Agrupar por zona (solo para referencia/estadísticas)
   for (const p of (producers || [])) {
     const zone = p.zone || 'otros';
     if (!ZONE_PRODUCERS[zone]) ZONE_PRODUCERS[zone] = [];
@@ -274,7 +292,36 @@ async function main() {
     slugToProduct[p.slug] = p;
   }
 
-  console.log(`✅ ${(products || []).length} productos cargados.\n`);
+  // ⚠️ Corrección de bug: mapear cada producto → productores reales que lo cultivan
+  //    (vía product_producers), con su volumen de exportación como peso de reparto.
+  //    Antes se asignaba el productor al AZAR (randomFrom(zoneProducers)), lo que
+  //    hacía que SUM(volume_kg) por productor NO coincidiera con export_volume_tons.
+  console.log('🔗 Cargando relación producto→productores (product_producers)...');
+  const { data: ppRows, error: ppErr } = await supabase
+    .from('product_producers')
+    .select('producer_id, product_id');
+
+  if (ppErr) {
+    console.error('❌ Error al cargar product_producers:', ppErr.message);
+    process.exit(1);
+  }
+
+  // PRODUCT_PRODUCERS: producto → [{ value: producer_id, weight: export_volume_tons }]
+  const PRODUCT_PRODUCERS = {};
+  const prodById = {};
+  for (const p of (producers || [])) prodById[p.id] = p;
+  for (const row of (ppRows || [])) {
+    const prod = prodById[row.producer_id];
+    if (!prod) continue; // productor inactivo o no cargado
+    if (!PRODUCT_PRODUCERS[row.product_id]) PRODUCT_PRODUCERS[row.product_id] = [];
+    PRODUCT_PRODUCERS[row.product_id].push({
+      value: row.producer_id,
+      weight: prod.export_volume_tons || 0,
+    });
+  }
+  const totalLinks = Object.values(PRODUCT_PRODUCERS)
+    .reduce((s, arr) => s + arr.length, 0);
+  console.log(`✅ ${(products || []).length} productos cargados. ${totalLinks} vínculos producto→productor disponibles.\n`);
 
   // 3. Consultar datos SUNAT
   console.log('📊 Consultando sunat_export_stats para Áncash...');
@@ -343,10 +390,17 @@ async function main() {
         continue;
       }
 
-      // Seleccionar productor por zona
-      const zone = randomFrom(Object.keys(ZONE_PRODUCERS));
-      const zoneProducers = ZONE_PRODUCERS[zone];
-      const producer = randomFrom(zoneProducers);
+      // ⚠️ Corrección de bug: asignar el productor REAL que cultiva este producto
+      //    (según product_producers), ponderado por su export_volume_tons.
+      //    Si el producto no tiene productores vinculados, se omite el registro.
+      const candidateProducers = PRODUCT_PRODUCERS[product.id];
+      if (!candidateProducers || candidateProducers.length === 0) {
+        console.log(`   ⚠️  Producto "${product.name}" (${product.slug}) sin productores vinculados, saltando...`);
+        totalSkipped++;
+        continue;
+      }
+      const producerId = weightedPick(candidateProducers);
+      const producer = prodById[producerId];
 
       // Seleccionar comprador
       const buyers = BUYERS_BY_COUNTRY[stat.destination_country] || [

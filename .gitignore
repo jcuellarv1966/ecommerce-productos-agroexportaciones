@@ -32,3 +32,6 @@ coverage/
 # Misc
 *.tgz
 .cache/
+
+# Backups (respaldos de datos, no versionar)
+backups/

@@ -102,20 +102,15 @@ export default function ProductDetailPage() {
 
         if (producerError) throw producerError;
 
-        // Fetch main image (position 0)
-        const { data: mainImageData } = await supabase
-          .from('product_images')
-          .select('url')
-          .eq('product_id', productData.id)
-          .eq('position', 0)
-          .single();
-
-        // Fetch gallery images
+        // Fetch gallery images (ordered by position)
         const { data: galleryData } = await supabase
           .from('product_images')
           .select('url, position')
           .eq('product_id', productData.id)
           .order('position');
+
+        // Main image = lowest-position image (fallback when no position=0 exists)
+        const mainImageData = galleryData?.[0] || null;
 
         // Fetch Var. Referencial (last tx vs weighted yearly average)
         const { data: varRefData } = await supabase
@@ -239,10 +234,12 @@ export default function ProductDetailPage() {
           if (relatedProductIds.length > 0) {
             const { data: imgs } = await supabase
               .from('product_images')
-              .select('product_id, url')
+              .select('product_id, url, position')
               .in('product_id', relatedProductIds)
-              .eq('position', 0);
-            imagesMap = new Map((imgs || []).map(img => [img.product_id, img.url]));
+              .order('position');
+            (imgs || []).forEach(img => {
+              if (!imagesMap.has(img.product_id)) imagesMap.set(img.product_id, img.url);
+            });
           }
 
           setRelatedProducts(relatedData.map(p => {
