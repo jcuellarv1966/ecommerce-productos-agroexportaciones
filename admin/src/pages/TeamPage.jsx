@@ -334,13 +334,13 @@ export default function TeamPage() {
       accessor: 'name',
       render: (r) => (
         <div className="flex items-center gap-3">
-          {r.avatar_url ? (
-            <img src={getAvatarUrl(r.avatar_url)} alt={r.name} className="w-9 h-9 rounded-full object-cover shadow-sm" />
-          ) : (
-            <div className={`w-9 h-9 rounded-full ${r.color_class || 'bg-primary'} flex items-center justify-center text-white font-bold text-sm shadow-sm`}>
-              {r.photo_initials || r.name?.charAt(0) || '?'}
-            </div>
-          )}
+          <div className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shadow-sm ${r.color_class || 'bg-primary'}`}>
+            {r.avatar_url ? (
+              <img src={getAvatarUrl(r.avatar_url)} alt={r.name} className="w-full h-full object-cover" />
+            ) : (
+              r.photo_initials || r.name?.charAt(0) || '?'
+            )}
+          </div>
           <div>
             <p className="font-medium text-ink">{r.name}</p>
             <p className="text-xs text-ink-muted">{r.role}</p>
@@ -478,17 +478,17 @@ export default function TeamPage() {
           {/* Avatar */}
           <div className="flex items-center gap-4 mb-2">
             <div className="relative">
-              {previewAvatar ? (
-                <img
-                  src={getAvatarUrl(previewAvatar)}
-                  alt={form.name || 'Avatar'}
-                  className="w-20 h-20 rounded-full object-cover border-2 border-primary"
-                />
-              ) : (
-                <div className={`w-20 h-20 rounded-full ${form.color_class || 'bg-primary'} flex items-center justify-center text-white font-bold text-2xl shadow-sm`}>
-                  {form.photo_initials || form.name?.charAt(0) || '?'}
-                </div>
-              )}
+              <div className={`w-20 h-20 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-2xl shadow-sm ${form.color_class || 'bg-primary'}`}>
+                {previewAvatar ? (
+                  <img
+                    src={getAvatarUrl(previewAvatar)}
+                    alt={form.name || 'Avatar'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  form.photo_initials || form.name?.charAt(0) || '?'
+                )}
+              </div>
               <label
                 htmlFor="team-avatar-upload"
                 className="absolute bottom-0 right-0 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow cursor-pointer hover:bg-bg-subtle transition-colors border border-border"

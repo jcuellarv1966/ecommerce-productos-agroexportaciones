@@ -132,17 +132,17 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               className="flex items-center gap-2 lg:gap-3 pl-2 lg:pl-3 pr-2 lg:pr-3 border-l border-border/50 hover:bg-bg-subtle rounded-xl transition-colors"
             >
-              {profile?.avatar_url ? (
-                <img
-                  src={getAvatarUrl(profile.avatar_url)}
-                  alt={profile.full_name || ''}
-                  className="w-8 h-8 lg:w-9 lg:h-9 rounded-full object-cover border border-primary/20"
-                />
-              ) : (
-                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm border border-primary/20">
-                  {profile?.full_name?.charAt(0) || 'A'}
-                </div>
-              )}
+              <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm border border-primary/20">
+                {profile?.avatar_url ? (
+                  <img
+                    src={getAvatarUrl(profile.avatar_url)}
+                    alt={profile.full_name || ''}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  profile?.full_name?.charAt(0) || 'A'
+                )}
+              </div>
               <div className="hidden sm:block">
                 <p className="text-sm font-medium text-ink truncate max-w-32 lg:max-w-none">{profile?.full_name || 'Admin'}</p>
                 <p className="text-xs text-ink-muted truncate">Administrador</p>
@@ -184,17 +184,17 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         <div className="space-y-4">
           <div className="flex items-center gap-4">
             <div className="relative">
-              {previewAvatar ? (
-                <img
-                  src={getAvatarUrl(previewAvatar)}
-                  alt={form.full_name || 'Avatar'}
-                  className="w-16 h-16 rounded-full object-cover border-2 border-primary"
-                />
-              ) : (
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl border border-primary/20">
-                  {form.full_name?.charAt(0) || 'A'}
-                </div>
-              )}
+              <div className="w-16 h-16 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-xl border border-primary/20">
+                {previewAvatar ? (
+                  <img
+                    src={getAvatarUrl(previewAvatar)}
+                    alt={form.full_name || 'Avatar'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  form.full_name?.charAt(0) || 'A'
+                )}
+              </div>
               <label
                 htmlFor="admin-avatar-upload"
                 className="absolute bottom-0 right-0 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow cursor-pointer hover:bg-bg-subtle transition-colors border border-border"

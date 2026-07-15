@@ -3,9 +3,10 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Building2, MapPin, Package, Mail, Phone,
   Calendar, BadgeCheck, Globe2, MessageSquare, ChevronRight,
-  AlertCircle
+  AlertCircle, Hash
 } from 'lucide-react';
 import { getNationalBuyerById } from '../backend/dashboardService';
+import BuyerAvatar from '../components/BuyerAvatar';
 
 const STATUS_MAP = {
   pending: { label: 'Pendiente', class: 'bg-warning/10 text-warning border border-warning/20' },
@@ -77,9 +78,7 @@ export default function NationalBuyerDetailPage() {
 
         <div className="bg-white rounded-2xl border border-line shadow-soft p-6 md:p-8 mb-8">
           <div className="flex flex-col md:flex-row md:items-start gap-5">
-            <div className="bg-primary-100 text-primary w-16 h-16 rounded-xl flex items-center justify-center font-display font-bold text-2xl shrink-0">
-              {buyer.company_name?.charAt(0) || '?'}
-            </div>
+            <BuyerAvatar avatarUrl={buyer.avatar_url} name={buyer.company_name} className="w-16 h-16 rounded-xl text-2xl" />
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -106,18 +105,6 @@ export default function NationalBuyerDetailPage() {
               </div>
 
               <div className="flex flex-wrap gap-3 mt-4">
-                {buyer.contact_email && (
-                  <a href={`mailto:${buyer.contact_email}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-lg text-sm hover:bg-primary-100 transition-colors">
-                    <Mail className="h-4 w-4" /> {buyer.contact_email}
-                  </a>
-                )}
-                {buyer.phone && (
-                  <a href={`tel:${buyer.phone}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-50 text-ink rounded-lg text-sm hover:bg-stone-100 transition-colors">
-                    <Phone className="h-4 w-4" /> {buyer.phone}
-                  </a>
-                )}
                 {buyer.full_name && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-50 text-ink-muted rounded-lg text-sm">
                     <Building2 className="h-4 w-4" /> Contacto: {buyer.full_name}
@@ -137,6 +124,37 @@ export default function NationalBuyerDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
+            <div className="bg-white rounded-2xl border border-line shadow-soft p-6">
+              <h3 className="font-display font-bold text-lg text-ink border-b border-line pb-3">Resumen</h3>
+              <div className="space-y-4 mt-4">
+                <div className="flex items-start gap-3">
+                  <Package className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Productos</div>
+                    <div className="text-sm font-medium text-ink mt-0.5">
+                      {interests.length} producto{interests.length !== 1 ? 's' : ''}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <MessageSquare className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Consultas</div>
+                    <div className="text-sm font-medium text-ink mt-0.5">
+                      {buyer.total_inquiries} consulta{buyer.total_inquiries !== 1 ? 's' : ''}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">País</div>
+                    <div className="text-sm font-medium text-ink mt-0.5">{buyer.country}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {interests.length > 0 && (
               <div className="bg-white rounded-2xl border border-line shadow-soft p-6">
                 <h2 className="font-display font-bold text-lg text-ink mb-4 flex items-center gap-2">
@@ -219,33 +237,63 @@ export default function NationalBuyerDetailPage() {
 
           <div className="lg:col-span-1 space-y-6">
             <div className="bg-white rounded-2xl border border-line shadow-soft p-6 sticky top-24">
-              <h3 className="font-display font-bold text-lg text-ink border-b border-line pb-3">Resumen</h3>
+              <h3 className="font-display font-bold text-lg text-ink border-b border-line pb-3">Datos de la empresa</h3>
               <div className="space-y-4 mt-4">
-                <div className="flex items-start gap-3">
-                  <Package className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Productos</div>
-                    <div className="text-sm font-medium text-ink mt-0.5">
-                      {interests.length} producto{interests.length !== 1 ? 's' : ''}
+                {buyer.ruc && (
+                  <div className="flex items-start gap-3">
+                    <Hash className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">RUC</div>
+                      <div className="text-sm font-medium text-ink mt-0.5">{buyer.ruc}</div>
                     </div>
                   </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MessageSquare className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Consultas</div>
-                    <div className="text-sm font-medium text-ink mt-0.5">
-                      {buyer.total_inquiries} consulta{buyer.total_inquiries !== 1 ? 's' : ''}
+                )}
+                {buyer.address && (
+                  <div className="flex items-start gap-3">
+                    <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Dirección fiscal</div>
+                      <div className="text-sm font-medium text-ink mt-0.5 leading-relaxed">{buyer.address}</div>
                     </div>
                   </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">País</div>
-                    <div className="text-sm font-medium text-ink mt-0.5">{buyer.country}</div>
+                )}
+                {buyer.website && (
+                  <div className="flex items-start gap-3">
+                    <Globe2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Sitio web</div>
+                      <a
+                        href={buyer.website.startsWith('http') ? buyer.website : `https://${buyer.website}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="text-sm font-medium text-primary hover:underline break-all mt-0.5 block"
+                      >
+                        {buyer.website.replace(/^https?:\/\//, '')}
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
+                {buyer.phone && (
+                  <div className="flex items-start gap-3">
+                    <Phone className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Teléfono</div>
+                      <a href={`tel:${buyer.phone}`} className="text-sm font-medium text-ink mt-0.5 hover:text-primary hover:underline block">
+                        {buyer.phone}
+                      </a>
+                    </div>
+                  </div>
+                )}
+                {buyer.contact_email && (
+                  <div className="flex items-start gap-3">
+                    <Mail className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-2xs uppercase tracking-wider text-ink-soft font-semibold">Correo</div>
+                      <a href={`mailto:${buyer.contact_email}`} className="text-sm font-medium text-ink mt-0.5 hover:text-primary hover:underline break-all block">
+                        {buyer.contact_email}
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

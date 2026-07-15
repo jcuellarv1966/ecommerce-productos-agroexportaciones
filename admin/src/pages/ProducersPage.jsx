@@ -297,13 +297,13 @@ export default function ProducersPage() {
         const avatarUrl = r.logo_url || r.profiles?.avatar_url;
         return (
           <div className="flex items-center gap-3">
-            {avatarUrl ? (
-              <img src={getAvatarUrl(avatarUrl)} alt={r.farm_name} className="w-9 h-9 rounded-full object-cover shadow-sm" />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-                {r.farm_name?.charAt(0) || 'P'}
-              </div>
-            )}
+            <div className="w-9 h-9 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
+              {avatarUrl ? (
+                <img src={getAvatarUrl(avatarUrl)} alt={r.farm_name} className="w-full h-full object-cover" />
+              ) : (
+                r.farm_name?.charAt(0) || 'P'
+              )}
+            </div>
             <div>
               <p className="font-semibold text-ink">{r.farm_name}</p>
               {r.profiles?.full_name && (
@@ -457,17 +457,17 @@ export default function ProducersPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="col-span-2 flex justify-center">
             <div className="relative">
-              {form.logo_url ? (
-                <img
-                  src={getAvatarUrl(form.logo_url)}
-                  alt={form.farm_name || 'Avatar'}
-                  className="w-20 h-20 rounded-full object-cover border-2 border-primary"
-                />
-              ) : (
-                <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-2xl border border-primary/20">
-                  {form.farm_name?.charAt(0) || 'P'}
-                </div>
-              )}
+              <div className="w-20 h-20 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-2xl border border-primary/20">
+                {form.logo_url ? (
+                  <img
+                    src={getAvatarUrl(form.logo_url)}
+                    alt={form.farm_name || 'Avatar'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  form.farm_name?.charAt(0) || 'P'
+                )}
+              </div>
               <label
                 htmlFor="producer-avatar-upload"
                 className="absolute bottom-0 right-0 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow cursor-pointer hover:bg-bg-subtle transition-colors border border-border"

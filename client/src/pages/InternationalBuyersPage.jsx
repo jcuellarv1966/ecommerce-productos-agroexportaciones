@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Search, MapPin, Package, Building2, X, ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, MapPin, Package, Building2, X, ArrowLeft, Globe2 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
+import BuyerAvatar from '../components/BuyerAvatar';
 import { getInternationalBuyers } from '../backend/dashboardService';
 
 export default function InternationalBuyersPage() {
@@ -103,11 +104,9 @@ export default function InternationalBuyersPage() {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {filtered.map(b => (
-                <Link key={b.buyer_id} to={`/compradores-internacionales/${b.buyer_id}`} className="card p-5 hover:shadow-medium hover:-translate-y-0.5 transition-all duration-200 block">
+                <div key={b.buyer_id} onClick={() => navigate(`/compradores-internacionales/${b.buyer_id}`)} className="card p-5 hover:shadow-medium hover:-translate-y-0.5 transition-all duration-200 block cursor-pointer">
                   <div className="flex items-start gap-3 mb-3">
-                    <div className="bg-primary-100 text-primary w-10 h-10 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0">
-                      {b.company_name?.charAt(0) || '?'}
-                    </div>
+                    <BuyerAvatar avatarUrl={b.avatar_url} name={b.company_name} className="w-10 h-10 rounded-lg text-sm" />
                     <div className="min-w-0">
                       <h3 className="font-display font-semibold text-ink leading-tight">{b.company_name}</h3>
                       <div className="text-xs text-ink-soft flex items-center gap-1 mt-0.5">
@@ -126,7 +125,7 @@ export default function InternationalBuyersPage() {
                           {b.product_interests.map((p, i) => (
                             <span key={i} className="inline-flex items-center gap-1 px-2 py-1 bg-primary-50 text-primary-700 text-xs rounded-md border border-primary-100">
                               {p.product}
-                              {p.priority && <span className="text-primary-300 text-2xs">· {p.priority}/5</span>}
+                              {p.priority && <span className="text-primary-300 text-2xs">· {p.priority === 'high' ? 'Alta' : p.priority === 'medium' ? 'Media' : 'Baja'}</span>}
                             </span>
                           ))}
                         </div>
@@ -142,13 +141,23 @@ export default function InternationalBuyersPage() {
                         </p>
                       </div>
                     )}
+                    {b.website && (
+                      <a
+                        href={b.website.startsWith('http') ? b.website : `https://${b.website}`}
+                        target="_blank" rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+                      >
+                        <Globe2 className="h-3 w-3" /> {b.website.replace(/^https?:\/\//, '')}
+                      </a>
+                    )}
                     {typeof b.total_inquiries === 'number' && (
                       <div className="text-2xs text-ink-soft pt-2 border-t border-line/50">
                         {b.total_inquiries} consulta{b.total_inquiries !== 1 ? 's' : ''} realizada{b.total_inquiries !== 1 ? 's' : ''}
                       </div>
                     )}
                   </div>
-                </Link>
+                </div>
               ))}
             </div>
 

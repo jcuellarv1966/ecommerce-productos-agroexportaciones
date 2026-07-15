@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 
-const BUYER_COLS = 'buyer_id, full_name, company_name, country, contact_email, is_verified, product_interests, total_inquiries';
+const BUYER_COLS = 'buyer_id, full_name, company_name, country, contact_email, phone, website, address, ruc, avatar_url, is_verified, product_interests, total_inquiries';
 
 export const getInternationalBuyerById = async (buyerId) => {
   const { data, error } = await supabase
