@@ -312,7 +312,10 @@ export default function ProducerDetailPage() {
     else if (period === '30 días') { cutoff = new Date(now); cutoff.setDate(cutoff.getDate() - 30); }
     else if (period === 'YTD') cutoff = new Date(now.getFullYear(), 0, 1);
     else cutoff = new Date(now);
-    return transactions.filter(t => new Date(t.date) >= cutoff);
+    return transactions.filter(t => {
+      const d = new Date(t.date);
+      return d >= cutoff && d <= now;
+    });
   }, [transactions, period]);
 
   const sortedTransactions = useMemo(() => {
