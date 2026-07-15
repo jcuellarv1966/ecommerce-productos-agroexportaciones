@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import {
   ArrowLeft, MapPin, Award, Users, TrendingUp, Calendar,
   CheckCircle2, Building2, Mail, Phone, Sprout, FileText, Globe, Target,
-  ArrowUp, ArrowDown, ChevronDown, Tag
+  ArrowUp, ArrowDown, ChevronDown, Tag, X, ExternalLink
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import ProductCard from '../components/ProductCard';
@@ -11,6 +11,25 @@ import { formatNumber, formatPrice, formatDate } from '../utils/format';
 import { supabase } from '../lib/supabase';
 import { ZONE_LABELS } from '../data/mockData';
 import { getColorForZone, getInitials } from '../utils/helpers';
+
+const slugifyCert = (name) =>
+  (name || '')
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const normalizeCert = (c) => {
+  if (c && typeof c === 'object') {
+    const logoUrl = c.logoUrl || c.logo_url || (c.name ? `/certifications/logos/${slugifyCert(c.name)}.svg` : null);
+    const pdfUrl = c.pdfUrl || (logoUrl ? logoUrl.replace('/logos/', '/').replace(/\.svg$/, '.pdf') : null);
+    return { name: c.name, logoUrl, pdfUrl, description: c.description || null };
+  }
+  const slug = slugifyCert(c);
+  return { name: c, logoUrl: `/certifications/logos/${slug}.svg`, pdfUrl: `/certifications/${slug}.pdf`, description: null };
+};
 
 export default function ProducerDetailPage() {
   const { id } = useParams();
@@ -24,6 +43,14 @@ export default function ProducerDetailPage() {
   const [filters, setFilters] = useState({ product: '', buyer: '', dateFrom: '', dateTo: '' });
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
   const [transactionsOpen, setTransactionsOpen] = useState(false);
+  const [selectedCert, setSelectedCert] = useState(null);
+
+  useEffect(() => {
+    if (!selectedCert) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setSelectedCert(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedCert]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -93,7 +120,7 @@ export default function ProducerDetailPage() {
             supabase.from('product_producers')
               .select('product_id').eq('producer_id', id),
             supabase.from('producer_certifications')
-              .select('certifications(name)').eq('producer_id', id),
+              .select('certifications(name, logo_url, description)').eq('producer_id', id),
           ]);
 
           if (producerRes.error) throw producerRes.error;
@@ -109,7 +136,7 @@ export default function ProducerDetailPage() {
             totalVolume = (volData || []).reduce((sum, p) => sum + (Number(p.monthly_volume) || 0), 0);
           }
           // Solo certificaciones a nivel productor (producer_certifications)
-          const producerCerts = (pcRes.data || []).map(pc => pc.certifications?.name).filter(Boolean);
+          const producerCerts = (pcRes.data || []).map(pc => pc.certifications).filter(c => c && c.name);
 
           // Fetch profile, destinations, partners, and transactions in parallel
           const [profileRes, destRes, partnerRes, txRes] = await Promise.all([
@@ -747,13 +774,39 @@ export default function ProducerDetailPage() {
               <h3 className="font-display font-semibold text-ink mb-4 inline-flex items-center gap-2">
                 <Award className="h-4 w-4 text-primary" /> Certificaciones
               </h3>
-              <ul className="space-y-2.5">
-                {producer.certifications.map(c => (
-                  <li key={c} className="flex items-center gap-2 text-sm text-ink">
-                    <CheckCircle2 className="h-4 w-4 text-success shrink-0" /> {c}
-                  </li>
-                ))}
-              </ul>
+              {producer.certifications.length === 0 ? (
+                <p className="text-sm text-ink-muted">Sin certificaciones registradas.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {producer.certifications.map((raw) => {
+                    const cert = normalizeCert(raw);
+                    return (
+                      <li key={cert.name}>
+                        <button
+                          type="button"
+                          onClick={() => cert.pdfUrl && setSelectedCert(cert)}
+                          className="w-full flex items-center gap-3 text-sm text-ink rounded-lg p-2 -mx-2 hover:bg-surface-alt transition-colors text-left"
+                          title={cert.description || `Ver certificado: ${cert.name}`}
+                        >
+                          {cert.logoUrl ? (
+                            <img
+                              src={cert.logoUrl}
+                              alt={cert.name}
+                              loading="lazy"
+                              className="h-9 w-9 object-contain shrink-0"
+                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                          ) : (
+                            <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
+                          )}
+                          <span className="flex-1 font-medium leading-tight">{cert.name}</span>
+                          <FileText className="h-4 w-4 text-ink-soft shrink-0" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
 
             {producer.partners && (
@@ -806,6 +859,53 @@ export default function ProducerDetailPage() {
           </aside>
         </div>
       </div>
+
+      {selectedCert && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setSelectedCert(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Certificado ${selectedCert.name}`}
+        >
+          <div
+            className="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-line">
+              <div className="flex items-center gap-3 min-w-0">
+                {selectedCert.logoUrl && (
+                  <img src={selectedCert.logoUrl} alt="" className="h-7 w-7 object-contain shrink-0" />
+                )}
+                <h3 className="font-display font-semibold text-ink truncate">{selectedCert.name}</h3>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <a
+                  href={selectedCert.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-primary hover:underline inline-flex items-center gap-1"
+                >
+                  <ExternalLink className="h-4 w-4" /> Abrir en pestaña
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCert(null)}
+                  className="p-1.5 rounded-lg hover:bg-surface-alt text-ink-soft"
+                  aria-label="Cerrar"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <iframe
+              src={selectedCert.pdfUrl}
+              title={`Certificado ${selectedCert.name}`}
+              className="flex-1 w-full border-0"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
