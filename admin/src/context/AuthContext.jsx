@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
@@ -7,14 +7,16 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const mountedRef = useRef(true);
+  const profileFetchCountRef = useRef(0);
 
   useEffect(() => {
-    let mounted = true;
+    mountedRef.current = true;
 
     async function initAuth() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!mounted) return;
+        if (!mountedRef.current) return;
         
         setUser(session?.user ?? null);
         if (session?.user) {
@@ -24,14 +26,14 @@ export function AuthProvider({ children }) {
         }
       } catch (err) {
         console.error('[Auth] Error getting session:', err);
-        if (mounted) setLoading(false);
+        if (mountedRef.current) setLoading(false);
       }
     }
 
     initAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
+      if (!mountedRef.current) return;
       
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -43,18 +45,21 @@ export function AuthProvider({ children }) {
     });
 
     return () => {
-      mounted = false;
+      mountedRef.current = false;
       subscription.unsubscribe();
     };
   }, []);
 
   async function fetchProfile(userId) {
+    const fetchId = ++profileFetchCountRef.current;
     try {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .maybeSingle();
+      
+      if (!mountedRef.current || fetchId !== profileFetchCountRef.current) return;
       
       if (error) {
         console.error('Error fetching profile:', error);
@@ -64,9 +69,9 @@ export function AuthProvider({ children }) {
       }
     } catch (err) {
       console.error('Error fetching profile:', err);
-      setProfile(null);
+      if (mountedRef.current) setProfile(null);
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   }
 
@@ -86,9 +91,10 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.error('[Auth] Error signing out:', err);
     }
+    profileFetchCountRef.current++;
     setUser(null);
     setProfile(null);
-    // Don't set loading false here as onAuthStateChange will handle it
+    setLoading(false);
   }
 
   async function refreshProfile() {

@@ -38,11 +38,6 @@ const initialForm = {
   is_active: true,
 };
 
-let tempIdCounter = 0;
-function nextId() {
-  return ++tempIdCounter;
-}
-
 const SORT_OPTIONS = [
   { value: 'order-asc',  label: 'Nº Orden (ascendente)' },
   { value: 'order-desc', label: 'Nº Orden (descendente)' },
@@ -93,6 +88,7 @@ export default function TeamPage() {
   const [previewAvatar, setPreviewAvatar] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef(null);
+  const tempIdCounterRef = useRef(0);
 
   const [expandedSub, setExpandedSub] = useState('');
 
@@ -221,24 +217,32 @@ export default function TeamPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    const payload = {
-      ...form,
-      slug: form.slug.trim() || form.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-    };
-    if (editing) {
-      const { data: updated } = await teamMembersService.update(editing.id, payload);
-      if (updated) {
-        await saveRelated(editing.id);
+    try {
+      const payload = {
+        ...form,
+        slug: form.slug.trim() || form.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      };
+      if (editing) {
+        const { data: updated, error } = await teamMembersService.update(editing.id, payload);
+        if (error) throw new Error(error.message);
+        if (updated) {
+          await saveRelated(editing.id);
+        }
+      } else {
+        const { data: created, error } = await teamMembersService.create(payload);
+        if (error) throw new Error(error.message);
+        if (created) {
+          await saveRelated(created.id);
+        }
       }
-    } else {
-      const { data: created } = await teamMembersService.create(payload);
-      if (created) {
-        await saveRelated(created.id);
-      }
+      setModalOpen(false);
+      loadMembers();
+    } catch (err) {
+      console.error('[TeamPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar el miembro del equipo.');
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setSaving(false);
-    loadMembers();
   }
 
   async function saveRelated(memberId) {
@@ -280,7 +284,7 @@ export default function TeamPage() {
 
   function addEducation() {
     if (!newEducation.degree || !newEducation.institution) return;
-    setEducationList([...educationList, { ...newEducation, _tempId: nextId() }]);
+    setEducationList([...educationList, { ...newEducation, _tempId: tempIdCounterRef.current++ }]);
     setNewEducation({ degree: '', institution: '', year: '' });
   }
 
@@ -290,7 +294,7 @@ export default function TeamPage() {
 
   function addExperience() {
     if (!newExperience.position || !newExperience.company) return;
-    setExperienceList([...experienceList, { ...newExperience, _tempId: nextId() }]);
+    setExperienceList([...experienceList, { ...newExperience, _tempId: tempIdCounterRef.current++ }]);
     setNewExperience({ position: '', company: '', period: '', description: '' });
   }
 
@@ -300,7 +304,7 @@ export default function TeamPage() {
 
   function addSkill() {
     if (!newSkill.trim()) return;
-    setSkillsList([...skillsList, { skill: newSkill.trim(), _tempId: nextId() }]);
+    setSkillsList([...skillsList, { skill: newSkill.trim(), _tempId: tempIdCounterRef.current++ }]);
     setNewSkill('');
   }
 
@@ -310,7 +314,7 @@ export default function TeamPage() {
 
   function addAchievement() {
     if (!newAchievement.trim()) return;
-    setAchievementsList([...achievementsList, { achievement: newAchievement.trim(), _tempId: nextId() }]);
+    setAchievementsList([...achievementsList, { achievement: newAchievement.trim(), _tempId: tempIdCounterRef.current++ }]);
     setNewAchievement('');
   }
 
@@ -320,7 +324,7 @@ export default function TeamPage() {
 
   function addInterest() {
     if (!newInterest.trim()) return;
-    setInterestsList([...interestsList, { interest: newInterest.trim(), _tempId: nextId() }]);
+    setInterestsList([...interestsList, { interest: newInterest.trim(), _tempId: tempIdCounterRef.current++ }]);
     setNewInterest('');
   }
 
@@ -541,7 +545,7 @@ export default function TeamPage() {
             </div>
             <div>
               <label className="admin-label">Cargo *</label>
-              <input className="admin-input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} required />
+              <input className="admin-input" value={form.role} onChange={(e) => setForm((prev) => ({ ...prev, role: e.target.value }))} required />
             </div>
             <div>
               <label className="admin-label">Slug</label>
@@ -549,11 +553,11 @@ export default function TeamPage() {
             </div>
             <div>
               <label className="admin-label">Iniciales</label>
-              <input className="admin-input" value={form.photo_initials} onChange={(e) => setForm({ ...form, photo_initials: e.target.value })} />
+              <input className="admin-input" value={form.photo_initials} onChange={(e) => setForm((prev) => ({ ...prev, photo_initials: e.target.value }))} />
             </div>
             <div>
               <label className="admin-label">Color</label>
-              <select className="admin-input" value={form.color_class} onChange={(e) => setForm({ ...form, color_class: e.target.value })}>
+              <select className="admin-input" value={form.color_class} onChange={(e) => setForm((prev) => ({ ...prev, color_class: e.target.value }))}>
                 {COLOR_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
@@ -561,30 +565,30 @@ export default function TeamPage() {
             </div>
             <div>
               <label className="admin-label">Email</label>
-              <input className="admin-input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <input className="admin-input" type="email" value={form.email} onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))} />
             </div>
             <div>
               <label className="admin-label">Teléfono</label>
-              <input className="admin-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <input className="admin-input" value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
             </div>
             <div>
               <label className="admin-label">Ubicación</label>
-              <input className="admin-input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+              <input className="admin-input" value={form.location} onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))} />
             </div>
             <div>
               <label className="admin-label">Cumpleaños</label>
-              <input className="admin-input" value={form.birthday} onChange={(e) => setForm({ ...form, birthday: e.target.value })} placeholder="15 de marzo" />
+              <input className="admin-input" value={form.birthday} onChange={(e) => setForm((prev) => ({ ...prev, birthday: e.target.value }))} placeholder="15 de marzo" />
             </div>
             <div>
               <label className="admin-label">Orden</label>
-              <input className="admin-input" type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} />
+              <input className="admin-input" type="number" value={form.sort_order} onChange={(e) => setForm((prev) => ({ ...prev, sort_order: Number(e.target.value) }))} />
             </div>
             <div className="col-span-2">
               <label className="admin-label">Biografía</label>
-              <textarea className="admin-input min-h-[80px]" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+              <textarea className="admin-input min-h-[80px]" value={form.bio} onChange={(e) => setForm((prev) => ({ ...prev, bio: e.target.value }))} />
             </div>
             <div className="col-span-2 flex items-center gap-2">
-              <input type="checkbox" id="is_active" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20" />
+              <input type="checkbox" id="is_active" checked={form.is_active} onChange={(e) => setForm((prev) => ({ ...prev, is_active: e.target.checked }))} className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20" />
               <label htmlFor="is_active" className="text-sm font-medium text-ink cursor-pointer">Activo</label>
             </div>
           </div>

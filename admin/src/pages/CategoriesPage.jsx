@@ -50,14 +50,22 @@ export default function CategoriesPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    if (editing) {
-      await categoriesService.update(editing.id, form);
-    } else {
-      await categoriesService.create(form);
+    try {
+      if (editing) {
+        const { error } = await categoriesService.update(editing.id, form);
+        if (error) throw new Error(error.message);
+      } else {
+        const { error } = await categoriesService.create(form);
+        if (error) throw new Error(error.message);
+      }
+      setModalOpen(false);
+      loadCategories();
+    } catch (err) {
+      console.error('[CategoriesPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar la categoría.');
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setSaving(false);
-    loadCategories();
   }
 
   async function handleDelete(row) {

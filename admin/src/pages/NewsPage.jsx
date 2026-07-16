@@ -140,14 +140,22 @@ export default function NewsPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    if (editing) {
-      await newsService.update(editing.id, form);
-    } else {
-      await newsService.create(form);
+    try {
+      if (editing) {
+        const { error } = await newsService.update(editing.id, form);
+        if (error) throw new Error(error.message);
+      } else {
+        const { error } = await newsService.create(form);
+        if (error) throw new Error(error.message);
+      }
+      setModalOpen(false);
+      loadNews();
+    } catch (err) {
+      console.error('[NewsPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar la noticia.');
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setSaving(false);
-    loadNews();
   }
 
   async function handleDelete(row) {

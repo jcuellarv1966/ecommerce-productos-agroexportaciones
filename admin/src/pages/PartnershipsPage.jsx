@@ -85,21 +85,29 @@ export default function PartnershipsPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    const payload = {
-      ...form,
-      slug: form.slug || generateSlug(form.name),
-      objectives: form.objectives
-        ? form.objectives.split('\n').map(s => s.trim()).filter(Boolean)
-        : [],
-    };
-    if (editing) {
-      await partnershipsService.update(editing.id, payload);
-    } else {
-      await partnershipsService.create(payload);
+    try {
+      const payload = {
+        ...form,
+        slug: form.slug || generateSlug(form.name),
+        objectives: form.objectives
+          ? form.objectives.split('\n').map(s => s.trim()).filter(Boolean)
+          : [],
+      };
+      if (editing) {
+        const { error } = await partnershipsService.update(editing.id, payload);
+        if (error) throw new Error(error.message);
+      } else {
+        const { error } = await partnershipsService.create(payload);
+        if (error) throw new Error(error.message);
+      }
+      setModalOpen(false);
+      load();
+    } catch (err) {
+      console.error('[PartnershipsPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar la alianza.');
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setSaving(false);
-    load();
   }
 
   async function handleDelete(row) {

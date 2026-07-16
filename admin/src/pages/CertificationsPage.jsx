@@ -68,14 +68,22 @@ export default function CertificationsPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    if (editing) {
-      await certificationsService.update(editing.id, form);
-    } else {
-      await certificationsService.create(form);
+    try {
+      if (editing) {
+        const { error } = await certificationsService.update(editing.id, form);
+        if (error) throw new Error(error.message);
+      } else {
+        const { error } = await certificationsService.create(form);
+        if (error) throw new Error(error.message);
+      }
+      setModalOpen(false);
+      loadCertifications();
+    } catch (err) {
+      console.error('[CertificationsPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar la certificación.');
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setSaving(false);
-    loadCertifications();
   }
 
   async function handleDelete(row) {

@@ -136,14 +136,22 @@ export default function EventsPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    if (editing) {
-      await eventsService.update(editing.id, form);
-    } else {
-      await eventsService.create(form);
+    try {
+      if (editing) {
+        const { error } = await eventsService.update(editing.id, form);
+        if (error) throw new Error(error.message);
+      } else {
+        const { error } = await eventsService.create(form);
+        if (error) throw new Error(error.message);
+      }
+      setModalOpen(false);
+      loadEvents();
+    } catch (err) {
+      console.error('[EventsPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar el evento.');
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setSaving(false);
-    loadEvents();
   }
 
   async function handleDelete(row) {

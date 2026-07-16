@@ -317,64 +317,72 @@ export default function ProductsPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    const payload = {
-      name: form.name,
-      slug: form.slug,
-      category: form.category,
-      variety: form.variety,
-      price_usd_kg: form.price_usd_kg ? parseFloat(form.price_usd_kg) : null,
-      min_order_kg: form.min_order_kg ? parseInt(form.min_order_kg) : null,
-      is_featured: form.is_featured,
-      is_active: form.is_active,
-      description: form.description || null,
-      caliber: form.caliber || null,
-      packaging: form.packaging || null,
-      price_cif_kg: form.price_cif_kg ? parseFloat(form.price_cif_kg) : null,
-      price_range: form.price_range || null,
-    };
-    let productId = editing?.id;
-    if (editing) {
-      await productsService.update(editing.id, payload);
-    } else {
-      const { data: newProduct } = await productsService.create(payload);
-      productId = newProduct?.id;
+    try {
+      const payload = {
+        name: form.name,
+        slug: form.slug,
+        category: form.category,
+        variety: form.variety,
+        price_usd_kg: form.price_usd_kg ? parseFloat(form.price_usd_kg) : null,
+        min_order_kg: form.min_order_kg ? parseInt(form.min_order_kg) : null,
+        is_featured: form.is_featured,
+        is_active: form.is_active,
+        description: form.description || null,
+        caliber: form.caliber || null,
+        packaging: form.packaging || null,
+        price_cif_kg: form.price_cif_kg ? parseFloat(form.price_cif_kg) : null,
+        price_range: form.price_range || null,
+      };
+      let productId = editing?.id;
+      if (editing) {
+        const { error } = await productsService.update(editing.id, payload);
+        if (error) throw new Error(error.message);
+      } else {
+        const { data: newProduct, error } = await productsService.create(payload);
+        if (error) throw new Error(error.message);
+        productId = newProduct?.id;
+      }
+      if (productId) {
+        if (productImage) {
+          await supabase.from('product_images').delete().eq('product_id', productId).eq('position', 0);
+          await productImagesService.create({
+            product_id: productId,
+            url: productImage,
+            alt_text: form.name,
+            position: 0,
+          });
+        }
+        const existingMax = galleryImages
+          .filter((img) => !img.id.startsWith('temp-'))
+          .reduce((max, img) => Math.max(max, img.position || 0), 0);
+        const newGalleryImages = galleryImages.filter((img) => img.id.startsWith('temp-'));
+        if (newGalleryImages.length > 0) {
+          const galleryRows = newGalleryImages.map((img, i) => ({
+            product_id: productId,
+            url: img.url,
+            alt_text: form.name,
+            position: existingMax + i + 1,
+          }));
+          await supabase.from('product_images').insert(galleryRows);
+        }
+        await productCertificationsService.deleteByProduct(productId);
+        if (selectedCertifications.length > 0) {
+          const certRows = selectedCertifications.map((certId) => ({
+            product_id: productId,
+            certification_id: certId,
+          }));
+          await supabase.from('product_certifications').insert(certRows);
+        }
+        await productProducersService.syncByProduct(productId, selectedProducers);
+      }
+      setModalOpen(false);
+      loadProductsWithSorting();
+    } catch (err) {
+      console.error('[ProductsPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar el producto.');
+    } finally {
+      setSaving(false);
     }
-    if (productId) {
-      if (productImage) {
-        await supabase.from('product_images').delete().eq('product_id', productId).eq('position', 0);
-        await productImagesService.create({
-          product_id: productId,
-          url: productImage,
-          alt_text: form.name,
-          position: 0,
-        });
-      }
-      const existingMax = galleryImages
-        .filter((img) => !img.id.startsWith('temp-'))
-        .reduce((max, img) => Math.max(max, img.position || 0), 0);
-      const newGalleryImages = galleryImages.filter((img) => img.id.startsWith('temp-'));
-      if (newGalleryImages.length > 0) {
-        const galleryRows = newGalleryImages.map((img, i) => ({
-          product_id: productId,
-          url: img.url,
-          alt_text: form.name,
-          position: existingMax + i + 1,
-        }));
-        await supabase.from('product_images').insert(galleryRows);
-      }
-      await productCertificationsService.deleteByProduct(productId);
-      if (selectedCertifications.length > 0) {
-        const certRows = selectedCertifications.map((certId) => ({
-          product_id: productId,
-          certification_id: certId,
-        }));
-        await supabase.from('product_certifications').insert(certRows);
-      }
-      await productProducersService.syncByProduct(productId, selectedProducers);
-    }
-    setModalOpen(false);
-    setSaving(false);
-    loadProductsWithSorting();
   }
 
   async function handleDelete(row) {

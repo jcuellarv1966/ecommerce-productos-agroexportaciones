@@ -46,14 +46,22 @@ export default function DocumentsPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    if (editing) {
-      await documentsService.update(editing.id, form);
-    } else {
-      await documentsService.create(form);
+    try {
+      if (editing) {
+        const { error } = await documentsService.update(editing.id, form);
+        if (error) throw new Error(error.message);
+      } else {
+        const { error } = await documentsService.create(form);
+        if (error) throw new Error(error.message);
+      }
+      setModalOpen(false);
+      loadDocuments();
+    } catch (err) {
+      console.error('[DocumentsPage] handleSubmit error:', err);
+      alert(err.message || 'Error al guardar el documento.');
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
-    setSaving(false);
-    loadDocuments();
   }
 
   function handleView(row) {
