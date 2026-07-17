@@ -44,17 +44,19 @@ if (!SUPABASE_URL) missingVars.push('SUPABASE_URL')
 if (!SUPABASE_SERVICE_ROLE_KEY) missingVars.push('SUPABASE_SERVICE_ROLE_KEY')
 
 if (missingVars.length > 0) {
-  console.error(`[FATAL] Variables de entorno obligatorias no configuradas: ${missingVars.join(', ')}`)
-  console.error('[FATAL] Configúralas en Dokploy → Servicio → Variables de entorno')
-  process.exit(1)
+  console.error(`[WARN] Variables de entorno no configuradas: ${missingVars.join(', ')}`)
+  console.error('[WARN] Configúralas en Dokploy → Servicio → Variables de entorno')
+  console.error('[WARN] Las rutas de API devolverán 503 hasta que se configuren')
 }
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+const supabase = (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY)
+  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+  : null
 
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null
 
-const SUPABASE_HOST = new URL(SUPABASE_URL).hostname
-const SUPABASE_PORT = new URL(SUPABASE_URL).port || 80
+const SUPABASE_HOST = SUPABASE_URL ? new URL(SUPABASE_URL).hostname : null
+const SUPABASE_PORT = SUPABASE_URL ? (new URL(SUPABASE_URL).port || 443) : 443
 
 app.use((req, res, next) => {
   const targetPath = req.path.replace(/^\/supabase/, '')
@@ -74,6 +76,7 @@ app.use((req, res, next) => {
 })
 
 async function getUser(token) {
+  if (!supabase) return null
   if (!token || token === 'Bearer undefined') return null
   const { data: { user }, error } = await supabase.auth.getUser(token.replace('Bearer ', ''))
   if (error) console.error('[requireAuth] Get user error:', error.message)
