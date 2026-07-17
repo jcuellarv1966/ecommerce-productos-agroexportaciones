@@ -1,9 +1,28 @@
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import path from 'path'
+import fs from 'fs'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-dotenv.config({ path: path.resolve(__dirname, '../.env') })
+
+const envPaths = [
+  path.resolve(__dirname, '../.env'),
+  path.resolve(__dirname, '.env'),
+  path.resolve('/app/.env'),
+]
+let envLoaded = false
+for (const envPath of envPaths) {
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath })
+    console.log(`[dotenv] Cargado: ${envPath}`)
+    envLoaded = true
+    break
+  }
+}
+if (!envLoaded) {
+  console.warn('[dotenv] No se encontró archivo .env — usando variables de entorno del sistema (Docker/Dokploy)')
+}
+
 import express from 'express'
 import cors from 'cors'
 import http from 'http'
@@ -20,8 +39,13 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY
 const CULQI_SECRET_KEY = process.env.CULQI_SECRET_KEY
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-  console.error('Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY')
+const missingVars = []
+if (!SUPABASE_URL) missingVars.push('SUPABASE_URL')
+if (!SUPABASE_SERVICE_ROLE_KEY) missingVars.push('SUPABASE_SERVICE_ROLE_KEY')
+
+if (missingVars.length > 0) {
+  console.error(`[FATAL] Variables de entorno obligatorias no configuradas: ${missingVars.join(', ')}`)
+  console.error('[FATAL] Configúralas en Dokploy → Servicio → Variables de entorno')
   process.exit(1)
 }
 
