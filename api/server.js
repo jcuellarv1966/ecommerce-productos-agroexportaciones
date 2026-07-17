@@ -50,7 +50,6 @@ app.use((req, res, next) => {
 })
 
 async function getUser(token) {
-  console.log('[requireAuth] Received token:', token ? token.substring(0, 20) + '...' : 'NONE')
   if (!token || token === 'Bearer undefined') return null
   const { data: { user }, error } = await supabase.auth.getUser(token.replace('Bearer ', ''))
   if (error) console.error('[requireAuth] Get user error:', error.message)
@@ -79,12 +78,9 @@ app.post('/api/stripe-payment/create-intent', requireAuth, async (req, res) => {
     if (!stripe) return res.status(500).json({ error: 'Stripe no configurado' })
 
     const { orderId, amount, currency } = req.body
-    console.log(`[stripe-payment] orderId received:`, orderId)
     
     const { data: order, error: oErr } = await supabase
       .from('orders').select('id, total_usd, buyer_id, status').eq('id', orderId).single()
-      
-    console.log(`[stripe-payment] Query result:`, { order, oErr })
 
     if (oErr || !order) return res.status(404).json({ error: 'Orden no encontrada' })
     if (order.buyer_id !== req.user.id) return res.status(403).json({ error: 'No eres el dueño' })
@@ -315,7 +311,7 @@ app.get('*', (req, res) => {
   res.sendFile('dist/index.html', { root: '.' })
 })
 
-const PORT = process.env.PORT || 3002
+const PORT = process.env.PORT || 3001
 app.listen(PORT, () => {
   console.log(`API corriendo en puerto ${PORT}`)
 })

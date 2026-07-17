@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import ProductCard from '../components/ProductCard';
+import CertificationPdfModal from '../components/CertificationPdfModal';
 import { formatNumber, formatPrice, formatDate } from '../utils/format';
 import { supabase } from '../lib/supabase';
 import { ZONE_LABELS } from '../data/mockData';
@@ -885,50 +886,10 @@ export default function ProducerDetailPage() {
       </div>
 
       {selectedCert && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-          onClick={() => setSelectedCert(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Certificado ${selectedCert.name}`}
-        >
-          <div
-            className="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-line">
-              <div className="flex items-center gap-3 min-w-0">
-                {selectedCert.logoUrl && (
-                  <img src={selectedCert.logoUrl} alt="" className="h-7 w-7 object-contain shrink-0" />
-                )}
-                <h3 className="font-display font-semibold text-ink truncate">{selectedCert.name}</h3>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <a
-                  href={selectedCert.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-primary hover:underline inline-flex items-center gap-1"
-                >
-                  <ExternalLink className="h-4 w-4" /> Abrir en pestaña
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCert(null)}
-                  className="p-1.5 rounded-lg hover:bg-surface-alt text-ink-soft"
-                  aria-label="Cerrar"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-            <iframe
-              src={selectedCert.pdfUrl}
-              title={`Certificado ${selectedCert.name}`}
-              className="flex-1 w-full border-0"
-            />
-          </div>
-        </div>
+        <CertificationPdfModal
+          certification={selectedCert}
+          onClose={() => setSelectedCert(null)}
+        />
       )}
     </div>
   );

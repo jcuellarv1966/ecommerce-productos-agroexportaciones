@@ -10,6 +10,7 @@ import SectionHeader from '../components/SectionHeader';
 import ProductCard from '../components/ProductCard';
 import PriceChart from '../components/PriceChart';
 import QuoteModal from '../components/QuoteModal';
+import CertificationPdfModal from '../components/CertificationPdfModal';
 import SafeImage from '../components/SafeImage';
 import { formatPrice } from '../utils/format';
 import { supabase } from '../lib/supabase';
@@ -33,17 +34,31 @@ const CERT_PDF_SLUG = {
   'Fair Trade': 'fair-trade',
   'HACCP': 'haccp',
   'BRC': 'brc',
+  'BRCGS': 'brc',
   'Campo Limpio': 'campo-limpio',
   'For Life': 'for-life',
   'GMP': 'gmp',
   'Grasp': 'grasp',
   'GRASP': 'grasp',
   'Huella de Carbono': 'huella-de-carbono',
+  'Huella de Carbono (ISO 14064-1)': 'huella-de-carbono-iso-14064-1',
   'Kosher': 'kosher',
   'LEAF Marque': 'leaf-marque',
   'Rainforest Alliance': 'rainforest-alliance',
   'SMETA': 'smeta',
   'SPRING': 'spring',
+  'EUDR Compliance': 'eudr-compliance',
+  'FSMA 204 (Trazabilidad)': 'fsma-204-trazabilidad',
+  'FSMA PSR': 'fsma-psr',
+  'FSSC 22000': 'fssc-22000',
+  'Gluten Free': 'gluten-free',
+  'Halal': 'halal',
+  'ISO 14001': 'iso-14001',
+  'ISO 22000': 'iso-22000',
+  'Orgánico (JAS)': 'organico-jas',
+  'Regenerativa (RA)': 'regenerativa-ra',
+  'RTPO Peru': 'rtpo-peru',
+  'SA8000': 'sa8000',
 };
 
 export default function ProductDetailPage() {
@@ -57,6 +72,7 @@ export default function ProductDetailPage() {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [priceHistory, setPriceHistory] = useState([]);
+  const [selectedCert, setSelectedCert] = useState(null);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -542,7 +558,11 @@ export default function ProductDetailPage() {
                       key={c}
                       type="button"
                       disabled={!hasPdf}
-                      onClick={() => hasPdf && window.open(`/certifications/${slug}.pdf`, '_blank', 'noopener,noreferrer')}
+                      onClick={() => hasPdf && setSelectedCert({
+                        name: c,
+                        pdfUrl: `/certifications/${slug}.pdf`,
+                        logoUrl: logoSrc,
+                      })}
                       className={
                         'text-left flex items-start gap-3 p-4 rounded-lg border border-line transition-colors ' +
                         (hasPdf
@@ -634,6 +654,7 @@ export default function ProductDetailPage() {
       </div>
 
       <QuoteModal open={quoteOpen} onClose={() => setQuoteOpen(false)} preselectedSlug={product.slug} />
+      <CertificationPdfModal certification={selectedCert} onClose={() => setSelectedCert(null)} />
     </div>
   );
 }
