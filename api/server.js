@@ -26,6 +26,7 @@ if (!envLoaded) {
 import express from 'express'
 import cors from 'cors'
 import http from 'http'
+import https from 'https'
 import { createClient } from '@supabase/supabase-js'
 import Stripe from 'stripe'
 import PDFDocument from 'pdfkit'
@@ -56,17 +57,22 @@ const supabase = (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY)
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null
 
 const SUPABASE_HOST = SUPABASE_URL ? new URL(SUPABASE_URL).hostname : null
-const SUPABASE_PORT = SUPABASE_URL ? (new URL(SUPABASE_URL).port || 443) : 443
+const SUPABASE_PORT = SUPABASE_URL ? (new URL(SUPABASE_URL).port || (new URL(SUPABASE_URL).protocol === 'https:' ? 443 : 80)) : 443
+const SUPABASE_PROTOCOL = SUPABASE_URL ? new URL(SUPABASE_URL).protocol : 'https:'
 
 app.use((req, res, next) => {
   const targetPath = req.path.replace(/^\/supabase/, '')
   if (!targetPath.startsWith('/rest/') && !targetPath.startsWith('/auth/') && !targetPath.startsWith('/storage/') && !targetPath.startsWith('/realtime/')) {
     return next()
   }
+  if (!SUPABASE_HOST) {
+    return res.status(503).json({ error: 'Supabase no configurado' })
+  }
   const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''
   const target = { hostname: SUPABASE_HOST, port: SUPABASE_PORT, path: targetPath + qs, method: req.method, headers: { ...req.headers, host: SUPABASE_HOST } }
-  console.log('[PROXY]', req.method, req.url, '->', `${SUPABASE_HOST}:${SUPABASE_PORT}${targetPath}${qs}`)
-  const proxyReq = http.request(target, (proxyRes) => {
+  console.log('[PROXY]', req.method, req.url, '->', `${SUPABASE_PROTOCOL}//${SUPABASE_HOST}:${SUPABASE_PORT}${targetPath}${qs}`)
+  const transport = SUPABASE_PROTOCOL === 'https:' ? https : http
+  const proxyReq = transport.request(target, (proxyRes) => {
     console.log('[PROXY] response status:', proxyRes.statusCode)
     res.writeHead(proxyRes.statusCode, proxyRes.headers)
     proxyRes.pipe(res)
