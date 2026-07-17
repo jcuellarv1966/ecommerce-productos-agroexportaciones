@@ -1,0 +1,30 @@
+-- ============================================================
+-- Migración 116: Migrar imágenes de Pexels a Supabase Storage
+-- Fecha: 2026-07-16
+-- Descripción: Las imágenes de productos se alojaban como hotlinks
+--              a Pexels (images.pexels.com). Esto causaba que no
+--              se mostraran correctamente en el admin/client debido
+--              a bloqueos de hotlinking, CORS o indisponibilidad de
+--              la red externa. Se descargaron las 216 imágenes y se
+--              subieron al bucket 'product-images' de Supabase Storage
+--              (ruta: {product_id}/{position}_{pexels_id}.jpeg).
+--
+-- NOTA: Ejecutado vía db/scripts/run_migration_116_upload_to_storage.js
+--       (requiere Node.js + Supabase Storage). El resultado son 216
+--       imágenes con URLs del tipo:
+--       https://agroexportaciones-ancash-supabase.educadigital.cloud/
+--         storage/v1/object/public/product-images/{product_id}/...
+--
+-- FACTOR RAÍZ DEL PROBLEMA:
+--   El admin/client están diseñados para consumir imágenes desde
+--   Supabase Storage (o Cloudinary). Las URLs externas de Pexels no
+--   se renderizaban de forma fiable en el panel de administración.
+-- ============================================================
+
+-- Verificación posterior (todas las URLs deben apuntar a Supabase):
+-- SELECT
+--   split_part(url, '/', 3) AS host,
+--   COUNT(*) AS total
+-- FROM product_images
+-- GROUP BY host;
+-- Esperado: agroexportaciones-ancash-supabase.educadigital.cloud | 216

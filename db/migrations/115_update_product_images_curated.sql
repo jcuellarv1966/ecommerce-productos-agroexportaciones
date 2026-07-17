@@ -1,0 +1,58 @@
+-- ============================================================
+-- Migración 115: Reemplazar imágenes de productos con set curado
+-- Fuentes: Pexels (búsqueda web verificada, licencia CC0)
+-- Fecha: 2026-07-16
+-- Descripción: Elimina todas las imágenes previas y reinserta
+--              4 imágenes pertinentes por cada uno de los 54
+--              productos activos.
+--
+-- NOTA: Este archivo documenta la migración. La ejecución real
+--       se hizo vía db/scripts/run_migration_115_product_images_curated.js
+--       porque requiere borrado masivo + inserción por slug.
+-- ============================================================
+
+-- PARTE 1: Eliminar imágenes previas (las del script 114 tenían
+--          imágenes irrelevantes o repetitivas entre productos)
+-- DELETE FROM public.product_images;
+
+-- PARTE 2: Insertar imágenes curadas (ejemplo para 3 productos)
+-- Los 54 productos completos están en el script JS mencionado arriba.
+
+-- Aceite de Palta NutriAvo
+-- INSERT INTO public.product_images (product_id, url, alt_text, position)
+-- SELECT p.id, 'https://images.pexels.com/photos/11341893/pexels-photo-11341893.jpeg', 'Botella aceite palta con palta', 0
+-- FROM public.products p WHERE p.slug = 'aceite-palta-nutriavo';
+
+-- Palta Hass
+-- INSERT INTO public.product_images (product_id, url, alt_text, position)
+-- SELECT p.id, 'https://images.pexels.com/photos/36138113/pexels-photo-36138113.jpeg', 'Palta Hass fresca entera', 0
+-- FROM public.products p WHERE p.slug = 'palta-hass';
+
+-- Resumen de imágenes asignadas por categoría:
+--   Palta Hass (8 variantes): 36138113, 31747250, 11077234, 10551974
+--   Palta Zutano: 12128175, 31558766, 5208244, 31747250
+--   Mango Kent (5): 36877895, 5750463, 11760088, 28903094
+--   Mango Deshidratado: 918643, 2294476, 918634, 1130978
+--   Arándano (8): 4021624, 33102411, 33647748, 27666306
+--   Espárrago (2): 37640385, 12736164, 16710262, 33654189
+--   Granada (3): 4869085, 34146368, 18705500, 29090191
+--   Uva Red Globe (3): 9169747, 7657248, 5370804, 10922980
+--   Limón Tahití: 36423844, 14571726, 20000379, 33647547
+--   Frambuesa: 32452252, 7438528, 25946858, 3873697
+--   Zarzamora: 5194027, 31277294, 26859509, 892808
+--   Aguaymanto (2): 5945905, 28919422, 5103296, 37614041
+--   Chirimoya (2): 12514701, 8967224, 35666168, 5406813
+--   Maracuyá (2): 7195165, 5945945, 30741646, 31757885
+--   Fresa: 32726768, 19268723, 16678046, 31416550
+--   Piña Deshidratada: 915018, 4110333, 14699875, 35268684
+--   Camote: 9798994, 7456548, 9465990, 36096886
+--   Arveja (2): 768090, 32188825, 18259648, 768091
+--   Frejol: 185473, 23531561, 30893268, 34387471
+--   Ajíes: 35614119, 6156989, 6157005, 2686820
+--   Hortalizas Mixtas: 33819805, 5425894, 6674392, 7890161
+--   Holantao: 7227070, 6157088, 36486646, 38078478
+--   Hierbas Aromáticas: 6133135, 8469440, 3338495, 36435666
+--   Aceite Palta (3): 11341893, 3850600, 3540652, 25751470
+--   Pulpa Frutas: 1130977, 1130976, 2294430, 2294433
+--   Mermelada: 4963906, 15145785, 36736, 34035520
+--   Néctar: 18039760, 6740800, 5946781, 4443494
