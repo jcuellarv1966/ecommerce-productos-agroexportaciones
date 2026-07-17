@@ -33,7 +33,6 @@ import PDFDocument from 'pdfkit'
 
 const app = express()
 app.use(cors())
-app.use(express.json())
 
 const SUPABASE_URL = process.env.SUPABASE_URL
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -80,6 +79,8 @@ app.use((req, res, next) => {
   proxyReq.on('error', (err) => { console.error('[PROXY] error:', err.message); res.status(502).json({ error: 'Proxy error: ' + err.message }) })
   req.pipe(proxyReq)
 })
+
+app.use(express.json())
 
 async function getUser(token) {
   if (!supabase) return null
