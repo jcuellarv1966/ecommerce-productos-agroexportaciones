@@ -1,14 +1,13 @@
-# docker-compose.yml — Para Dokploy
-# Un solo servicio que incluye: Nginx (puerto 80) + API Node.js (puerto 3001 interno)
-# Traefik de Dokploy apuntará al puerto 80 de este contenedor
+# docker-compose.yml — Para Dokploy con Traefik
+# NO mapear puertos al host — Traefik enruta internamente via Docker network
 
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    ports:
-      - "80:80"
+    # ⚠️ SIN "ports:" — Traefik accede al contenedor por la red interna Docker
+    # Mapear 80:80 conflicta con el Traefik del host
     environment:
       - NODE_ENV=production
       - PORT=3001
@@ -20,9 +19,15 @@ services:
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
       - CULQI_SECRET_KEY=${CULQI_SECRET_KEY}
     restart: unless-stopped
+    networks:
+      - dokploy-network
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
+
+networks:
+  dokploy-network:
+    external: true
