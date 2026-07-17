@@ -6,39 +6,29 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+# .env.production está en git, Vite lo usa durante el build
 RUN npm run build
 
 # ── Stage 2: Production runner ──
 FROM node:22-alpine AS runner
 WORKDIR /app
 
-RUN apk add --no-cache nginx supervisor
-
 ENV NODE_ENV=production
 ENV PORT=3001
 
-# Frontend compilado → nginx lo sirve
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Configuración de nginx
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-# Quitar el default.conf de nginx que podría interferir
-RUN rm -f /etc/nginx/http.d/default.conf
+# Frontend compilado — Express lo sirve como archivos estáticos
+COPY --from=builder /app/dist ./dist
 
 # Dependencias de la API
 COPY api/package.json api/package-lock.json ./
 RUN npm ci --omit=dev
 
-# Código de la API
+# Servidor Express (sirve API + archivos estáticos + proxy supabase)
 COPY api/server.js .
 
-# Supervisord config
-COPY supervisord.conf /etc/supervisord.conf
+EXPOSE 3001
 
-EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- http://localhost:3001/ || exit 1
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=5 \
-  CMD wget -qO- http://localhost:80/ || exit 1
-
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
+CMD ["node", "server.js"]

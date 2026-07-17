@@ -1,13 +1,12 @@
-# docker-compose.yml — Para Dokploy con Traefik
-# NO mapear puertos al host — Traefik enruta internamente via Docker network
+# docker-compose.yml — Para Dokploy
+# Node.js sirve todo: frontend estático + API + proxy Supabase
+# Traefik enruta al puerto 3001 de este contenedor
 
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    # ⚠️ SIN "ports:" — Traefik accede al contenedor por la red interna Docker
-    # Mapear 80:80 conflicta con el Traefik del host
     environment:
       - NODE_ENV=production
       - PORT=3001
@@ -21,12 +20,6 @@ services:
     restart: unless-stopped
     networks:
       - dokploy-network
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
 
 networks:
   dokploy-network:
