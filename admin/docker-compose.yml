@@ -1,0 +1,18 @@
+# docker-compose.yml — Para Dokploy (App Admin)
+# SPA estática servida por nginx + proxy /supabase/ a Supabase.
+# Traefik enruta al puerto 80 de este contenedor por dominio.
+# Servicio suelto: Dokploy lo detecta como una sola Application.
+
+services:
+  admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agro-admin
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
