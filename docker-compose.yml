@@ -1,27 +1,14 @@
-# docker-compose.yml — Referencia para Dokploy
-# En Dokploy, estos servicios se configuran como "Docker Compose" o "Application"
-# Ajusta los nombres de servicio según tu configuración en Dokploy
+# docker-compose.yml — Para Dokploy
+# Un solo servicio que incluye: Nginx (puerto 80) + API Node.js (puerto 3001 interno)
+# Traefik de Dokploy apuntará al puerto 80 de este contenedor
 
 services:
-  # ── Nginx (Reverse Proxy + Static Files) ──
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - dist_volume:/usr/share/nginx/html:ro
-    depends_on:
-      - api
-    restart: unless-stopped
-    networks:
-      - agro-net
-
-  # ── API Backend (Express + Node.js) ──
-  api:
+  app:
     build:
       context: .
       dockerfile: Dockerfile
+    ports:
+      - "80:80"
     environment:
       - NODE_ENV=production
       - PORT=3001
@@ -34,19 +21,8 @@ services:
       - CULQI_SECRET_KEY=${CULQI_SECRET_KEY}
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3001/"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
       interval: 30s
-      timeout: 5s
+      timeout: 10s
       retries: 3
-      start_period: 10s
-    networks:
-      - agro-net
-    volumes:
-      - dist_volume:/app/dist
-
-networks:
-  agro-net:
-    driver: bridge
-
-volumes:
-  dist_volume:
+      start_period: 30s
