@@ -99,11 +99,20 @@ export default function LoginPage() {
       {/* Right form */}
       <div className="flex items-center justify-center p-6 sm:p-10 bg-cream relative">
         <div className="w-full max-w-md">
-          <div className="lg:hidden mb-8 text-center">
+          {/* Mobile brand header - compact version */}
+          <div className="lg:hidden mb-6 text-center">
             <Link to="/" className="inline-flex items-center gap-2">
               <span className="bg-primary text-white p-2 rounded-lg"><Sprout className="h-5 w-5" /></span>
               <span className="font-display font-bold text-lg text-ink">AgroAncash</span>
             </Link>
+            <p className="text-xs text-ink-muted mt-2">Conectamos productores con el mundo</p>
+            <div className="flex justify-center gap-3 mt-3">
+              {['Cotizaciones FOB/CIF', 'Trazabilidad', 'Pagos seguros'].map(b => (
+                <span key={b} className="inline-flex items-center gap-1 text-2xs text-primary bg-primary-50 px-2 py-0.5 rounded-full">
+                  <ShieldCheck className="h-3 w-3" /> {b}
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="card p-8">

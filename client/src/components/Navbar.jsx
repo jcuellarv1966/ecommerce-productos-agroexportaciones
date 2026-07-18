@@ -10,45 +10,43 @@ import NotificationsDropdown from './NotificationsDropdown';
 
 const NAV = [
   {
-    label: 'Mercado',
-    to: '/quotes',
-    children: [
-      { label: 'Cotizaciones en vivo', to: '/quotes#cotizaciones', desc: 'Precios FOB actualizados por producto' },
-      { label: 'Resumenes Consolidados', to: '/quotes#indicadores', desc: 'Tendencia, máx, mín, volumen' },
-      { label: 'Resumen Mensual de Exportaciones', to: '/quotes#historico', desc: 'Últimas operaciones cerradas' },
-      { label: 'Resumen exportador por zona', to: '/resumen-exportador', desc: 'Métrica agregada por valle de Áncash' },
-    ],
-  },
-  {
     label: 'Productos',
     to: '/catalog',
-    children: [], // se llena dinámicamente desde la tabla categories
+    children: [],
   },
   {
     label: 'Productores',
     to: '/producers',
     children: [
       { label: 'Directorio de productores', to: '/producers', desc: 'Cooperativas y asociaciones' },
-      { label: 'Únete como productor', to: '/contact', desc: 'Onboarding y certificación' },
+      { label: 'Únete como productor', to: '/registro-productor', desc: 'Onboarding y certificación' },
+    ],
+  },
+  {
+    label: 'Mercado',
+    to: '/quotes',
+    children: [
+      { label: 'Cotizaciones en vivo', to: '/quotes', desc: 'Precios FOB actualizados' },
+      { label: 'Oportunidades comerciales', to: '/oportunidades', desc: 'Intereses de compradores' },
+      { label: 'Resumen exportador', to: '/resumen-exportador', desc: 'Métrica por valle' },
     ],
   },
   {
     label: 'Compradores',
-    to: '/oportunidades',
+    to: '/compradores-nacionales',
     children: [
-      { label: 'Oportunidades Comerciales', to: '/oportunidades', desc: 'Intereses de compradores' },
-      { label: 'Compradores Nacionales', to: '/compradores-nacionales', desc: 'Empresas peruanas compradoras' },
-      { label: 'Compradores Internacionales', to: '/compradores-internacionales', desc: 'Empresas importadoras por país y producto' },
-      { label: 'Unete como Comprador', to: '/registro-comprador', desc: 'Regístrate para importar' },
+      { label: 'Compradores nacionales', to: '/compradores-nacionales', desc: 'Directorio de Perú' },
+      { label: 'Compradores internacionales', to: '/compradores-internacionales', desc: 'Importadores globales' },
+      { label: 'Registro de comprador', to: '/registro-comprador', desc: 'Únete como B2B' },
     ],
   },
   {
-    label: 'Información',
+    label: 'Nosotros',
     to: '/about',
     children: [
-      { label: 'Quiénes somos', to: '/about', desc: 'Misión, visión, equipo' },
-      { label: 'Documentos y normativa', to: '/about#documentos', desc: 'Circulares y protocolos' },
-      { label: 'Noticias del sector', to: '/news', desc: 'Análisis y regulación' },
+      { label: 'Quiénes somos', to: '/about', desc: 'Misión y valores' },
+      { label: 'Nuestro equipo', to: '/about#equipo', desc: 'Conoce al equipo' },
+      { label: 'Documentos', to: '/about#documentos', desc: 'Certificaciones y legales' },
     ],
   },
   { label: 'Contacto', to: '/contact' },

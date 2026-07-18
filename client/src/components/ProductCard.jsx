@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ArrowDown, CheckCircle2, MapPin, ShoppingCart } from 'lucide-react';
+import { ArrowUp, ArrowDown, CheckCircle2, MapPin, ShoppingCart, Check } from 'lucide-react';
 import { formatPrice } from '../utils/format';
 import SafeImage from './SafeImage';
 import { useCart } from '../context/CartContext';
@@ -7,10 +8,12 @@ import toast from 'react-hot-toast';
 
 export default function ProductCard({ product, variant = 'default' }) {
   const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (added) return;
     addItem({
       product_id: product.id,
       product_name: product.name,
@@ -23,7 +26,9 @@ export default function ProductCard({ product, variant = 'default' }) {
       incoterm: 'FOB',
       incoterm_place: '',
     });
+    setAdded(true);
     toast.success(`${product.name} agregado al carrito`);
+    setTimeout(() => setAdded(false), 2000);
   };
 
   if (variant === 'compact') {
@@ -50,7 +55,7 @@ export default function ProductCard({ product, variant = 'default' }) {
   const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : null;
 
   return (
-    <div className="card group flex flex-col h-full">
+    <div className="card group flex flex-col h-full hover:shadow-card hover:-translate-y-0.5 transition-all duration-300">
       <Link to={`/product/${product.slug}`} className="relative overflow-hidden aspect-[4/3] block bg-stone-100">
         <SafeImage
           src={product.image}
@@ -65,7 +70,7 @@ export default function ProductCard({ product, variant = 'default' }) {
           <span className="absolute top-3 left-3 badge-secondary">Destacado</span>
         )}
         <div className="absolute top-3 right-3 flex flex-col gap-1.5 items-end">
-          {(product.certifications || []).map(cert => (
+          {(product.certifications || []).slice(0, 2).map(cert => (
             <span key={cert} className="bg-white/95 backdrop-blur text-2xs font-semibold px-2 py-0.5 rounded text-primary-700 shadow-sm inline-flex items-center gap-1">
               <CheckCircle2 className="h-3 w-3" /> {cert}
             </span>
@@ -87,7 +92,7 @@ export default function ProductCard({ product, variant = 'default' }) {
         </div>
 
         <Link to={`/product/${product.slug}`}>
-          <h3 className="font-display text-lg font-semibold text-ink hover:text-primary transition leading-tight">
+          <h3 className="font-display text-lg font-semibold text-ink group-hover:text-primary transition leading-tight">
             {product.name}
           </h3>
         </Link>
@@ -113,10 +118,17 @@ export default function ProductCard({ product, variant = 'default' }) {
             </Link>
             <button
               onClick={handleAddToCart}
-              className="flex-1 btn-primary btn-sm justify-center gap-1"
+              className={`flex-1 btn-sm justify-center gap-1 transition-all duration-300 ${
+                added
+                  ? 'bg-success text-white border border-success'
+                  : 'btn-primary'
+              }`}
             >
-              <ShoppingCart className="h-3.5 w-3.5" />
-              Agregar
+              {added ? (
+                <><Check className="h-3.5 w-3.5" /> Agregado</>
+              ) : (
+                <><ShoppingCart className="h-3.5 w-3.5" /> Agregar</>
+              )}
             </button>
           </div>
         </div>

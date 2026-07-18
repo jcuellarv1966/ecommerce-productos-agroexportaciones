@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { Outlet } from 'react-router-dom';
+import { useLocation, Outlet } from 'react-router-dom';
 import TopBar from '../components/TopBar';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import FloatingCTA from '../components/FloatingCTA';
 
 export default function MainLayout() {
   const location = useLocation();
@@ -14,7 +14,9 @@ export default function MainLayout() {
       const timer = setTimeout(() => {
         const element = document.getElementById(id);
         if (element) {
-          const y = element.getBoundingClientRect().top + window.scrollY - 100;
+          const navbar = document.querySelector('header.sticky');
+          const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 80;
+          const y = element.getBoundingClientRect().top + window.scrollY - navbarHeight - 16;
           window.scrollTo({ top: y, behavior: 'smooth' });
         }
       }, 100);
@@ -32,6 +34,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <FloatingCTA />
     </div>
   );
 }

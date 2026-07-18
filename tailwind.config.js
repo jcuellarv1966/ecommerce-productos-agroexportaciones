@@ -70,6 +70,9 @@ export default {
         'fade-in': 'fadeIn 0.4s ease-out',
         'fade-up': 'fadeUp 0.5s ease-out',
         'slide-down': 'slideDown 0.25s ease-out',
+        'slide-left': 'slideLeft 0.3s ease-out',
+        'slide-up-fade': 'slideUpFade 0.4s ease-out',
+        'scale-in': 'scaleIn 0.3s ease-out',
         'marquee': 'marquee 40s linear infinite',
         'pulse-dot': 'pulseDot 1.6s ease-in-out infinite',
       },
@@ -82,6 +85,18 @@ export default {
         slideDown: {
           '0%': { opacity: 0, transform: 'translateY(-6px)' },
           '100%': { opacity: 1, transform: 'translateY(0)' },
+        },
+        slideLeft: {
+          '0%': { opacity: 0, transform: 'translateX(16px)' },
+          '100%': { opacity: 1, transform: 'translateX(0)' },
+        },
+        slideUpFade: {
+          '0%': { opacity: 0, transform: 'translateY(12px)' },
+          '100%': { opacity: 1, transform: 'translateY(0)' },
+        },
+        scaleIn: {
+          '0%': { opacity: 0, transform: 'scale(0.9)' },
+          '100%': { opacity: 1, transform: 'scale(1)' },
         },
         marquee: {
           '0%': { transform: 'translateX(0)' },

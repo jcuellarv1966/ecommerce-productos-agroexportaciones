@@ -31,7 +31,7 @@ export default function NewsCard({ news, variant = 'default' }) {
   if (variant === 'featured') {
     return (
       <Link to={`/news/${news.slug}`} className="group block relative overflow-hidden rounded-2xl">
-        <div className="aspect-[16/9] md:aspect-[21/9] bg-stone-800">
+        <div className="aspect-[16/9] md:aspect-[21/9] bg-ink">
           <SafeImage
             src={news.image}
             fallback={news.fallback}
@@ -41,17 +41,18 @@ export default function NewsCard({ news, variant = 'default' }) {
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/50 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 text-white">
+        <div className="absolute inset-0 bg-ink/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/85 to-ink/30" />
+        <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 text-white drop-shadow-[3px_3px_4px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-3 mb-3 text-xs">
-            <span className="badge-secondary">{news.category}</span>
-            <span className="text-white/70">{formatDate(news.date)}</span>
-            <span className="text-white/70 inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {news.readTime} min</span>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 text-white font-semibold backdrop-blur border border-white/20">{news.category}</span>
+            <span className="text-white font-medium">{formatDate(news.date)}</span>
+            <span className="text-white font-medium inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {news.readTime} min</span>
           </div>
-          <h3 className="font-display font-bold text-2xl md:text-4xl text-balance leading-tight group-hover:text-secondary-300 transition">
+          <h3 className="font-display font-bold text-2xl md:text-4xl text-balance leading-tight group-hover:text-secondary-300 transition drop-shadow-[2px_2px_3px_rgba(0,0,0,0.75)]">
             {news.title}
           </h3>
-          <p className="text-white/80 mt-3 max-w-2xl text-sm md:text-base line-clamp-2">{news.summary}</p>
+          <p className="text-white font-medium mt-3 max-w-2xl text-sm md:text-base line-clamp-2 drop-shadow-[2px_2px_3px_rgba(0,0,0,0.75)]">{news.summary}</p>
         </div>
       </Link>
     );

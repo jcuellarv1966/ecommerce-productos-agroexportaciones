@@ -100,7 +100,8 @@ export default function ProductDetailPage() {
             monthly_volume,
             season_start,
             season_end,
-            producer_id
+            producer_id,
+            ficha_tecnica_url
           `)
           .eq('slug', slug)
           .eq('is_active', true)
@@ -203,6 +204,7 @@ export default function ProductDetailPage() {
           },
           incoterms: ['FOB', 'CIF'],
           paymentTerms: 'LC irrevocable a la vista / 30% anticipo, 70% contra B/L',
+          fichaTecnicaUrl: productData.ficha_tecnica_url || null,
         };
         setProduct(formattedProduct);
       } catch (err) {
@@ -322,7 +324,7 @@ export default function ProductDetailPage() {
   const trend = product.weeklyChange > 0 ? 'up' : product.weeklyChange < 0 ? 'down' : 'flat';
 
   return (
-    <div className="bg-cream animate-fade-in">
+    <div className="bg-cream animate-fade-in pb-20 lg:pb-0">
       <div className="container-page py-8 md:py-12">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-xs text-ink-soft mb-6 flex-wrap">
@@ -455,14 +457,16 @@ export default function ProductDetailPage() {
               <button onClick={() => setQuoteOpen(true)} className="btn-primary flex-1">
                 <MessageSquare className="h-4 w-4" /> Solicitar cotización
               </button>
-              <a
-                href={`/fichas-tecnicas/${product.slug}.pdf`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline flex-1"
-              >
-                <Download className="h-4 w-4" /> Ficha técnica PDF
-              </a>
+              {product.fichaTecnicaUrl && (
+                <a
+                  href={product.fichaTecnicaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline flex-1"
+                >
+                  <Download className="h-4 w-4" /> Ficha técnica PDF
+                </a>
+              )}
             </div>
 
             <div className="mt-5 pt-5 border-t border-line grid grid-cols-2 gap-4 text-sm">
@@ -655,6 +659,18 @@ export default function ProductDetailPage() {
 
       <QuoteModal open={quoteOpen} onClose={() => setQuoteOpen(false)} preselectedSlug={product.slug} />
       <CertificationPdfModal certification={selectedCert} onClose={() => setSelectedCert(null)} />
+
+      {/* Sticky mobile CTA bar */}
+      <div className="fixed bottom-0 left-0 right-0 lg:hidden bg-white/95 backdrop-blur border-t border-line px-4 py-3 z-40 flex items-center justify-between animate-slide-up-fade">
+        <div>
+          <span className="text-2xs text-ink-soft uppercase tracking-wider">FOB</span>
+          <span className="font-mono font-bold text-lg text-ink ml-1">{formatPrice(product.pricePerKg.fob)}</span>
+          <span className="text-xs text-ink-soft">/kg</span>
+        </div>
+        <button onClick={() => setQuoteOpen(true)} className="btn-primary btn-md">
+          Solicitar Cotización
+        </button>
+      </div>
     </div>
   );
 }

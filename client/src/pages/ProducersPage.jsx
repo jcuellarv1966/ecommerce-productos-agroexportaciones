@@ -96,7 +96,7 @@ export default function ProducersPage() {
             location: ZONE_LABELS[p.zone] || p.zone,
             zone: p.zone,
             products: prodInfo.names || [],
-            volume: Number(p.export_volume_tons) || 0,
+            volume: Number(prodInfo.volume) || 0,
             certifications: Array.from(certsByProducer.get(p.id) || []),
             founded: p.founded_year,
             foundedSource: p.founded_source || null,

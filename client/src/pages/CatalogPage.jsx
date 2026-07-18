@@ -346,13 +346,13 @@ export default function CatalogPage() {
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {[...Array(6)].map((_, i) => (
-                  <div key={i} className="card animate-pulse">
-                    <div className="aspect-[4/3] bg-stone-100" />
+                  <div key={i} className="rounded-xl border border-line overflow-hidden">
+                    <div className="aspect-[4/3] skeleton" />
                     <div className="p-5 space-y-3">
-                      <div className="h-4 bg-stone-200 rounded w-3/4" />
-                      <div className="h-4 bg-stone-200 rounded w-1/2" />
-                      <div className="h-3 bg-stone-200 rounded w-full" />
-                      <div className="h-3 bg-stone-200 rounded w-2/3" />
+                      <div className="h-4 skeleton rounded w-3/4" />
+                      <div className="h-4 skeleton rounded w-1/2" />
+                      <div className="h-3 skeleton rounded w-full" />
+                      <div className="h-3 skeleton rounded w-2/3" />
                     </div>
                   </div>
                 ))}
