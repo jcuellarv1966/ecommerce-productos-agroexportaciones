@@ -52,10 +52,10 @@
 
   /* Cards */
   .card {
-    @apply bg-surface rounded-xl border border-line shadow-soft hover:shadow-card transition-shadow duration-300;
+    @apply bg-surface rounded-xl border border-line shadow-soft hover:shadow-card hover:-translate-y-1 hover:border-primary/30 transition-all duration-300 ease-out;
   }
   .card-flat {
-    @apply bg-surface rounded-xl border border-line;
+    @apply bg-surface rounded-xl border border-line hover:shadow-card hover:-translate-y-1 hover:border-primary/30 transition-all duration-300 ease-out;
   }
 
   /* Inputs */
