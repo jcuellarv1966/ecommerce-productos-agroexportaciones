@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useInView } from '../hooks/useInView';
 import {
   Sprout, Target, Eye, Heart, Award,
-  ArrowRight, ShieldCheck, Leaf, MapPinned
+  ArrowRight, ShieldCheck, Leaf, MapPinned,
+  TrendingUp, Truck, Ship, Globe2, Users, Building2, Sparkles, ArrowUpRight
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import SafeImage from '../components/SafeImage';
@@ -17,13 +19,21 @@ const VALUES = [
 ];
 
 const MILESTONES = [
-  { year: '1999', title: 'ProHass', desc: 'Productores peruanos crean ProHass para consolidar la oferta de palta Hass con estándares de exportación.' },
-  { year: '2013', title: 'ProArándanos', desc: 'Nace ProArándanos como asociación gremial del arándano, que en 2026 es top 3 mundial de exportación.' },
-  { year: '2014', title: 'PURIFOR · Valle Fortaleza', desc: 'Cooperativa ancashina inicia con 92 familias socias y certificación Global GAP, con apoyo de Antamina y Cedepas Norte.' },
-  { year: '2018', title: 'Fundación de AgroAncash', desc: 'Lanzamos la plataforma con 12 productores fundadores del Valle del Santa.' },
-  { year: '2020', title: 'Primera exportación UE', desc: 'Primer embarque de palta Hass a Países Bajos (47.17% del destino palta).' },
-  { year: '2024', title: 'Puerto Chancay', desc: 'Inauguración del Puerto Chancay como nuevo eje logístico hacia China y Asia-Pacífico.' },
-  { year: '2026', title: '186 productores · Expoalimentaria', desc: 'USD 487M exportados YTD. Ancash tendrá pabellón regional en Expoalimentaria 2026 (Jockey, 23-25 sept).' },
+  { year: '1999', title: 'ProHass', icon: Sprout, desc: 'Productores peruanos crean ProHass para consolidar la oferta de palta Hass con estándares de exportación.' },
+  { year: '2013', title: 'ProArándanos', icon: Sparkles, desc: 'Nace ProArándanos como asociación gremial del arándano, que en 2026 es top 3 mundial de exportación.' },
+  { year: '2014', title: 'PURIFOR · Valle Fortaleza', icon: Users, desc: 'Cooperativa ancashina inicia con 92 familias socias y certificación Global GAP, con apoyo de Antamina y Cedepas Norte.' },
+  { year: '2018', title: 'Fundación de AgroAncash', icon: Building2, desc: 'Lanzamos la plataforma con 12 productores fundadores del Valle del Santa.' },
+  { year: '2020', title: 'Primera exportación UE', icon: Truck, desc: 'Primer embarque de palta Hass a Países Bajos (47.17% del destino palta).' },
+  { year: '2024', title: 'Puerto Chancay', icon: Ship, desc: 'Inauguración del Puerto Chancay como nuevo eje logístico hacia China y Asia-Pacífico.' },
+  { year: '2026', title: '186 productores · Expoalimentaria', icon: Globe2, desc: 'USD 487M exportados YTD. Ancash tendrá pabellón regional en Expoalimentaria 2026 (Jockey, 23-25 sept).' },
+];
+
+// Gráfico de crecimiento de productores (para la cabecera de la sección)
+const GROWTH = [
+  { year: '2018', value: 12, label: 'Fundación' },
+  { year: '2020', value: 58, label: 'Primera UE' },
+  { year: '2024', value: 134, label: 'Chancay' },
+  { year: '2026', value: 186, label: 'Hoy' },
 ];
 
 export default function AboutPage() {
@@ -35,6 +45,7 @@ export default function AboutPage() {
   const [stats, setStats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [growthRef, growthInView] = useInView({ threshold: 0.3 });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -161,25 +172,70 @@ export default function AboutPage() {
       </section>
 
       {/* Timeline */}
-      <section className="py-8 md:py-12">
+      <section className="py-10 md:py-16">
         <div className="container-page">
           <SectionHeader eyebrow="Nuestra historia" title="De 12 productores a una plataforma regional" />
-          <div className="mt-12 relative">
-            <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-line" />
-            <div className="space-y-8">
-              {MILESTONES.map((m, i) => (
-                <div key={m.year} className={`relative flex items-start gap-6 ${i % 2 ? 'md:flex-row-reverse' : ''}`}>
-                  <div className="md:w-1/2 md:px-8">
-                    <div className={`card p-6 ${i % 2 ? 'md:text-right' : ''}`}>
-                      <div className="font-mono font-bold text-secondary text-2xl mb-1">{m.year}</div>
-                      <h3 className="font-display font-semibold text-lg text-ink">{m.title}</h3>
-                      <p className="text-sm text-ink-muted mt-2 leading-relaxed">{m.desc}</p>
-                    </div>
+
+          {/* Gráfico de crecimiento — minimalista y responsive, animado al entrar en viewport */}
+          <div ref={growthRef} className="mt-10 card-flat p-6 md:p-8">
+            <div className="flex items-center gap-2 text-sm text-ink-muted mb-6">
+              <TrendingUp className="h-4 w-4 text-primary" />
+              Crecimiento de productores asociados
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-end h-44">
+              {GROWTH.map((g, i) => {
+                const pct = Math.round((g.value / 186) * 100);
+                const heightPct = Math.max(pct, 8);
+                return (
+                  <div key={g.year} className="flex flex-col items-center h-full justify-end">
+                    <div className="font-display font-bold text-xl md:text-2xl text-primary mb-2">{g.value}</div>
+                    <div
+                      className="w-full rounded-t-lg bg-gradient-to-t from-primary to-primary-500 transition-[height] duration-700 ease-out"
+                      style={{
+                        height: growthInView ? `${heightPct}%` : '0%',
+                        transitionDelay: `${i * 120}ms`,
+                      }}
+                    />
+                    <div className="text-2xs uppercase tracking-wider text-ink-soft mt-2">{g.year}</div>
+                    <div className="text-2xs text-ink-muted mt-0.5 text-center">{g.label}</div>
                   </div>
-                  <div className="absolute left-6 md:left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary border-4 border-cream" />
-                  <div className="md:w-1/2 hidden md:block" />
-                </div>
-              ))}
+                );
+              })}
+            </div>
+            <div className="mt-6 flex items-center justify-center gap-2 text-sm">
+              <span className="font-display font-bold text-ink">12</span>
+              <ArrowUpRight className="h-4 w-4 text-secondary" />
+              <span className="font-display font-bold text-secondary">186 productores</span>
+              <span className="text-ink-muted">en 8 años</span>
+            </div>
+          </div>
+
+          {/* Línea de tiempo con iconos */}
+          <div className="mt-12 relative">
+            <div className="absolute left-7 md:left-1/2 top-2 bottom-2 w-px bg-gradient-to-b from-primary/60 via-line to-secondary/60 -translate-x-1/2" />
+            <div className="space-y-8">
+              {MILESTONES.map((m, i) => {
+                const Icon = m.icon;
+                return (
+                  <div key={m.year} className={`relative flex flex-col md:flex-row items-start gap-5 ${i % 2 ? 'md:flex-row-reverse' : ''}`}>
+                    {/* Nodo con icono */}
+                    <div className="absolute left-7 md:left-1/2 -translate-x-1/2 z-10 w-10 h-10 rounded-full bg-white border border-line shadow-sm flex items-center justify-center text-primary">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="md:w-1/2 md:px-10 pl-16 md:pl-0">
+                      <div className={`card p-6 hover:shadow-md transition-shadow ${i % 2 ? 'md:text-right' : ''}`}>
+                        <div className="font-mono font-bold text-secondary text-2xl mb-1">{m.year}</div>
+                        <h3 className="font-display font-semibold text-lg text-ink flex items-center gap-2 ${i % 2 ? 'md:justify-end' : ''}">
+                          <Icon className="h-4 w-4 text-primary md:hidden" />
+                          {m.title}
+                        </h3>
+                        <p className="text-sm text-ink-muted mt-2 leading-relaxed">{m.desc}</p>
+                      </div>
+                    </div>
+                    <div className="md:w-1/2 hidden md:block" />
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
