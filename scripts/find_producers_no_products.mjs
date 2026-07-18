@@ -15,14 +15,13 @@ const { data: producers, error: e1 } = await supabase
 
 if (e1) { console.error('producers', e1); process.exit(1); }
 
-const { data: products, error: e2 } = await supabase
-  .from('products')
-  .select('producer_id')
-  .eq('is_active', true);
+const { data: links, error: e2 } = await supabase
+  .from('product_producers')
+  .select('producer_id');
 
-if (e2) { console.error('products', e2); process.exit(1); }
+if (e2) { console.error('product_producers', e2); process.exit(1); }
 
-const withProducts = new Set(products.map(p => p.producer_id));
+const withProducts = new Set(links.map(l => l.producer_id));
 const without = producers.filter(p => !withProducts.has(p.id));
 
 console.log(`Total productores activos: ${producers.length}`);
