@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen, Search, ChevronDown, ChevronUp, RotateCcw, Handshake } from 'lucide-react';
+import { Package, Users, MessageSquare, UserCircle, Users2, Calendar, Newspaper, ArrowRight, Award, FileText, TrendingUp, ArrowUp, ArrowDown, Minus, ExternalLink, BookOpen, Search, ChevronDown, ChevronUp, RotateCcw, Handshake, LayoutDashboard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
@@ -140,7 +140,12 @@ export default function DashboardPage() {
       {/* Welcome + Acciones rápidas */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-slide-up">
         <div>
-          <h1 className="text-2xl font-display font-bold text-ink">Panel de Control</h1>
+          <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <LayoutDashboard className="w-4 h-4 text-primary" />
+            </div>
+            Panel de Control
+          </h1>
           <p className="text-ink-muted text-sm mt-1">Resumen general del sistema AgroAncash Exportaciones</p>
         </div>
         <div className="flex items-center gap-2">

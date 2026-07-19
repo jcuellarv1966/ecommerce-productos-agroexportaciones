@@ -386,7 +386,7 @@ export default function ProducersPage() {
             return (
               <div key={r.id} className="admin-card-hover bg-white border border-border rounded-xl p-4 flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-lg flex-shrink-0">
+                  <div className="avatar-round w-12 h-12 rounded-full overflow-hidden flex items-center justify-center font-bold text-lg flex-shrink-0">
                     {avatarUrl ? (
                       <img src={getAvatarUrl(avatarUrl)} alt={r.farm_name} className="w-full h-full object-cover" />
                     ) : (
@@ -459,7 +459,7 @@ export default function ProducersPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="col-span-2 flex justify-center">
             <div className="relative">
-              <div className="w-20 h-20 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-2xl border border-primary/20">
+              <div className="avatar-round w-20 h-20 rounded-full overflow-hidden flex items-center justify-center font-bold text-2xl">
                 {form.logo_url ? (
                   <img
                     src={getAvatarUrl(form.logo_url)}

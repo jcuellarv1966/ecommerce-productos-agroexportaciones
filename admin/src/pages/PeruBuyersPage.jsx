@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Users, TrendingUp, Package, MapPin, Activity } from 'lucide-react';
+import { Users, TrendingUp, Package, MapPin, Activity, Globe } from 'lucide-react';
 import { buyerAnalyticsService } from '../services/buyerAnalyticsService';
 
 export default function PeruBuyersPage() {
@@ -72,7 +72,12 @@ export default function PeruBuyersPage() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-ink">Dashboard de Compradores (Perú)</h1>
+        <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Globe className="w-4 h-4 text-primary" />
+          </div>
+          Dashboard de Compradores (Perú)
+        </h1>
       </div>
 
       {/* Stats Cards */}

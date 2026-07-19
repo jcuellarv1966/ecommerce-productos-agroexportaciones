@@ -77,7 +77,9 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-white;
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-primary);
+    outline-offset: 2px;
   }
 
   a, button {
@@ -85,6 +87,328 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   RUNTIME PRIMARY COLOR OVERRIDES
+   ═══════════════════════════════════════════════════════════════ */
+*:where([class~="bg-primary"]) {
+  background-color: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
+}
+*:where([class*="text-primary"]):not(:where(.dark *)) {
+  color: var(--color-primary) !important;
+}
+*:where([class*="border-primary"]):not(:where(.dark *)) {
+  border-color: var(--color-primary) !important;
+}
+*:where([class*="bg-accent"]) {
+  background-color: var(--color-accent) !important;
+}
+*:where([class*="text-accent"]) {
+  color: var(--color-accent) !important;
+}
+*:where([class*="bg-primary-50"]) {
+  background-color: var(--color-primary-50) !important;
+}
+*:where([class*="bg-primary-100"]) {
+  background-color: var(--color-primary-100) !important;
+}
+*:where([class*="border-primary-200"]) {
+  border-color: var(--color-primary-200) !important;
+}
+*:where([class*="text-primary-700"]) {
+  color: var(--color-primary-700) !important;
+}
+*:where([class*="bg-primary-600"]) {
+  background-color: var(--color-primary-600) !important;
+}
+*:where([class*="border-primary-20"]) {
+  border-color: var(--color-primary) !important;
+}
+
+.dark :where([class*="text-primary"]) {
+  color: var(--color-primary) !important;
+}
+.dark :where([class*="text-primary-400"]) {
+  color: var(--color-primary) !important;
+}
+
+.sidebar-indicator {
+  background-color: var(--color-primary) !important;
+}
+
+.stat-card-purple::before {
+  background-color: var(--color-primary) !important;
+}
+.stat-card-pink::before {
+  background-color: var(--color-accent) !important;
+}
+
+.admin-btn-primary {
+  background-color: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
+}
+.admin-btn-primary:hover {
+  background-color: var(--color-primary-600) !important;
+  color: var(--color-on-primary) !important;
+}
+
+/* Secondary button */
+.admin-btn-secondary {
+  color: var(--color-on-primary-light) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
+}
+.admin-btn-secondary:hover {
+  background-color: var(--color-primary-50) !important;
+}
+
+.admin-input:focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+}
+
+.admin-input-group:focus-within {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+}
+
+:focus-visible {
+  --tw-ring-color: var(--color-primary) !important;
+}
+
+.text-gradient {
+  background-image: linear-gradient(to right, var(--color-primary), var(--color-accent)) !important;
+}
+
+/* Opacity-based primary colors (e.g. bg-primary/10 → rgba with 10% of primary) */
+:where([class*="bg-primary\\/5"]) {
+  background-color: color-mix(in srgb, var(--color-primary) 5%, transparent) !important;
+}
+:where([class*="bg-primary\\/10"]) {
+  background-color: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
+}
+:where([class*="border-primary\\/20"]) {
+  border-color: color-mix(in srgb, var(--color-primary) 20%, transparent) !important;
+}
+*:where([class*="text-on-primary"]) {
+  color: var(--color-on-primary) !important;
+}
+*:where([class*="text-on-primary-light"]) {
+  color: var(--color-on-primary-light) !important;
+}
+
+/* Sidebar: always light text on dark background */
+.sidebar-link-active span,
+.sidebar-link-active svg {
+  color: var(--color-on-primary) !important;
+}
+
+.dark :where([class*="bg-primary\\/15"]) {
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+}
+/* Avatars: white background with primary text */
+.avatar-round {
+  background-color: white !important;
+  border: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+.avatar-round span,
+.avatar-round svg {
+  color: var(--color-primary) !important;
+}
+
+/* ── Sidebar active: always use on-primary-light for contrast ── */
+.sidebar-link-active span,
+.sidebar-link-active svg {
+  color: var(--color-on-primary) !important;
+}
+
+.dark :where([class*="border-primary\\/25"]) {
+  border-color: color-mix(in srgb, var(--color-primary) 25%, transparent) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DARK MODE
+   ═══════════════════════════════════════════════════════════════ */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  @apply bg-gray-950 text-gray-100;
+}
+
+.dark *::selection {
+  @apply bg-primary-800 text-primary-100;
+}
+
+.dark :focus-visible {
+  @apply ring-offset-gray-900;
+}
+
+/* ── Dark: Cards ── */
+.dark .admin-card {
+  @apply bg-gray-900 border-gray-800;
+}
+
+.dark .admin-card-hover {
+  @apply bg-gray-900 border-gray-800 hover:border-gray-700;
+}
+
+.dark .admin-card-subtle {
+  @apply bg-gray-900/60 border-gray-800;
+}
+
+.dark .stat-card {
+  @apply bg-gray-900 border-gray-800;
+}
+
+/* ── Dark: Buttons ── */
+.dark .admin-btn-primary {
+  @apply shadow-none;
+}
+
+.dark .admin-btn-secondary {
+  @apply bg-primary-900/30 text-primary-300 border-primary-800;
+}
+
+.dark .admin-btn-danger {
+  @apply bg-danger/10 text-danger;
+}
+
+.dark .admin-btn-ghost {
+  @apply text-gray-400 hover:bg-gray-800 hover:text-gray-200;
+}
+
+.dark .admin-btn-success {
+  @apply bg-success/10 text-success;
+}
+
+.dark .admin-btn-outline {
+  @apply bg-gray-900 border-gray-700 text-gray-400 hover:border-primary-600 hover:text-primary-400;
+}
+
+/* ── Dark: Inputs ── */
+.dark .admin-input {
+  @apply bg-gray-900 border-gray-700 text-gray-100 placeholder:text-gray-500;
+}
+
+.dark .admin-input-group {
+  @apply bg-gray-900 border-gray-700;
+}
+
+.dark .admin-label {
+  @apply text-gray-300;
+}
+
+/* ── Dark: Tables ── */
+.dark .admin-table {
+  background-color: #0f172a !important;
+}
+
+.dark .admin-table thead th {
+  @apply text-gray-400;
+  background-color: color-mix(in srgb, var(--color-primary) 8%, #0f172a) !important;
+  border-bottom-color: #1e293b;
+}
+
+.dark .admin-table tbody td {
+  @apply text-gray-300;
+  background-color: #0f172a !important;
+  border-bottom-color: #1e293b;
+}
+
+.dark .admin-table tbody tr {
+  @apply hover:bg-primary-900/20;
+}
+
+.dark .admin-table tbody tr.selected {
+  @apply bg-primary-900/20 border-l-primary-500;
+}
+
+/* ── Dark: Sidebar ── */
+.dark .sidebar-link-active {
+  @apply bg-primary-900/30 text-primary-400 border-primary-800;
+}
+
+.dark .sidebar-link-inactive {
+  @apply text-gray-400 hover:bg-gray-800 hover:text-gray-200;
+}
+
+/* ── Dark: Modals ── */
+.dark .admin-modal-content {
+  @apply bg-gray-900 border border-gray-800;
+}
+
+.dark .admin-modal-backdrop {
+  @apply bg-black/60;
+}
+
+/* ── Dark: Badges ── */
+.dark .admin-badge-success {
+  @apply admin-badge;
+  background-color: color-mix(in srgb, var(--color-success) 15%, transparent);
+  color: var(--color-success);
+  border-color: color-mix(in srgb, var(--color-success) 25%, transparent);
+}
+
+.dark .admin-badge-warning {
+  @apply admin-badge;
+  background-color: color-mix(in srgb, var(--color-warning) 15%, transparent);
+  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 25%, transparent);
+}
+
+.dark .admin-badge-danger {
+  @apply admin-badge;
+  background-color: color-mix(in srgb, var(--color-danger) 15%, transparent);
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 25%, transparent);
+}
+
+.dark .admin-badge-primary {
+  @apply admin-badge;
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  color: var(--color-primary-400);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.dark .admin-badge-neutral {
+  @apply bg-gray-800 text-gray-400 border-gray-700;
+}
+
+.dark .admin-badge-purple {
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  color: var(--color-primary-400);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.dark .admin-badge-pink {
+  background-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+/* ── Dark: Misc ── */
+.dark .notification {
+  @apply bg-gray-900/95 border-gray-800;
+}
+
+.dark .loading-skeleton {
+  @apply from-gray-800 via-gray-900 to-gray-800;
+}
+
+/* ── Dark: Header ── */
+.dark header {
+  @apply bg-gray-950/95 border-gray-800;
+}
+
+/* ── Dark: AdminLayout background ── */
+.dark .min-h-screen.bg-bg {
+  @apply bg-gray-950;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COMPONENTS
+   ═══════════════════════════════════════════════════════════════ */
 @layer components {
   /* Cards */
   .admin-card {
@@ -145,11 +469,21 @@
   
   /* Inputs */
   .admin-input {
-    @apply w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all;
+    @apply w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 outline-none transition-all;
+    border-color: var(--color-border);
   }
-  
+  .admin-input:focus {
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+  }
+
   .admin-input-group {
-    @apply relative flex rounded-xl border border-border bg-white transition-all focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10;
+    @apply relative flex rounded-xl border border-border bg-white transition-all;
+    border-color: var(--color-border);
+  }
+  .admin-input-group:focus-within {
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
   }
   
   .admin-input-group input {
@@ -170,29 +504,67 @@
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all;
   }
   
-  .admin-badge-success { @apply admin-badge bg-success/10 text-success border border-success/20; }
-  .admin-badge-warning { @apply admin-badge bg-warning/10 text-warning border border-warning/20; }
-  .admin-badge-danger { @apply admin-badge bg-danger/10 text-danger border border-danger/20; }
-  .admin-badge-primary { @apply admin-badge bg-primary/10 text-primary border border-primary/20; }
+  .admin-badge-success {
+    @apply admin-badge;
+    background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
+    color: var(--color-success);
+    border-color: color-mix(in srgb, var(--color-success) 20%, transparent);
+  }
+  .admin-badge-warning {
+    @apply admin-badge;
+    background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
+    color: var(--color-warning);
+    border-color: color-mix(in srgb, var(--color-warning) 20%, transparent);
+  }
+  .admin-badge-danger {
+    @apply admin-badge;
+    background-color: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    color: var(--color-danger);
+    border-color: color-mix(in srgb, var(--color-danger) 20%, transparent);
+  }
+  .admin-badge-primary {
+    @apply admin-badge;
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
   .admin-badge-neutral { @apply admin-badge bg-bg-subtle text-ink-muted border border-border; }
-  .admin-badge-purple { @apply admin-badge bg-primary/10 text-primary border border-primary/20; }
-  .admin-badge-pink { @apply admin-badge bg-accent/10 text-accent border border-accent/20; }
+  .admin-badge-purple {
+    @apply admin-badge;
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+  .admin-badge-pink {
+    @apply admin-badge;
+    background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-accent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
   
-  /* Tables */
+  /* Tables - always white background regardless of palette */
   .admin-table {
     @apply w-full text-sm border-collapse;
+    background-color: white !important;
   }
-  
+
   .admin-table thead th {
-    @apply text-xs font-semibold uppercase tracking-wider text-ink-muted text-left px-6 py-4 border-b border-border bg-bg-subtle/50 backdrop-blur-sm;
+    @apply text-xs font-semibold uppercase tracking-wider text-ink-muted text-left px-6 py-4;
+    background-color: color-mix(in srgb, var(--color-primary) 4%, white) !important;
+    border-bottom: 1px solid var(--color-border);
   }
-  
+
   .admin-table tbody td {
-    @apply px-6 py-4 border-b border-border/50 text-ink;
+    @apply px-6 py-4 text-ink;
+    background-color: white !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
   }
   
   .admin-table tbody tr {
-    @apply transition-all duration-150 hover:bg-primary/5;
+    @apply transition-all duration-150;
+  }
+  .admin-table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
   }
   
   .admin-table tbody tr:last-child td {
@@ -200,7 +572,11 @@
   }
   
   .admin-table tbody tr.selected {
-    @apply bg-primary/5 border-l-4 border-l-primary;
+    border-left-width: 4px;
+    border-left-color: var(--color-primary);
+  }
+  .admin-table tbody tr.selected td {
+    background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
   }
   
   /* Sidebar */
@@ -209,7 +585,10 @@
   }
   
   .sidebar-link-active {
-    @apply sidebar-link bg-primary/10 text-primary border border-primary/20 shadow-sm;
+    @apply sidebar-link shadow-sm;
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-on-primary);
+    border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
   }
   
   .sidebar-link-inactive {
@@ -382,7 +761,12 @@
   
   /* Focus states */
   .focus-ring {
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    outline: none;
+  }
+  .focus-ring:focus {
+    outline: none;
+    ring: 2px solid var(--color-primary-500);
+    ring-offset: 2px;
   }
   
   /* Background patterns */
@@ -395,6 +779,15 @@
   .bg-gradient-subtle {
     background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
   }
+}
+
+.dark .bg-grid {
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+}
+
+.dark .bg-gradient-subtle {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 }
 
 /* Respect user motion preferences */

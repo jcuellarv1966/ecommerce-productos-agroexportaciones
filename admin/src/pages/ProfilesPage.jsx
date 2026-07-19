@@ -216,7 +216,12 @@ export default function ProfilesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-ink">Perfiles</h1>
+          <h1 className="text-2xl font-display font-bold text-ink flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Users className="w-4 h-4 text-primary" />
+            </div>
+            Perfiles
+          </h1>
           <p className="text-ink-muted text-sm mt-1">
             {filterRole
               ? <>{profiles.length} de {allProfiles.length} perfiles · rol <span className="font-semibold text-primary">{roleOptions.find(r => r.value === filterRole)?.label}</span></>
@@ -326,7 +331,7 @@ export default function ProfilesPage() {
             return (
               <div key={profile.id} className="admin-card-hover bg-white border border-border rounded-xl p-4 flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-lg flex-shrink-0">
+                  <div className="avatar-round w-12 h-12 rounded-full overflow-hidden flex items-center justify-center font-bold text-lg flex-shrink-0">
                     {avatarUrl ? (
                       <img src={getAvatarUrl(avatarUrl)} alt={profile.full_name} className="w-full h-full object-cover" />
                     ) : (
@@ -398,7 +403,7 @@ export default function ProfilesPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-4 mb-2">
             <div className="relative">
-              <div className="w-16 h-16 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-xl border border-primary/20">
+              <div className="avatar-round w-16 h-16 rounded-full overflow-hidden flex items-center justify-center font-bold text-xl">
                 {previewAvatar ? (
                   <img
                     src={getAvatarUrl(previewAvatar)}

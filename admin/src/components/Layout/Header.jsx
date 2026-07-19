@@ -1,16 +1,21 @@
-import { Bell, Menu, X, User, LogOut, ChevronDown, Camera, Loader2 } from 'lucide-react';
+import { Bell, Menu, X, User, LogOut, ChevronDown, Camera, Loader2, Moon, Sun, Palette } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import CRUDModal from '../Tables/CRUDModal';
+import PaletteSelector from './PaletteSelector';
 import { profilesService } from '../../services';
 import { uploadAvatar, getAvatarUrl } from '../../lib/cloudinary';
 
 export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = false, onCloseSidebar }) {
   const { profile, signOut, refreshProfile } = useAuth();
+  const { dark, toggleDark, themeStyle } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [showPaletteSelector, setShowPaletteSelector] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [form, setForm] = useState({ full_name: '', company_name: '', country: '', avatar_url: '' });
@@ -121,6 +126,24 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         </div>
         
         <div className="flex items-center gap-2 lg:gap-3">
+          {/* Theme Toggle */}
+          <button
+            onClick={toggleDark}
+            className="p-2.5 rounded-xl hover:bg-bg-subtle transition-colors"
+            title={dark ? 'Modo claro' : 'Modo oscuro'}
+          >
+            {dark ? <Sun className="w-5 h-5 text-ink-muted" /> : <Moon className="w-5 h-5 text-ink-muted" />}
+          </button>
+
+          {/* Palette Selector */}
+          <button
+            onClick={() => setShowPaletteSelector(true)}
+            className="p-2.5 rounded-xl hover:bg-bg-subtle transition-colors"
+            title="Personalizar colores"
+          >
+            <Palette className="w-5 h-5 text-ink-muted" />
+          </button>
+
           {/* Notifications */}
           <button className="relative p-2.5 rounded-xl hover:bg-bg-subtle transition-colors">
             <Bell className="w-5 h-5 text-ink-muted" />
@@ -132,7 +155,8 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               className="flex items-center gap-2 lg:gap-3 pl-2 lg:pl-3 pr-2 lg:pr-3 border-l border-border/50 hover:bg-bg-subtle rounded-xl transition-colors"
             >
-              <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm border border-primary/20 shrink-0">
+              <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full overflow-hidden flex items-center justify-center font-semibold text-sm border shrink-0"
+                style={{ backgroundColor: themeStyle.primaryBgLight.backgroundColor, color: themeStyle.primary.color, borderColor: themeStyle.primaryBorderLight.borderColor }}>
                 {profile?.avatar_url ? (
                   <img
                     src={getAvatarUrl(profile.avatar_url)}
@@ -184,7 +208,8 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
         <div className="space-y-4">
           <div className="flex items-center gap-4">
             <div className="relative">
-              <div className="w-16 h-16 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-xl border border-primary/20 shrink-0">
+              <div className="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center font-bold text-xl border shrink-0"
+                style={{ backgroundColor: themeStyle.primaryBgLight.backgroundColor, color: themeStyle.primary.color, borderColor: themeStyle.primaryBorderLight.borderColor }}>
                 {previewAvatar ? (
                   <img
                     src={getAvatarUrl(previewAvatar)}
@@ -201,9 +226,9 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
                 title="Cambiar avatar"
               >
                 {uploadingAvatar ? (
-                  <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" style={themeStyle.primaryText} />
                 ) : (
-                  <Camera className="h-3.5 w-3.5 text-primary" />
+                  <Camera className="h-3.5 w-3.5" style={themeStyle.primaryText} />
                 )}
                 <input
                   ref={fileInputRef}
@@ -259,6 +284,10 @@ export default function Header({ onMenuToggle, isMobile = false, isMobileOpen = 
           </div>
         </div>
       </CRUDModal>
+
+      {showPaletteSelector && (
+        <PaletteSelector onClose={() => setShowPaletteSelector(false)} />
+      )}
     </>
   );
 }

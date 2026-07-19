@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import {
+  Settings,
   LayoutDashboard,
   Package,
   Users,
@@ -17,6 +18,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 
 const menuGroups = [
   {
@@ -47,10 +49,17 @@ const menuGroups = [
       { to: '/inquiries', icon: MessageSquare, label: 'Consultas' },
     ],
   },
+  {
+    label: 'Sistema',
+    items: [
+      { to: '/setup', icon: Settings, label: 'Configuración' },
+    ],
+  },
 ];
 
 export default function Sidebar({ isMobile = false, isMobileOpen = false, onClose }) {
   const { signOut, profile } = useAuth();
+  const { themeStyle, palette } = useTheme();
   const location = useLocation();
 
   const sidebarClasses = `fixed left-0 top-0 h-screen bg-sidebar z-40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col ${isMobile ? (isMobileOpen ? 'translate-x-0 w-72' : '-translate-x-full w-72') : 'w-72'}`;
@@ -87,18 +96,18 @@ export default function Sidebar({ isMobile = false, isMobileOpen = false, onClos
                 const Icon = item.icon;
                 const isActive = location.pathname === item.to || location.pathname.startsWith(item.to + '/');
 
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`sidebar-link relative ${isActive ? 'sidebar-link-active' : 'sidebar-link-inactive'} group`}
-                    onClick={isMobile ? onClose : undefined}
-                  >
-                    {isActive && <span className="sidebar-indicator" aria-hidden="true" />}
-                    <Icon className="w-5 h-5 flex-shrink-0" />
-                    <span className="truncate font-medium">{item.label}</span>
-                  </NavLink>
+                  return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`sidebar-link relative ${isActive ? 'sidebar-link-active dark' : 'sidebar-link-inactive'} group`}
+                        onClick={isMobile ? onClose : undefined}
+                      >
+                        {isActive && <span className="sidebar-indicator" style={themeStyle.primaryBg} aria-hidden="true" />}
+                        <Icon className="w-5 h-5 flex-shrink-0" />
+                        <span className="truncate font-medium">{item.label}</span>
+                    </NavLink>
                 );
               })}
             </div>

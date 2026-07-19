@@ -433,7 +433,7 @@ export default function TeamPage() {
           {displayedMembers.map((r) => (
             <div key={r.id} className="admin-card-hover bg-white border border-border rounded-xl p-4 flex flex-col gap-3">
               <div className="flex items-start gap-3">
-                <div className={`w-12 h-12 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-lg shadow-sm flex-shrink-0 ${r.color_class || 'bg-primary'}`}>
+                <div className={`avatar-round w-12 h-12 rounded-full overflow-hidden flex items-center justify-center font-bold text-lg flex-shrink-0 ${r.color_class || ''}`}>
                   {r.avatar_url ? (
                     <img src={getAvatarUrl(r.avatar_url)} alt={r.name} className="block w-full h-full object-cover" />
                   ) : (
@@ -489,7 +489,7 @@ export default function TeamPage() {
           {/* Avatar */}
           <div className="flex items-center gap-4 mb-2">
             <div className="relative">
-              <div className={`w-20 h-20 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-2xl shadow-sm shrink-0 ${form.color_class || 'bg-primary'}`}>
+              <div className={`avatar-round w-20 h-20 rounded-full overflow-hidden flex items-center justify-center font-bold text-2xl shrink-0 ${form.color_class || ''}`}>
                 {previewAvatar ? (
                   <img
                     src={getAvatarUrl(previewAvatar)}
