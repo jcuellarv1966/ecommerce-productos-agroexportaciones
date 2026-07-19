@@ -10,6 +10,15 @@ import NotificationsDropdown from './NotificationsDropdown';
 
 const NAV = [
   {
+    label: 'Mercado',
+    to: '/quotes',
+    children: [
+      { label: 'Cotizaciones en vivo', to: '/quotes', desc: 'Precios FOB actualizados' },
+      { label: 'Oportunidades comerciales', to: '/oportunidades', desc: 'Intereses de compradores' },
+      { label: 'Resumen exportador', to: '/resumen-exportador', desc: 'Métrica por valle' },
+    ],
+  },
+  {
     label: 'Productos',
     to: '/catalog',
     children: [],
@@ -20,15 +29,6 @@ const NAV = [
     children: [
       { label: 'Directorio de productores', to: '/producers', desc: 'Cooperativas y asociaciones' },
       { label: 'Únete como productor', to: '/registro-productor', desc: 'Onboarding y certificación' },
-    ],
-  },
-  {
-    label: 'Mercado',
-    to: '/quotes',
-    children: [
-      { label: 'Cotizaciones en vivo', to: '/quotes', desc: 'Precios FOB actualizados' },
-      { label: 'Oportunidades comerciales', to: '/oportunidades', desc: 'Intereses de compradores' },
-      { label: 'Resumen exportador', to: '/resumen-exportador', desc: 'Métrica por valle' },
     ],
   },
   {
