@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { Plus, Users, Camera, Loader2, X, Package, Award, ArrowUpDown, MapPin } from 'lucide-react';
-import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import Combobox from '../components/Combobox';
 import { producersService, profilesService, productsService, productProducersService, certificationsService, producerCertificationsService } from '../services';
@@ -289,66 +288,6 @@ export default function ProducersPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const columns = [
-    {
-      header: 'Productor',
-      accessor: 'farm_name',
-      render: (r) => {
-        const avatarUrl = r.logo_url || r.profiles?.avatar_url;
-        return (
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
-              {avatarUrl ? (
-                <img src={getAvatarUrl(avatarUrl)} alt={r.farm_name} className="w-full h-full object-cover" />
-              ) : (
-                r.farm_name?.charAt(0) || 'P'
-              )}
-            </div>
-            <div>
-              <p className="font-semibold text-ink">{r.farm_name}</p>
-              {r.profiles?.full_name && (
-                <p className="text-xs text-ink-muted">{r.profiles.full_name}</p>
-              )}
-            </div>
-          </div>
-        );
-      },
-    },
-    { header: 'Zona', accessor: 'zone', render: (r) => <span className="admin-badge-primary">{r.zone?.replace(/_/g, ' ')}</span> },
-    {
-      header: 'Teléfono',
-      accessor: 'profiles.phone',
-      render: (r) => r.profiles?.phone
-        ? <a href={`tel:${r.profiles.phone}`} className="text-sm font-mono text-ink hover:text-primary">{r.profiles.phone}</a>
-        : <span className="text-ink-muted text-xs">—</span>,
-    },
-    {
-      header: 'Email',
-      accessor: 'profiles.contact_email',
-      render: (r) => {
-        const email = r.profiles?.contact_email || r.profiles?.email;
-        return email
-          ? <a href={`mailto:${email}`} className="text-sm text-ink hover:text-primary break-all">{email}</a>
-          : <span className="text-ink-muted text-xs">—</span>;
-      },
-    },
-    {
-      header: 'RUC',
-      accessor: 'social_media',
-      render: (r) => {
-        const ruc = r.social_media?.ruc;
-        return ruc ? <span className="text-sm font-mono text-ink">{ruc}</span> : <span className="text-ink-muted text-xs">—</span>;
-      },
-    },
-    { header: 'Hectáreas', accessor: 'hectares' },
-    { header: 'Exporta desde', accessor: 'export_since' },
-    { header: 'Estado', accessor: 'is_active', render: (r) => (
-      <span className={r.is_active ? 'admin-badge-success' : 'admin-badge-neutral'}>
-        {r.is_active ? 'Activo' : 'Inactivo'}
-      </span>
-    )},
-  ];
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -436,14 +375,77 @@ export default function ProducersPage() {
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mb-3" />
           <p className="text-ink-muted text-sm">Cargando productores...</p>
         </div>
+      ) : producers.length === 0 ? (
+        <div className="text-center py-12 text-ink-muted text-sm">No hay productores registrados.</div>
       ) : (
-        <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.1s' }}>
-          <DataTable 
-            columns={columns} 
-            data={producers} 
-            onEdit={openEdit} 
-            onDelete={handleDelete} 
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+          {producers.map((r) => {
+            const avatarUrl = r.logo_url || r.profiles?.avatar_url;
+            const email = r.profiles?.contact_email || r.profiles?.email;
+            const ruc = r.social_media?.ruc;
+            return (
+              <div key={r.id} className="admin-card-hover bg-white border border-border rounded-xl p-4 flex flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-12 h-12 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-lg flex-shrink-0">
+                    {avatarUrl ? (
+                      <img src={getAvatarUrl(avatarUrl)} alt={r.farm_name} className="w-full h-full object-cover" />
+                    ) : (
+                      r.farm_name?.charAt(0) || 'P'
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ink truncate">{r.farm_name}</p>
+                    {r.profiles?.full_name && (
+                      <p className="text-xs text-ink-muted truncate">{r.profiles.full_name}</p>
+                    )}
+                    <span className="admin-badge-primary mt-1 inline-block">{r.zone?.replace(/_/g, ' ')}</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 text-sm">
+                  {r.profiles?.phone ? (
+                    <a href={`tel:${r.profiles.phone}`} className="flex items-center gap-2 text-ink hover:text-primary">
+                      <span className="text-ink-muted">Tel:</span>
+                      <span className="font-mono">{r.profiles.phone}</span>
+                    </a>
+                  ) : (
+                    <p className="flex items-center gap-2 text-ink-muted"><span>Tel:</span> <span className="text-xs">—</span></p>
+                  )}
+                  {email ? (
+                    <a href={`mailto:${email}`} className="flex items-center gap-2 text-ink hover:text-primary break-all">
+                      <span className="text-ink-muted">Email:</span>
+                      <span>{email}</span>
+                    </a>
+                  ) : (
+                    <p className="flex items-center gap-2 text-ink-muted"><span>Email:</span> <span className="text-xs">—</span></p>
+                  )}
+                  <p className="flex items-center gap-2"><span className="text-ink-muted">RUC:</span> <span className="font-mono">{ruc || '—'}</span></p>
+                  <p className="flex items-center gap-2"><span className="text-ink-muted">Hectáreas:</span> <span>{r.hectares || '—'}</span></p>
+                  <p className="flex items-center gap-2"><span className="text-ink-muted">Exporta desde:</span> <span>{r.export_since || '—'}</span></p>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1 mt-auto border-t border-border">
+                  <span className={r.is_active ? 'admin-badge-success' : 'admin-badge-neutral'}>
+                    {r.is_active ? 'Activo' : 'Inactivo'}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => openEdit(r)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
+                    >
+                      <Users className="w-3.5 h-3.5" /> Editar
+                    </button>
+                    <button
+                      onClick={() => handleDelete(r)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" /> Eliminar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 

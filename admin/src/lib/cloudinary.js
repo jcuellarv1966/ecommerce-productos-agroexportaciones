@@ -2,6 +2,7 @@ export const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 export const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
 const SUPABASE_HOST = 'agroexportaciones-ancash-supabase.educadigital.cloud';
+const REAL_SUPABASE_URL = 'https://agroexportaciones-ancash-supabase.educadigital.cloud';
 
 export const uploadAvatar = async (file) => {
   if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
@@ -41,13 +42,8 @@ export const getAvatarUrl = (url) => {
     }
   }
 
-  // Supabase storage URLs must go through the dev proxy when VITE_SUPABASE_URL is a proxy path
-  if (url.includes(SUPABASE_HOST) && import.meta.env.VITE_SUPABASE_URL?.startsWith('/')) {
-    return url.replace(`https://${SUPABASE_HOST}`, '/supabase');
-  }
-
-  // Relative paths (e.g. /team/team-*.jpg) and absolute URLs are returned as-is;
-  // the admin serves /team/* from its own public/ folder.
+  // Supabase storage URLs are returned as-is (the admin now calls Supabase directly
+  // over HTTPS, so no dev-proxy rewrite is needed).
   return url;
 };
 
@@ -85,9 +81,6 @@ export const uploadImage = async (file, folder = 'uploads') => {
 
 function devProxyUrl(url) {
   if (!url || typeof url !== 'string') return url;
-  if (import.meta.env.DEV && url.includes(SUPABASE_HOST)) {
-    return url.replace(`https://${SUPABASE_HOST}`, '/supabase');
-  }
   return url;
 }
 

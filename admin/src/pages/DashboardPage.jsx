@@ -56,22 +56,30 @@ export default function DashboardPage() {
   const [sortDir, setSortDir] = useState('asc');
 
   useEffect(() => {
+    let cancelled = false;
     async function load() {
-      const [s, recent, quotes, news, partnerships] = await Promise.all([
-        dashboardService.getStats(),
-        dashboardService.getRecentInquiries(),
-        dashboardService.getWeeklyQuotes(),
-        dashboardService.getRecentNews(),
-        dashboardService.getRecentPartnerships(),
-      ]);
-      setStats(s);
-      setRecentInquiries(recent);
-      setWeeklyQuotes(quotes);
-      setRecentNews(news);
-      setRecentPartnerships(partnerships);
-      setLoading(false);
+      try {
+        const [s, recent, quotes, news, partnerships] = await Promise.all([
+          dashboardService.getStats(),
+          dashboardService.getRecentInquiries(),
+          dashboardService.getWeeklyQuotes(),
+          dashboardService.getRecentNews(),
+          dashboardService.getRecentPartnerships(),
+        ]);
+        if (cancelled) return;
+        setStats(s);
+        setRecentInquiries(recent);
+        setWeeklyQuotes(quotes);
+        setRecentNews(news);
+        setRecentPartnerships(partnerships);
+      } catch (err) {
+        console.error('[DashboardPage] load error:', err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
     load();
+    return () => { cancelled = true; };
   }, []);
 
   // Derived values for quotes table

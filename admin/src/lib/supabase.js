@@ -11,22 +11,20 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const isProxy = supabaseUrl?.startsWith('/') ?? false;
 
+// When VITE_SUPABASE_URL is a proxy path (e.g. /supabase), call Supabase directly
+// over HTTPS instead of going through the Vite dev proxy, which can return 502
+// under load and adds latency. Supabase has CORS enabled, so the browser can
+// reach it directly.
+const REAL_SUPABASE_URL = 'https://agroexportaciones-ancash-supabase.educadigital.cloud';
+
 export const supabase = createClient(
-  isProxy ? 'http://localhost' : supabaseUrl,
+  isProxy ? REAL_SUPABASE_URL : supabaseUrl,
   supabaseAnonKey,
   {
     auth: {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: true,
-    },
-    global: {
-      fetch: isProxy
-        ? async (url, options) => {
-            const u = new URL(url);
-            return fetch(`/supabase${u.pathname}${u.search}`, options);
-          }
-        : undefined,
     },
   },
 );

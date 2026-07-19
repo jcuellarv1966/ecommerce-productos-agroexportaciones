@@ -1,9 +1,110 @@
 import { supabase } from '../lib/supabase';
 
 // ============================================================
+// Persistent cache (localStorage) to avoid refetching on navigation
+// and across page reloads (reduces latency on first access too)
+// ============================================================
+const CACHE_TTL = 30 * 1000;
+const CACHE_STALE_TTL = 10 * 60 * 1000; // serve stale cache up to 10 min while refreshing in background
+const CACHE_PREFIX = 'admin_cache::';
+
+function cacheKey(table, opts) {
+  return `${table}::${JSON.stringify(opts)}`;
+}
+
+// Returns the raw cache entry (or null) without checking freshness
+function peekCached(key) {
+  const store = readStore();
+  const raw = store ? store.getItem(CACHE_PREFIX + key) : memoryCache.get(key);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+// In-memory fallback when localStorage is unavailable (SSR/private mode)
+const memoryCache = new Map();
+
+function readStore() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function getCached(key) {
+  const store = readStore();
+  const raw = store ? store.getItem(CACHE_PREFIX + key) : memoryCache.get(key);
+  if (!raw) return null;
+  try {
+    const hit = JSON.parse(raw);
+    if (Date.now() - hit.t < CACHE_TTL) return hit.v;
+  } catch {
+    /* corrupt entry */
+  }
+  if (store) store.removeItem(CACHE_PREFIX + key);
+  else memoryCache.delete(key);
+  return null;
+}
+
+function setCached(key, value) {
+  const payload = JSON.stringify({ t: Date.now(), v: value });
+  const store = readStore();
+  if (store) {
+    try { store.setItem(CACHE_PREFIX + key, payload); } catch { /* quota */ }
+  } else {
+    memoryCache.set(key, payload);
+  }
+}
+
+function clearCached(key) {
+  const store = readStore();
+  if (store) store.removeItem(CACHE_PREFIX + key);
+  else memoryCache.delete(key);
+}
+
+export function invalidateTable(table) {
+  const store = readStore();
+  if (store) {
+    const toRemove = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && (k.startsWith(CACHE_PREFIX + table + '::') || k.startsWith(CACHE_PREFIX + `count:${table}::`))) {
+        toRemove.push(k);
+      }
+    }
+    toRemove.forEach((k) => store.removeItem(k));
+  } else {
+    for (const k of [...memoryCache.keys()]) {
+      if (k.startsWith(`${table}::`) || k.startsWith(`count:${table}::`)) memoryCache.delete(k);
+    }
+  }
+}
+
+// ============================================================
 // Generic CRUD helper
 // ============================================================
-async function fetchAll(table, { select = '*', filters = {}, orderBy = 'created_at', ascending = false } = {}) {
+async function fetchAll(table, { select = '*', filters = {}, orderBy = 'created_at', ascending = false, useCache = true } = {}) {
+  const opts = { select, filters, orderBy, ascending };
+  const key = cacheKey(table, opts);
+
+  if (useCache) {
+    const fresh = getCached(key);
+    if (fresh) return { data: fresh, error: null };
+
+    const entry = peekCached(key);
+    if (entry && Date.now() - entry.t < CACHE_STALE_TTL) {
+      // Serve stale data immediately and refresh in the background
+      refreshInBackground(table, key, { select, filters, orderBy, ascending });
+      return { data: entry.v, error: null };
+    }
+  }
+
+  const result = await runFetchAll(table, { select, filters, orderBy, ascending });
+  if (useCache && !result.error) setCached(key, result.data || []);
+  return result;
+}
+
+async function runFetchAll(table, { select, filters, orderBy, ascending }) {
   let query = supabase.from(table).select(select);
   Object.entries(filters || {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -15,6 +116,12 @@ async function fetchAll(table, { select = '*', filters = {}, orderBy = 'created_
   return { data: data || [], error };
 }
 
+function refreshInBackground(table, key, opts) {
+  runFetchAll(table, opts)
+    .then((result) => { if (!result.error) setCached(key, result.data || []); })
+    .catch(() => { /* keep stale cache on failure */ });
+}
+
 async function fetchById(table, id, select = '*') {
   const { data, error } = await supabase.from(table).select(select).eq('id', id).single();
   return { data, error };
@@ -22,6 +129,7 @@ async function fetchById(table, id, select = '*') {
 
 async function createRow(table, row) {
   const { data, error } = await supabase.from(table).insert(row).select().single();
+  if (!error) invalidateTable(table);
   return { data, error };
 }
 
@@ -33,6 +141,7 @@ async function createRows(table, rows) {
 
 async function updateRow(table, id, updates) {
   const { data, error } = await supabase.from(table).update(updates).eq('id', id).select();
+  if (!error) invalidateTable(table);
   if (error) return { data: null, error };
   if (!data || data.length === 0) {
     return { data: null, error: { message: 'No se pudo actualizar. Verifica que el registro exista y tengas permisos de administrador.' } };
@@ -42,10 +151,29 @@ async function updateRow(table, id, updates) {
 
 async function deleteRow(table, id) {
   const { error } = await supabase.from(table).delete().eq('id', id);
+  if (!error) invalidateTable(table);
   return { data: null, error };
 }
 
 async function countRows(table, filters = {}) {
+  const opts = { filters };
+  const key = cacheKey(`count:${table}`, opts);
+
+  const fresh = getCached(key);
+  if (fresh !== null) return { count: fresh, error: null };
+
+  const entry = peekCached(key);
+  if (entry && Date.now() - entry.t < CACHE_STALE_TTL) {
+    refreshCountInBackground(table, key, filters);
+    return { count: entry.v, error: null };
+  }
+
+  const result = await runCountRows(table, filters);
+  if (!result.error) setCached(key, result.count);
+  return result;
+}
+
+async function runCountRows(table, filters) {
   let query = supabase.from(table).select('id', { count: 'exact', head: true });
   Object.entries(filters || {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -54,6 +182,12 @@ async function countRows(table, filters = {}) {
   });
   const { count, error } = await query;
   return { count: count || 0, error };
+}
+
+function refreshCountInBackground(table, key, filters) {
+  runCountRows(table, filters)
+    .then((result) => { if (!result.error) setCached(key, result.count); })
+    .catch(() => { /* keep stale cache */ });
 }
 
 // ============================================================

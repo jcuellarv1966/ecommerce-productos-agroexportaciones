@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { Plus, Users, Loader2, X, Edit, Trash2, Shield, Phone, MapPin, Calendar, CheckCircle, Building2, Camera, ArrowUpDown, Filter, Globe } from 'lucide-react';
-import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { profilesService } from '../services';
 import { uploadAvatar, getAvatarUrl } from '../lib/cloudinary';
@@ -212,132 +211,6 @@ export default function ProfilesPage() {
     return labels[role] || role;
   };
 
-  const columns = [
-    {
-      accessor: 'full_name',
-      header: 'Nombre',
-      render: (profile) => {
-        const avatarUrl = profile.avatar_url;
-        return (
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
-              {avatarUrl ? (
-                <img src={getAvatarUrl(avatarUrl)} alt={profile.full_name} className="w-full h-full object-cover" />
-              ) : (
-                (profile.full_name?.charAt(0) || '?')
-              )}
-            </div>
-            <div>
-              <p className="text-sm font-medium text-ink">{profile.full_name}</p>
-              <p className="text-xs text-ink-muted">{profile.company_name || 'Sin empresa'}</p>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      accessor: 'role',
-      header: 'Rol',
-      render: (profile) => (
-        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(profile.role)}`}>
-          <Shield className="w-3 h-3" />
-          {getRoleLabel(profile.role)}
-        </span>
-      ),
-    },
-    {
-      accessor: 'company_name',
-      header: 'Empresa',
-      render: (profile) => (
-        <div className="flex items-center gap-1">
-          <Building2 className="w-3 h-3 text-ink-muted" />
-          <span className="text-sm">{profile.company_name || '-'}</span>
-        </div>
-      ),
-    },
-    {
-      accessor: 'country',
-      header: 'País',
-      render: (profile) => (
-        <div className="flex items-center gap-1">
-          <MapPin className="w-3 h-3 text-ink-muted" />
-          <span className="text-sm">{profile.country || '-'}</span>
-        </div>
-      ),
-    },
-    {
-      accessor: 'phone',
-      header: 'Teléfono',
-      render: (profile) => (
-        <div className="flex items-center gap-1">
-          <Phone className="w-3 h-3 text-ink-muted" />
-          <span className="text-sm">{profile.phone || '-'}</span>
-        </div>
-      ),
-    },
-    {
-      accessor: 'website',
-      header: 'Sitio Web',
-      render: (profile) => profile.website ? (
-        <a
-          href={profile.website}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-sm text-primary hover:underline max-w-[220px] truncate"
-          title={profile.website}
-        >
-          <Globe className="w-3 h-3 flex-shrink-0" />
-          {profile.website.replace(/^https?:\/\//, '')}
-        </a>
-      ) : (
-        <span className="text-sm text-ink-muted">-</span>
-      ),
-    },
-    {
-      accessor: 'is_verified',
-      header: 'Verificado',
-      render: (profile) => (
-        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${profile.is_verified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-          <CheckCircle className="w-3 h-3" />
-          {profile.is_verified ? 'Verificado' : 'Pendiente'}
-        </span>
-      ),
-    },
-    {
-      accessor: 'created_at',
-      header: 'Fecha de creación',
-      render: (profile) => (
-        <div className="flex items-center gap-1">
-          <Calendar className="w-3 h-3 text-ink-muted" />
-          <span className="text-sm">{new Date(profile.created_at).toLocaleDateString('es-ES')}</span>
-        </div>
-      ),
-    },
-    {
-      accessor: 'id',
-      header: 'Acciones',
-      render: (profile) => (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => handleEdit(profile)}
-            className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="Editar"
-          >
-            <Edit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => handleDelete(profile)}
-            className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="Eliminar"
-            disabled={saving}
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -439,17 +312,79 @@ export default function ProfilesPage() {
         )}
       </div>
 
-      {/* Data Table */}
+      {/* Grid of cards */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
         </div>
+      ) : profiles.length === 0 ? (
+        <div className="text-center py-12 text-ink-muted text-sm">No hay perfiles registrados.</div>
       ) : (
-        <DataTable
-          columns={columns}
-          data={profiles}
-          actions={false}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {profiles.map((profile) => {
+            const avatarUrl = profile.avatar_url;
+            return (
+              <div key={profile.id} className="admin-card-hover bg-white border border-border rounded-xl p-4 flex flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-12 h-12 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-lg flex-shrink-0">
+                    {avatarUrl ? (
+                      <img src={getAvatarUrl(avatarUrl)} alt={profile.full_name} className="w-full h-full object-cover" />
+                    ) : (
+                      (profile.full_name?.charAt(0) || '?')
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ink truncate">{profile.full_name}</p>
+                    <p className="text-xs text-ink-muted truncate">{profile.company_name || 'Sin empresa'}</p>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border mt-1 ${getRoleColor(profile.role)}`}>
+                      <Shield className="w-3 h-3" />
+                      {getRoleLabel(profile.role)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 text-sm">
+                  <p className="flex items-center gap-2"><Building2 className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" /> <span className="truncate">{profile.company_name || '-'}</span></p>
+                  <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" /> <span>{profile.country || '-'}</span></p>
+                  <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" /> <span>{profile.phone || '-'}</span></p>
+                  {profile.website ? (
+                    <a href={profile.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline truncate" title={profile.website}>
+                      <Globe className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span className="truncate">{profile.website.replace(/^https?:\/\//, '')}</span>
+                    </a>
+                  ) : (
+                    <p className="flex items-center gap-2"><Globe className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" /> <span className="text-ink-muted">-</span></p>
+                  )}
+                  <p className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" /> <span>{new Date(profile.created_at).toLocaleDateString('es-ES')}</span></p>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1 mt-auto border-t border-border">
+                  <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${profile.is_verified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                    <CheckCircle className="w-3 h-3" />
+                    {profile.is_verified ? 'Verificado' : 'Pendiente'}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleEdit(profile)}
+                      className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+                      title="Editar"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(profile)}
+                      className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                      title="Eliminar"
+                      disabled={saving}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
 
       {/* CRUD Modal */}

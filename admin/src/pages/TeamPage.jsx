@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { Plus, UserCheck, GraduationCap, Briefcase, Wrench, Trophy, Heart, X, PlusCircle, ChevronDown, ChevronUp, Loader2, Camera, ArrowUpDown, MapPin, Filter } from 'lucide-react';
-import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import {
   teamMembersService,
@@ -332,45 +331,6 @@ export default function TeamPage() {
     setInterestsList(interestsList.filter((item) => (item.id || item._tempId) !== id));
   }
 
-  const columns = [
-    {
-      header: 'Miembro',
-      accessor: 'name',
-      render: (r) => (
-        <div className="flex items-center gap-3">
-          <div className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0 ${r.color_class || 'bg-primary'}`}>
-            {r.avatar_url ? (
-              <img src={getAvatarUrl(r.avatar_url)} alt={r.name} className="block w-full h-full object-cover" />
-            ) : (
-              r.photo_initials || r.name?.charAt(0) || '?'
-            )}
-          </div>
-          <div>
-            <p className="font-medium text-ink">{r.name}</p>
-            <p className="text-xs text-ink-muted">{r.role}</p>
-          </div>
-        </div>
-      ),
-    },
-    { header: 'Email', accessor: 'email', render: (r) => r.email || '-' },
-    { header: 'Teléfono', accessor: 'phone', render: (r) => r.phone || '-' },
-    { header: 'Ubicación', accessor: 'location', render: (r) => r.location || '-' },
-    {
-      header: 'Activo',
-      accessor: 'is_active',
-      render: (r) => (
-        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${r.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-          {r.is_active ? 'Activo' : 'Inactivo'}
-        </span>
-      ),
-    },
-    {
-      header: 'Orden',
-      accessor: 'sort_order',
-      render: (r) => <span className="text-sm text-ink-muted">{r.sort_order}</span>,
-    },
-  ];
-
   function renderSubItems(items, labelSingular, onRemove) {
     if (items.length === 0) return <p className="text-xs text-ink-muted italic">Sin {labelSingular.toLowerCase()}s registrados</p>;
     return (
@@ -466,8 +426,55 @@ export default function TeamPage() {
         <div className="flex justify-center py-12">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
+      ) : displayedMembers.length === 0 ? (
+        <div className="text-center py-12 text-ink-muted text-sm">No hay miembros registrados.</div>
       ) : (
-        <DataTable columns={columns} data={displayedMembers} onEdit={openEdit} onDelete={handleDelete} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {displayedMembers.map((r) => (
+            <div key={r.id} className="admin-card-hover bg-white border border-border rounded-xl p-4 flex flex-col gap-3">
+              <div className="flex items-start gap-3">
+                <div className={`w-12 h-12 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-lg shadow-sm flex-shrink-0 ${r.color_class || 'bg-primary'}`}>
+                  {r.avatar_url ? (
+                    <img src={getAvatarUrl(r.avatar_url)} alt={r.name} className="block w-full h-full object-cover" />
+                  ) : (
+                    r.photo_initials || r.name?.charAt(0) || '?'
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink truncate">{r.name}</p>
+                  <p className="text-xs text-ink-muted truncate">{r.role}</p>
+                  <p className="text-xs text-ink-muted mt-0.5">Orden: {r.sort_order}</p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 text-sm">
+                <p className="flex items-center gap-2"><span className="text-ink-muted">Email:</span> <span className="truncate">{r.email || '-'}</span></p>
+                <p className="flex items-center gap-2"><span className="text-ink-muted">Teléfono:</span> <span>{r.phone || '-'}</span></p>
+                <p className="flex items-center gap-2"><span className="text-ink-muted">Ubicación:</span> <span>{r.location || '-'}</span></p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1 mt-auto border-t border-border">
+                <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${r.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                  {r.is_active ? 'Activo' : 'Inactivo'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => openEdit(r)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" /> Editar
+                  </button>
+                  <button
+                    onClick={() => handleDelete(r)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" /> Eliminar
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
       <CRUDModal
