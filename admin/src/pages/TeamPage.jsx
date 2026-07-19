@@ -338,9 +338,9 @@ export default function TeamPage() {
       accessor: 'name',
       render: (r) => (
         <div className="flex items-center gap-3">
-          <div className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shadow-sm ${r.color_class || 'bg-primary'}`}>
+          <div className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0 ${r.color_class || 'bg-primary'}`}>
             {r.avatar_url ? (
-              <img src={getAvatarUrl(r.avatar_url)} alt={r.name} className="w-full h-full object-cover" />
+              <img src={getAvatarUrl(r.avatar_url)} alt={r.name} className="block w-full h-full object-cover" />
             ) : (
               r.photo_initials || r.name?.charAt(0) || '?'
             )}
@@ -482,12 +482,12 @@ export default function TeamPage() {
           {/* Avatar */}
           <div className="flex items-center gap-4 mb-2">
             <div className="relative">
-              <div className={`w-20 h-20 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-2xl shadow-sm ${form.color_class || 'bg-primary'}`}>
+              <div className={`w-20 h-20 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-2xl shadow-sm shrink-0 ${form.color_class || 'bg-primary'}`}>
                 {previewAvatar ? (
                   <img
                     src={getAvatarUrl(previewAvatar)}
                     alt={form.name || 'Avatar'}
-                    className="w-full h-full object-cover"
+                    className="block w-full h-full object-cover"
                   />
                 ) : (
                   form.photo_initials || form.name?.charAt(0) || '?'

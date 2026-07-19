@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Calendar, Camera, Loader2, X, ArrowUpDown } from 'lucide-react';
-import DataTable from '../components/Tables/DataTable';
+import { Plus, Calendar, Camera, Loader2, X, ArrowUpDown, Edit2, Trash2 } from 'lucide-react';
 import CRUDModal from '../components/Tables/CRUDModal';
 import Combobox from '../components/Combobox';
 import { eventsService } from '../services';
@@ -161,15 +160,6 @@ export default function EventsPage() {
     }
   }
 
-  const columns = [
-    { header: 'Nombre', accessor: 'name', render: (r) => <span className="font-medium">{r.name}</span> },
-    { header: 'Organizador', accessor: 'organizer' },
-    { header: 'Ubicación', accessor: 'location' },
-    { header: 'Inicio', accessor: 'date', render: (r) => r.date ? r.date.split('T')[0] : '-' },
-    { header: 'Fin', accessor: 'end_date', render: (r) => r.end_date ? r.end_date.split('T')[0] : '-' },
-    { header: 'País', accessor: 'country' },
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -219,8 +209,69 @@ export default function EventsPage() {
         <div className="flex justify-center py-12">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
+      ) : sortedEvents.length === 0 ? (
+        <div className="text-center py-12 text-ink-muted">No se encontraron eventos.</div>
       ) : (
-        <DataTable columns={columns} data={sortedEvents} onEdit={openEdit} onDelete={handleDelete} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {sortedEvents.map((item) => (
+            <div
+              key={item.id}
+              className="group relative bg-white rounded-xl border border-line overflow-hidden hover:shadow-md hover:border-primary/30 transition-all"
+            >
+              <div className="aspect-[16/9] bg-bg-subtle overflow-hidden">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-ink-muted/30">
+                    <Calendar className="w-10 h-10" />
+                  </div>
+                )}
+              </div>
+              <div className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  {item.featured && (
+                    <span className="inline-flex items-center gap-1 text-2xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+                      Destacado
+                    </span>
+                  )}
+                  {item.country && (
+                    <span className="text-2xs font-semibold uppercase tracking-wider text-primary/70 bg-primary/5 px-2 py-0.5 rounded">
+                      {item.country}
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-sm font-semibold text-ink leading-snug line-clamp-2">{item.name}</h3>
+                <p className="text-xs text-ink-muted mt-1.5 line-clamp-2">
+                  {[item.organizer, item.location].filter(Boolean).join(' · ') || '—'}
+                </p>
+                <p className="text-2xs text-ink-muted mt-2">
+                  {item.date ? item.date.split('T')[0] : '-'}
+                  {item.end_date ? ` → ${item.end_date.split('T')[0]}` : ''}
+                </p>
+              </div>
+              <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  onClick={() => openEdit(item)}
+                  aria-label="Editar"
+                  className="w-7 h-7 bg-white rounded-full flex items-center justify-center shadow hover:bg-bg-subtle transition-colors"
+                >
+                  <Edit2 className="w-3.5 h-3.5 text-ink" />
+                </button>
+                <button
+                  onClick={() => handleDelete(item)}
+                  aria-label="Eliminar"
+                  className="w-7 h-7 bg-white rounded-full flex items-center justify-center shadow hover:bg-red-50 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-danger" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
       <CRUDModal

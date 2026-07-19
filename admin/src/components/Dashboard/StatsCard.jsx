@@ -34,11 +34,17 @@ const iconColorMap = {
   red: 'text-white',
 };
 
-export default function StatsCard({ title, value, change, changeType = 'up', icon: Icon, color = 'purple', to }) {
+export default function StatsCard({ title, value, change, changeType = 'up', icon: Icon, color = 'purple', to, alert = false }) {
   const content = (
-    <div className="admin-card-hover relative overflow-hidden animate-fade-in group cursor-pointer">
+    <div className={`admin-card-hover relative overflow-hidden animate-fade-in group cursor-pointer ${alert ? 'ring-2 ring-warning/40' : ''}`}>
       <div className={`absolute top-0 left-0 w-full h-1 ${iconBgMap[color]}`} />
-      
+      {alert && (
+        <span className="absolute top-3 right-3 flex h-2.5 w-2.5">
+          <span className="animate-pulse-soft absolute inline-flex h-full w-full rounded-full bg-warning opacity-75" />
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-warning" />
+        </span>
+      )}
+
       <div className="flex items-start justify-between">
         <div className="space-y-1 flex-1">
           <p className="text-xs font-medium text-ink-muted/80 uppercase tracking-wide">{title}</p>

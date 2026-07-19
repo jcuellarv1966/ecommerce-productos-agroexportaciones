@@ -8,37 +8,37 @@ import SectionHeader from '../components/SectionHeader';
 
 // 31 certificaciones disponibles en /certifications/*.pdf (validadas contra archivos existentes)
 const CERTIFICATIONS = [
-  { name: 'FSSC 22000', category: 'Inocuidad alimentaria', pdf: '/certifications/fssc-22000.pdf', desc: 'Sistema de gestión de inocuidad basado en ISO 22000, reconocido por GFSI.' },
-  { name: 'ISO 22000', category: 'Gestión de inocuidad', pdf: '/certifications/iso-22000.pdf', desc: 'Norma internacional de gestión de la inocuidad de los alimentos en toda la cadena.' },
-  { name: 'ISO 14001', category: 'Gestión ambiental', pdf: '/certifications/iso-14001.pdf', desc: 'Sistema de gestión ambiental para reducir el impacto ecológico.' },
-  { name: 'Global GAP', category: 'Buenas prácticas agrícolas', pdf: '/certifications/global-gap.pdf', desc: 'Estándar voluntario de buenas prácticas agrícolas trazables y sostenibles.' },
-  { name: 'SENASA', category: 'Sanidad agraria', pdf: '/certifications/senasa.pdf', desc: 'Certificación fitosanitaria oficial del Servicio Nacional de Sanidad Agraria del Perú.' },
-  { name: 'Orgánico (USDA)', category: 'Orgánico', pdf: '/certifications/organico-usda.pdf', desc: 'Certificación orgánica del Departamento de Agricultura de EE.UU.' },
-  { name: 'Orgánico (EU)', category: 'Orgánico', pdf: '/certifications/organico-eu.pdf', desc: 'Certificación orgánica de la Unión Europea.' },
-  { name: 'Orgánico (JAS)', category: 'Orgánico', pdf: '/certifications/organico-jas.pdf', desc: 'Certificación orgánica de Japón (Japanese Agricultural Standard).' },
-  { name: 'Orgánico', category: 'Orgánico', pdf: '/certifications/organico.pdf', desc: 'Certificación orgánica general sin residuos ni OGM.' },
-  { name: 'Fair Trade', category: 'Comercio justo', pdf: '/certifications/fair-trade.pdf', desc: 'Comercio equitativo, precios justos y condiciones dignas para productores.' },
-  { name: 'HACCP', category: 'Inocuidad', pdf: '/certifications/haccp.pdf', desc: 'Análisis de peligros y puntos críticos de control.' },
-  { name: 'BRC', category: 'Inocuidad alimentaria', pdf: '/certifications/brc.pdf', desc: 'Global Standard for Food Safety (BRCGS).' },
-  { name: 'GMP', category: 'Buenas prácticas', pdf: '/certifications/gmp.pdf', desc: 'Buenas prácticas de manufactura.' },
-  { name: 'GRASP', category: 'Bienestar social', pdf: '/certifications/grasp.pdf', desc: 'Módulo de bienestar social de GLOBALG.A.P.' },
-  { name: 'Campo Limpio', category: 'Buenas prácticas', pdf: '/certifications/campo-limpio.pdf', desc: 'Programa de manejo de envases y residuos de plaguicidas.' },
-  { name: 'For Life', category: 'Responsabilidad social', pdf: '/certifications/for-life.pdf', desc: 'Certificación social y de bienestar de trabajadores.' },
-  { name: 'SMETA', category: 'Auditoría social', pdf: '/certifications/smeta.pdf', desc: 'Sedex Members Ethical Trade Audit.' },
-  { name: 'SA8000', category: 'Responsabilidad social', pdf: '/certifications/sa8000.pdf', desc: 'Norma de responsabilidad social corporativa.' },
-  { name: 'Halal', category: 'Requisitos religiosos', pdf: '/certifications/halal.pdf', desc: 'Cumplimiento de la ley islámica para mercados musulmanes.' },
-  { name: 'Kosher', category: 'Requisitos religiosos', pdf: '/certifications/kosher.pdf', desc: 'Cumplimiento de leyes dietéticas judías.' },
-  { name: 'Rainforest', category: 'Sostenibilidad', pdf: '/certifications/rainforest-alliance.pdf', desc: 'Conservación forestal, biodiversidad y derechos laborales.' },
-  { name: 'LEAF Marque', category: 'Sostenibilidad', pdf: '/certifications/leaf-marque.pdf', desc: 'Estándar de agricultura regenerativa y medioambiental.' },
-  { name: 'Regenerativa (RA)', category: 'Sostenibilidad', pdf: '/certifications/regenerativa-ra.pdf', desc: 'Agricultura regenerativa de restauración.' },
-  { name: 'Huella de Carbono', category: 'Clima', pdf: '/certifications/huella-de-carbono.pdf', desc: 'Cálculo y declaración de huella de carbono.' },
-  { name: 'Huella de Carbono (ISO 14064-1)', category: 'Clima', pdf: '/certifications/huella-de-carbono-iso-14064-1.pdf', desc: 'Cuantificación de gases de efecto invernadero (ISO 14064-1).' },
-  { name: 'RTPO Peru', category: 'Trazabilidad', pdf: '/certifications/rtpo-peru.pdf', desc: 'Registro de transacciones de palma orgánica.' },
-  { name: 'SPRING', category: 'Género e inclusión', pdf: '/certifications/spring.pdf', desc: 'Estándar de inclusión y empoderamiento de mujeres.' },
-  { name: 'EUDR Compliance', category: 'Deforestación', pdf: '/certifications/eudr-compliance.pdf', desc: 'Cumplimiento del Reglamento UE de Deforestación Cero.' },
-  { name: 'FSMA 204 (Trazabilidad)', category: 'Trazabilidad', pdf: '/certifications/fsma-204-trazabilidad.pdf', desc: 'Regla de trazabilidad de la Ley de Modernización de Seguridad Alimentaria de EE.UU.' },
-  { name: 'FSMA PSR', category: 'Inocuidad', pdf: '/certifications/fsma-psr.pdf', desc: 'Norma de Seguridad de Productos Agrícolas de EE.UU.' },
-  { name: 'Gluten Free', category: 'Alérgenos', pdf: '/certifications/gluten-free.pdf', desc: 'Producto libre de gluten certificado.' },
+  { name: 'FSSC 22000', category: 'Inocuidad alimentaria', pdf: '/certifications/fssc-22000.pdf', logo: '/certifications/logos/fssc-22000.svg', desc: 'Sistema de gestión de inocuidad basado en ISO 22000, reconocido por GFSI.' },
+  { name: 'ISO 22000', category: 'Gestión de inocuidad', pdf: '/certifications/iso-22000.pdf', logo: '/certifications/logos/iso-22000.svg', desc: 'Norma internacional de gestión de la inocuidad de los alimentos en toda la cadena.' },
+  { name: 'ISO 14001', category: 'Gestión ambiental', pdf: '/certifications/iso-14001.pdf', logo: '/certifications/logos/iso-14001.svg', desc: 'Sistema de gestión ambiental para reducir el impacto ecológico.' },
+  { name: 'Global GAP', category: 'Buenas prácticas agrícolas', pdf: '/certifications/global-gap.pdf', logo: '/certifications/logos/global-gap.svg', desc: 'Estándar voluntario de buenas prácticas agrícolas trazables y sostenibles.' },
+  { name: 'SENASA', category: 'Sanidad agraria', pdf: '/certifications/senasa.pdf', logo: '/certifications/logos/senasa.svg', desc: 'Certificación fitosanitaria oficial del Servicio Nacional de Sanidad Agraria del Perú.' },
+  { name: 'Orgánico (USDA)', category: 'Orgánico', pdf: '/certifications/organico-usda.pdf', logo: '/certifications/logos/organico-usda.svg', desc: 'Certificación orgánica del Departamento de Agricultura de EE.UU.' },
+  { name: 'Orgánico (EU)', category: 'Orgánico', pdf: '/certifications/organico-eu.pdf', logo: '/certifications/logos/organico-eu.svg', desc: 'Certificación orgánica de la Unión Europea.' },
+  { name: 'Orgánico (JAS)', category: 'Orgánico', pdf: '/certifications/organico-jas.pdf', logo: '/certifications/logos/organico-jas.svg', desc: 'Certificación orgánica de Japón (Japanese Agricultural Standard).' },
+  { name: 'Orgánico', category: 'Orgánico', pdf: '/certifications/organico.pdf', logo: '/certifications/logos/organico.svg', desc: 'Certificación orgánica general sin residuos ni OGM.' },
+  { name: 'Fair Trade', category: 'Comercio justo', pdf: '/certifications/fair-trade.pdf', logo: '/certifications/logos/fair-trade.svg', desc: 'Comercio equitativo, precios justos y condiciones dignas para productores.' },
+  { name: 'HACCP', category: 'Inocuidad', pdf: '/certifications/haccp.pdf', logo: '/certifications/logos/haccp.svg', desc: 'Análisis de peligros y puntos críticos de control.' },
+  { name: 'BRC', category: 'Inocuidad alimentaria', pdf: '/certifications/brc.pdf', logo: '/certifications/logos/brc.svg', desc: 'Global Standard for Food Safety (BRCGS).' },
+  { name: 'GMP', category: 'Buenas prácticas', pdf: '/certifications/gmp.pdf', logo: '/certifications/logos/gmp.svg', desc: 'Buenas prácticas de manufactura.' },
+  { name: 'GRASP', category: 'Bienestar social', pdf: '/certifications/grasp.pdf', logo: '/certifications/logos/grasp.svg', desc: 'Módulo de bienestar social de GLOBALG.A.P.' },
+  { name: 'Campo Limpio', category: 'Buenas prácticas', pdf: '/certifications/campo-limpio.pdf', logo: '/certifications/logos/campo-limpio.svg', desc: 'Programa de manejo de envases y residuos de plaguicidas.' },
+  { name: 'For Life', category: 'Responsabilidad social', pdf: '/certifications/for-life.pdf', logo: '/certifications/logos/for-life.svg', desc: 'Certificación social y de bienestar de trabajadores.' },
+  { name: 'SMETA', category: 'Auditoría social', pdf: '/certifications/smeta.pdf', logo: '/certifications/logos/smeta.svg', desc: 'Sedex Members Ethical Trade Audit.' },
+  { name: 'SA8000', category: 'Responsabilidad social', pdf: '/certifications/sa8000.pdf', logo: '/certifications/logos/sa8000.svg', desc: 'Norma de responsabilidad social corporativa.' },
+  { name: 'Halal', category: 'Requisitos religiosos', pdf: '/certifications/halal.pdf', logo: '/certifications/logos/halal.svg', desc: 'Cumplimiento de la ley islámica para mercados musulmanes.' },
+  { name: 'Kosher', category: 'Requisitos religiosos', pdf: '/certifications/kosher.pdf', logo: '/certifications/logos/kosher.svg', desc: 'Cumplimiento de leyes dietéticas judías.' },
+  { name: 'Rainforest', category: 'Sostenibilidad', pdf: '/certifications/rainforest-alliance.pdf', logo: '/certifications/logos/rainforest-alliance.svg', desc: 'Conservación forestal, biodiversidad y derechos laborales.' },
+  { name: 'LEAF Marque', category: 'Sostenibilidad', pdf: '/certifications/leaf-marque.pdf', logo: '/certifications/logos/leaf-marque.svg', desc: 'Estándar de agricultura regenerativa y medioambiental.' },
+  { name: 'Regenerativa (RA)', category: 'Sostenibilidad', pdf: '/certifications/regenerativa-ra.pdf', logo: '/certifications/logos/regenerativa-ra.svg', desc: 'Agricultura regenerativa de restauración.' },
+  { name: 'Huella de Carbono', category: 'Clima', pdf: '/certifications/huella-de-carbono.pdf', logo: '/certifications/logos/huella-de-carbono.svg', desc: 'Cálculo y declaración de huella de carbono.' },
+  { name: 'Huella de Carbono (ISO 14064-1)', category: 'Clima', pdf: '/certifications/huella-de-carbono-iso-14064-1.pdf', logo: '/certifications/logos/huella-de-carbono-iso-14064-1.svg', desc: 'Cuantificación de gases de efecto invernadero (ISO 14064-1).' },
+  { name: 'RTPO Peru', category: 'Trazabilidad', pdf: '/certifications/rtpo-peru.pdf', logo: '/certifications/logos/rtpo-peru.svg', desc: 'Registro de transacciones de palma orgánica.' },
+  { name: 'SPRING', category: 'Género e inclusión', pdf: '/certifications/spring.pdf', logo: '/certifications/logos/spring.svg', desc: 'Estándar de inclusión y empoderamiento de mujeres.' },
+  { name: 'EUDR Compliance', category: 'Deforestación', pdf: '/certifications/eudr-compliance.pdf', logo: '/certifications/logos/eudr-compliance.svg', desc: 'Cumplimiento del Reglamento UE de Deforestación Cero.' },
+  { name: 'FSMA 204 (Trazabilidad)', category: 'Trazabilidad', pdf: '/certifications/fsma-204-trazabilidad.pdf', logo: '/certifications/logos/fsma-204-trazabilidad.svg', desc: 'Regla de trazabilidad de la Ley de Modernización de Seguridad Alimentaria de EE.UU.' },
+  { name: 'FSMA PSR', category: 'Inocuidad', pdf: '/certifications/fsma-psr.pdf', logo: '/certifications/logos/fsma-psr.svg', desc: 'Norma de Seguridad de Productos Agrícolas de EE.UU.' },
+  { name: 'Gluten Free', category: 'Alérgenos', pdf: '/certifications/gluten-free.pdf', logo: '/certifications/logos/gluten-free.svg', desc: 'Producto libre de gluten certificado.' },
 ];
 
 const CATEGORY_META = {
@@ -105,8 +105,8 @@ export default function CertificationsPage() {
           </button>
 
           <div className="flex items-center gap-3 mb-4 pr-10">
-            <span className="w-11 h-11 rounded-xl bg-white/10 text-secondary-light flex items-center justify-center shrink-0">
-              <FileText className="h-5 w-5" />
+            <span className="w-11 h-11 rounded-xl bg-white/10 text-secondary-light flex items-center justify-center shrink-0 overflow-hidden">
+              <img src={cert.logo} alt={cert.name} className="h-7 w-7 object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
             </span>
             <div>
               <span className="block text-2xs uppercase tracking-wider text-secondary-light font-medium">{cert.category}</span>
@@ -193,7 +193,6 @@ export default function CertificationsPage() {
         {/* Grilla de tarjetas */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filtered.map(cert => {
-            const Icon = CATEGORY_META[cert.category] || ShieldCheck;
             return (
               <button
                 key={cert.name}
@@ -201,8 +200,8 @@ export default function CertificationsPage() {
                 className="group card p-5 flex flex-col h-full text-left hover:border-primary hover:shadow-lg transition-all"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="w-11 h-11 rounded-xl bg-primary-50 text-primary flex items-center justify-center shrink-0">
-                    <Icon className="h-5 w-5" />
+                  <span className="w-11 h-11 rounded-xl bg-primary-50 text-primary flex items-center justify-center shrink-0 overflow-hidden">
+                    <img src={cert.logo} alt={cert.name} className="h-7 w-7 object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
                   </span>
                   <span className="inline-flex items-center gap-1 text-2xs text-ink-soft opacity-0 group-hover:opacity-100 transition">
                     <Eye className="h-3.5 w-3.5" />

@@ -1,6 +1,8 @@
 export const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 export const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
+const SUPABASE_HOST = 'agroexportaciones-ancash-supabase.educadigital.cloud';
+
 export const uploadAvatar = async (file) => {
   if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
     throw new Error('Cloudinary no está configurado. Agrega VITE_CLOUDINARY_CLOUD_NAME y VITE_CLOUDINARY_UPLOAD_PRESET a tu .env');
@@ -30,12 +32,22 @@ export const uploadAvatar = async (file) => {
 
 export const getAvatarUrl = (url) => {
   if (!url) return null;
+
+  // Cloudinary: apply face-crop thumbnail transform
   if (url.includes('cloudinary.com')) {
     const parts = url.split('/upload/');
     if (parts.length === 2) {
       return `${parts[0]}/upload/w_200,h_200,c_fill,g_face,q_auto,f_webp/${parts[1]}`;
     }
   }
+
+  // Supabase storage URLs must go through the dev proxy when VITE_SUPABASE_URL is a proxy path
+  if (url.includes(SUPABASE_HOST) && import.meta.env.VITE_SUPABASE_URL?.startsWith('/')) {
+    return url.replace(`https://${SUPABASE_HOST}`, '/supabase');
+  }
+
+  // Relative paths (e.g. /team/team-*.jpg) and absolute URLs are returned as-is;
+  // the admin serves /team/* from its own public/ folder.
   return url;
 };
 
@@ -70,8 +82,6 @@ export const uploadImage = async (file, folder = 'uploads') => {
   const data = await response.json();
   return data.secure_url;
 };
-
-const SUPABASE_HOST = 'agroexportaciones-ancash-supabase.educadigital.cloud';
 
 function devProxyUrl(url) {
   if (!url || typeof url !== 'string') return url;

@@ -1,10 +1,47 @@
-import { useState, useEffect } from 'react';
-import { Plus, Award, Eye, X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Plus, Award, Eye, X, Camera, Loader2, Trash2 } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
 import { certificationsService } from '../services';
+import { uploadImage } from '../lib/cloudinary';
 
 const initialForm = { name: '', description: '', logo_url: '' };
+
+// Mapea el nombre de la certificación a su categoría (los mismos conceptos que la vista /certificaciones del cliente).
+const CERT_CATEGORY = {
+  'FSSC 22000': 'Inocuidad alimentaria',
+  'ISO 22000': 'Gestión de inocuidad',
+  'ISO 14001': 'Gestión ambiental',
+  'Global GAP': 'Buenas prácticas agrícolas',
+  'SENASA': 'Sanidad agraria',
+  'Orgánico (USDA)': 'Orgánico',
+  'Orgánico (EU)': 'Orgánico',
+  'Orgánico (JAS)': 'Orgánico',
+  'Orgánico': 'Orgánico',
+  'Fair Trade': 'Comercio justo',
+  'HACCP': 'Inocuidad',
+  'BRC': 'Inocuidad alimentaria',
+  'GMP': 'Buenas prácticas',
+  'GRASP': 'Bienestar social',
+  'Grasp': 'Bienestar social',
+  'Campo Limpio': 'Buenas prácticas',
+  'For Life': 'Responsabilidad social',
+  'SMETA': 'Auditoría social',
+  'SA8000': 'Responsabilidad social',
+  'Halal': 'Requisitos religiosos',
+  'Kosher': 'Requisitos religiosos',
+  'Rainforest Alliance': 'Sostenibilidad',
+  'LEAF Marque': 'Sostenibilidad',
+  'Regenerativa (RA)': 'Sostenibilidad',
+  'Huella de Carbono': 'Clima',
+  'Huella de Carbono (ISO 14064-1)': 'Clima',
+  'RTPO Peru': 'Trazabilidad',
+  'SPRING': 'Género e inclusión',
+  'EUDR Compliance': 'Deforestación',
+  'FSMA 204 (Trazabilidad)': 'Trazabilidad',
+  'FSMA PSR': 'Inocuidad',
+  'Gluten Free': 'Alérgenos',
+};
 
 // Mapea el nombre de la certificación (catálogo DB) al slug del PDF en /certifications/.
 const CERT_PDF_SLUG = {
@@ -16,6 +53,7 @@ const CERT_PDF_SLUG = {
   'Fair Trade': 'fair-trade',
   'HACCP': 'haccp',
   'BRC': 'brc',
+  'BRCGS': 'brc',
   'Campo Limpio': 'campo-limpio',
   'For Life': 'for-life',
   'GMP': 'gmp',
@@ -27,6 +65,19 @@ const CERT_PDF_SLUG = {
   'Rainforest Alliance': 'rainforest-alliance',
   'SMETA': 'smeta',
   'SPRING': 'spring',
+  'Orgánico (JAS)': 'organico-jas',
+  'FSMA PSR': 'fsma-psr',
+  'FSMA 204 (Trazabilidad)': 'fsma-204-trazabilidad',
+  'FSSC 22000': 'fssc-22000',
+  'ISO 22000': 'iso-22000',
+  'ISO 14001': 'iso-14001',
+  'Huella de Carbono (ISO 14064-1)': 'huella-de-carbono-iso-14064-1',
+  'SA8000': 'sa8000',
+  'Regenerativa (RA)': 'regenerativa-ra',
+  'RTPO Peru': 'rtpo-peru',
+  'Halal': 'halal',
+  'Gluten Free': 'gluten-free',
+  'EUDR Compliance': 'eudr-compliance',
 };
 
 function certPdfUrl(name) {
@@ -43,6 +94,10 @@ export default function CertificationsPage() {
   const [saving, setSaving] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
+  const [cat, setCat] = useState('Todas');
+  const [previewLogo, setPreviewLogo] = useState(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef(null);
 
   useEffect(() => { loadCertifications(); }, []);
 
@@ -56,12 +111,14 @@ export default function CertificationsPage() {
   function openCreate() {
     setEditing(null);
     setForm(initialForm);
+    setPreviewLogo(null);
     setModalOpen(true);
   }
 
   function openEdit(row) {
     setEditing(row);
     setForm({ name: row.name || '', description: row.description || '', logo_url: row.logo_url || '' });
+    setPreviewLogo(row.logo_url || null);
     setModalOpen(true);
   }
 
@@ -93,11 +150,32 @@ export default function CertificationsPage() {
     }
   }
 
+  async function handleLogoChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('La imagen no debe superar 5MB.');
+      return;
+    }
+    setUploadingLogo(true);
+    try {
+      const url = await uploadImage(file, 'certifications-logos');
+      setPreviewLogo(url);
+      setForm((f) => ({ ...f, logo_url: url }));
+    } catch (err) {
+      alert(err.message || 'Error al subir el logo.');
+    } finally {
+      setUploadingLogo(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  }
+
+  function removeLogo() {
+    setPreviewLogo(null);
+    setForm((f) => ({ ...f, logo_url: '' }));
+  }
+
   const columns = [
-    { header: 'Nombre', accessor: 'name', sortable: true, render: (r) => <span className="font-medium">{r.name}</span> },
-    { header: 'Descripción', accessor: 'description', sortable: true, render: (r) => (
-      <span className="text-ink-muted truncate max-w-[300px] block">{r.description || '-'}</span>
-    )},
     { header: 'Logo', accessor: 'logo_url', render: (r) => {
       const slug = CERT_PDF_SLUG[r.name];
       const src = r.logo_url || (slug ? `/certifications/logos/${slug}.svg` : null);
@@ -112,6 +190,10 @@ export default function CertificationsPage() {
         </button>
       ) : '-';
     } },
+    { header: 'Nombre', accessor: 'name', sortable: true, render: (r) => <span className="font-medium">{r.name}</span> },
+    { header: 'Descripción', accessor: 'description', sortable: true, render: (r) => (
+      <span className="text-ink-muted truncate max-w-[300px] block">{r.description || '-'}</span>
+    )},
     { header: 'Vista', accessor: 'pdf', render: (r) => {
       const url = certPdfUrl(r.name);
       if (!url) return <span className="text-ink-muted text-xs">—</span>;
@@ -148,7 +230,28 @@ export default function CertificationsPage() {
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <DataTable columns={columns} data={certifications} onEdit={openEdit} onDelete={handleDelete} />
+        <>
+          <div className="flex flex-wrap gap-2">
+            {['Todas', ...Array.from(new Set(certifications.map((c) => CERT_CATEGORY[c.name] || 'Sin categoría')))].map((c) => (
+              <button
+                key={c}
+                onClick={() => setCat(c)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
+                  cat === c ? 'bg-primary text-white' : 'bg-white border border-line text-ink-soft hover:text-ink'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+
+          <DataTable
+            columns={columns}
+            data={certifications.filter((c) => cat === 'Todas' || (CERT_CATEGORY[c.name] || 'Sin categoría') === cat)}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+          />
+        </>
       )}
 
       <CRUDModal
@@ -159,6 +262,63 @@ export default function CertificationsPage() {
         loading={saving}
       >
         <div className="space-y-4">
+          <div>
+            <label className="admin-label">Logo</label>
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <div className="w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center bg-primary-50 text-primary-600 ring-1 ring-line shrink-0">
+                  {previewLogo ? (
+                    <img
+                      src={previewLogo}
+                      alt={form.name || 'Logo'}
+                      className="block w-full h-full object-contain p-1"
+                    />
+                  ) : (
+                    <Award className="w-6 h-6" />
+                  )}
+                </div>
+                <label
+                  htmlFor="cert-logo-upload"
+                  className="absolute bottom-0 right-0 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow cursor-pointer hover:bg-bg-subtle transition-colors border border-border"
+                  title="Cambiar logo"
+                >
+                  {uploadingLogo ? (
+                    <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
+                  ) : (
+                    <Camera className="h-3.5 w-3.5 text-primary" />
+                  )}
+                  <input
+                    ref={logoInputRef}
+                    id="cert-logo-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoChange}
+                    className="hidden"
+                    disabled={uploadingLogo || saving}
+                  />
+                </label>
+                {previewLogo && (
+                  <button
+                    type="button"
+                    onClick={removeLogo}
+                    className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
+                    title="Eliminar logo"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+              <div className="flex-1">
+                <p className="text-xs text-ink-muted">Sube el logo desde Cloudinary (máx. 5MB).</p>
+                <input
+                  className="admin-input mt-2"
+                  value={form.logo_url}
+                  onChange={(e) => { setForm({ ...form, logo_url: e.target.value }); setPreviewLogo(e.target.value || null); }}
+                  placeholder="https://... (o pega una URL manual)"
+                />
+              </div>
+            </div>
+          </div>
           {editing && (() => {
             const url = certPdfUrl(editing.name);
             return (
@@ -170,14 +330,13 @@ export default function CertificationsPage() {
                   </p>
                 </div>
                 {url ? (
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => setPreviewUrl(url)}
                     className="admin-btn-primary shrink-0"
                   >
                     <Eye className="w-4 h-4" /> Visualizar PDF
-                  </a>
+                  </button>
                 ) : (
                   <span className="text-ink-muted text-xs shrink-0">Detalle en preparación</span>
                 )}
@@ -192,15 +351,11 @@ export default function CertificationsPage() {
             <label className="admin-label">Descripción</label>
             <textarea className="admin-input min-h-[80px]" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
-          <div>
-            <label className="admin-label">URL del Logo</label>
-            <input className="admin-input" value={form.logo_url} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} placeholder="https://..." />
-          </div>
         </div>
       </CRUDModal>
 
       {previewUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm" onClick={() => setPreviewUrl(null)}>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm" onClick={() => setPreviewUrl(null)}>
           <div
             className="relative w-full max-w-4xl h-[85vh] bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}

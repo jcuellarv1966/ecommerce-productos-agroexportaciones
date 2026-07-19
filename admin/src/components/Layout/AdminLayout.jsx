@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { useAuth } from '../../context/AuthContext';
@@ -23,6 +23,15 @@ export default function AdminLayout() {
   const isMobile = useIsMobile();
   
   const closeMobileSidebar = () => setIsMobileSidebarOpen(false);
+
+  // Lock body scroll when mobile sidebar is open
+  useEffect(() => {
+    if (isMobile && isMobileSidebarOpen) {
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = ''; };
+    }
+    document.body.style.overflow = '';
+  }, [isMobile, isMobileSidebarOpen]);
   
   if (loading) {
     return (
@@ -42,22 +51,31 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-bg overflow-x-hidden">
       {/* Sidebar */}
-      <Sidebar 
+      <Sidebar
         isMobile={isMobile}
         isMobileOpen={isMobileSidebarOpen}
         onClose={closeMobileSidebar}
       />
-      
+
+      {/* Mobile scrim */}
+      {isMobile && isMobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-ink/40 backdrop-blur-sm animate-fade-in lg:hidden"
+          onClick={closeMobileSidebar}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Main Content */}
       <div className="min-h-screen lg:ml-72">
-        <Header 
-          onMenuToggle={() => setIsMobileSidebarOpen(true)} 
+        <Header
+          onMenuToggle={() => setIsMobileSidebarOpen(true)}
           isMobile={isMobile}
           isMobileOpen={isMobileSidebarOpen}
           onCloseSidebar={closeMobileSidebar}
         />
-        
-        <main className="p-4 sm:p-6 animate-fade-in pb-20 lg:pb-8 max-w-7xl mx-auto">
+
+        <main key={location.pathname} className="p-4 sm:p-6 animate-fade-in pb-20 lg:pb-8 max-w-7xl mx-auto">
           <Outlet />
         </main>
       </div>

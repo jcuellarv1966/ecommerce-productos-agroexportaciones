@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 3001",
-    "build": "vite build",
+    "sync:team-avatars": "node ../scripts/sync-team-avatars.mjs",
+    "build": "node ../scripts/sync-team-avatars.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

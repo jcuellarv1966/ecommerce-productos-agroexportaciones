@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <rect width="48" height="48" rx="8" fill="#33691E"/>
+  <circle cx="24" cy="24" r="14" fill="#558B2F"/>
+  <path d="M24 12c-6.6 0-12 5.4-12 12s5.4 12 12 12 12-5.4 12-12S30.6 12 24 12z" fill="#689F38"/>
+  <text x="24" y="28" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold" font-family="sans-serif">JAS</text>
+</svg>

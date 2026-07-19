@@ -1,7 +1,9 @@
 import { Eye, Edit, Trash2, Search, X, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react';
 import { useState, useMemo } from 'react';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 export default function DataTable({ columns, data, onEdit, onDelete, onView, actions = true, pageSize = 10 }) {
+  const isMobile = useMediaQuery('(max-width: 639px)');
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
@@ -208,6 +210,71 @@ export default function DataTable({ columns, data, onEdit, onDelete, onView, act
               <span className="sr-only">Siguiente</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Mobile card view */}
+      {isMobile && (
+        <div className="space-y-3 sm:hidden">
+          {paginatedData.length === 0 ? (
+            <div className="admin-card-subtle text-center py-10">
+              <p className="text-ink-muted text-sm">No se encontraron registros</p>
+            </div>
+          ) : (
+            paginatedData.map((row, rowIdx) => {
+              const titleCol = columns[0];
+              const subtitleCol = columns[1];
+              const renderCell = (col) =>
+                col.render ? col.render(row) : (
+                  col.accessor ? (typeof col.accessor === 'function' ? col.accessor(row) : row[col.accessor]) : ''
+                );
+              return (
+                <div key={row.id || rowIdx} className="admin-card-subtle animate-slide-up">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-ink truncate">
+                        {titleCol ? renderCell(titleCol) : '—'}
+                      </p>
+                      {subtitleCol && (
+                        <p className="text-xs text-ink-muted mt-0.5 truncate">
+                          {renderCell(subtitleCol)}
+                        </p>
+                      )}
+                    </div>
+                    {actions && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        {onView && (
+                          <button onClick={() => onView(row)} aria-label="Ver" className="p-1.5 rounded-lg hover:bg-primary/10 text-ink-muted hover:text-primary transition-all">
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        )}
+                        {onEdit && (
+                          <button onClick={() => onEdit(row)} aria-label="Editar" className="p-1.5 rounded-lg hover:bg-primary/10 text-ink-muted hover:text-primary transition-all">
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        )}
+                        {onDelete && (
+                          <button onClick={() => onDelete(row)} aria-label="Eliminar" className="p-1.5 rounded-lg hover:bg-danger/10 text-ink-muted hover:text-danger transition-all">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {columns.slice(2).length > 0 && (
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border/50 pt-3">
+                      {columns.slice(2).map((col, ci) => (
+                        <div key={ci}>
+                          <p className="text-2xs uppercase tracking-wide text-ink-soft">{col.header}</p>
+                          <div className="text-xs text-ink mt-0.5">{renderCell(col)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
       )}
     </div>

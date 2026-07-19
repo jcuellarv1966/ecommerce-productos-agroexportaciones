@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import StatsCard from '../components/Dashboard/StatsCard';
 import { dashboardService } from '../services';
 import { proxyUrl } from '../lib/utils';
+import SkeletonCard, { SkeletonTable } from '../components/SkeletonCard';
+import EmptyState from '../components/EmptyState';
 
 const statusColors = {
   pending: 'bg-warning/10 text-warning',
@@ -107,24 +109,52 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-7 w-48 rounded bg-bg-subtle animate-pulse" />
+            <div className="h-3 w-72 rounded bg-bg-subtle animate-pulse" />
+          </div>
+          <div className="h-10 w-40 rounded-xl bg-bg-subtle animate-pulse" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
+        </div>
+        <SkeletonTable rows={5} cols={6} />
       </div>
     );
   }
 
+  const pendingInquiries = recentInquiries.filter(i => i.status === 'pending' || i.status === 'reviewed').length;
+
   return (
     <div className="space-y-6">
-      {/* Welcome */}
-      <div className="animate-slide-up">
-        <h1 className="text-2xl font-display font-bold text-ink">Panel de Control</h1>
-        <p className="text-ink-muted text-sm mt-1">Resumen general del sistema AgroAncash Exportaciones</p>
+      {/* Welcome + Acciones rápidas */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-slide-up">
+        <div>
+          <h1 className="text-2xl font-display font-bold text-ink">Panel de Control</h1>
+          <p className="text-ink-muted text-sm mt-1">Resumen general del sistema AgroAncash Exportaciones</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/products"
+            className="admin-btn-primary px-4 py-2.5 text-sm"
+          >
+            <Package className="w-4 h-4" /> Nuevo producto
+          </Link>
+          <Link
+            to="/news"
+            className="admin-btn-outline px-4 py-2.5 text-sm"
+          >
+            <Newspaper className="w-4 h-4" /> Noticia
+          </Link>
+        </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+      {/* KPIs críticos (prioridad alta) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger">
         <StatsCard
-          title="Productos"
+          title="Productos activos"
           value={stats.products}
           icon={Package}
           color="purple"
@@ -138,65 +168,34 @@ export default function DashboardPage() {
           to="/producers"
         />
         <StatsCard
-          title="Perfiles"
-          value={stats.profiles}
-          icon={UserCircle}
-          color="blue"
-          to="/profiles"
+          title="Consultas pendientes"
+          value={pendingInquiries}
+          icon={MessageSquare}
+          color="green"
+          to="/inquiries"
+          alert={pendingInquiries > 0}
         />
         <StatsCard
-          title="Equipo"
-          value={stats.team}
-          icon={Users2}
-          color="teal"
-          to="/team"
+          title="Certificaciones"
+          value={stats.certifications}
+          icon={Award}
+          color="orange"
+          to="/certifications"
         />
-        <StatsCard
-          title="Eventos"
-          value={stats.events}
-          icon={Calendar}
-          color="indigo"
-          to="/events"
-        />
-          <StatsCard
-            title="Noticias"
-            value={stats.news}
-            icon={Newspaper}
-            color="red"
-            to="/news"
-          />
-          <StatsCard
-            title="Alianzas"
-            value={stats.partnerships}
-            icon={Handshake}
-            color="blue"
-            to="/partnerships"
-          />
-          <StatsCard
-            title="Consultas"
-            value={stats.inquiries}
-            icon={MessageSquare}
-            color="green"
-            to="/inquiries"
-          />
-          <StatsCard
-            title="Certificaciones"
-            value={stats.certifications}
-            icon={Award}
-            color="orange"
-            to="/certifications"
-          />
-          <StatsCard
-            title="Documentos"
-            value={stats.documents}
-            icon={FileText}
-            color="orange"
-            to="/documents"
-          />
-        </div>
+      </div>
+
+      {/* Conteos secundarios (compactos) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 stagger">
+        <StatsCard title="Perfiles" value={stats.profiles} icon={UserCircle} color="blue" to="/profiles" />
+        <StatsCard title="Equipo" value={stats.team} icon={Users2} color="teal" to="/team" />
+        <StatsCard title="Eventos" value={stats.events} icon={Calendar} color="indigo" to="/events" />
+        <StatsCard title="Noticias" value={stats.news} icon={Newspaper} color="red" to="/news" />
+        <StatsCard title="Alianzas" value={stats.partnerships} icon={Handshake} color="blue" to="/partnerships" />
+        <StatsCard title="Documentos" value={stats.documents} icon={FileText} color="orange" to="/documents" />
+      </div>
 
       {/* Cotizaciones de la Semana */}
-      <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.15s' }}>
+      <div className="admin-card-hover stagger">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-display font-bold text-ink flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-primary" />
@@ -254,10 +253,18 @@ export default function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredQuotes.length === 0 ? (
+               {filteredQuotes.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-ink-muted text-sm">
-                    {weeklyQuotes.length === 0 ? 'No hay cotizaciones disponibles' : 'Sin resultados para los filtros aplicados.'}
+                  <td colSpan={6} className="text-center py-8">
+                    {weeklyQuotes.length === 0 ? (
+                      <EmptyState
+                        icon={TrendingUp}
+                        title="No hay cotizaciones disponibles"
+                        description="Las cotizaciones semanales de MIDAGRI aparecerán aquí cuando estén disponibles."
+                      />
+                    ) : (
+                      <p className="text-ink-muted text-sm">Sin resultados para los filtros aplicados.</p>
+                    )}
                   </td>
                 </tr>
               ) : (
@@ -295,9 +302,43 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Recent Inquiries */}
+      <div className="admin-card-hover stagger">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-display font-bold text-ink">Consultas Recientes</h3>
+          <Link to="/inquiries" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
+            Ver todas <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+        <div className="space-y-3">
+          {recentInquiries.length === 0 ? (
+            <p className="text-ink-muted text-sm text-center py-8">No hay consultas recientes</p>
+          ) : (
+            recentInquiries.map((inquiry) => (
+              <div key={inquiry.id} className="flex items-center justify-between p-3 rounded-lg bg-bg-subtle/50 hover:bg-bg-subtle transition-all group">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <MessageSquare className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-ink">{inquiry.contact_name || 'Sin nombre'}</p>
+                    <p className="text-xs text-ink-muted">
+                      {inquiry.products?.name || 'Producto'} · {new Date(inquiry.created_at).toLocaleDateString('es-ES')}
+                    </p>
+                  </div>
+                </div>
+                <span className={`admin-badge ${statusColors[inquiry.status] || 'admin-badge-neutral'} text-xs`}>
+                  {statusLabels[inquiry.status] || inquiry.status}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
       {/* Noticias del sector */}
       {recentNews.length > 0 && (
-        <div className="animate-slide-up" style={{ animationDelay: '0.16s' }}>
+        <div className="animate-slide-up">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-display font-bold text-ink flex items-center gap-2">
               <Newspaper className="w-4 h-4 text-primary" />
@@ -372,7 +413,7 @@ export default function DashboardPage() {
 
       {/* Alianzas */}
       {recentPartnerships.length > 0 && (
-        <div className="animate-slide-up" style={{ animationDelay: '0.17s' }}>
+        <div className="animate-slide-up">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-display font-bold text-ink flex items-center gap-2">
               <Handshake className="w-4 h-4 text-primary" />
@@ -411,40 +452,6 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
-
-      {/* Recent Inquiries */}
-      <div className="admin-card-hover animate-slide-up" style={{ animationDelay: '0.2s' }}>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-display font-bold text-ink">Consultas Recientes</h3>
-          <Link to="/inquiries" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">
-            Ver todas <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-        <div className="space-y-3">
-          {recentInquiries.length === 0 ? (
-            <p className="text-ink-muted text-sm text-center py-8">No hay consultas recientes</p>
-          ) : (
-            recentInquiries.map((inquiry) => (
-              <div key={inquiry.id} className="flex items-center justify-between p-3 rounded-lg bg-bg-subtle/50 hover:bg-bg-subtle transition-all group">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                    <MessageSquare className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-ink">{inquiry.contact_name || 'Sin nombre'}</p>
-                    <p className="text-xs text-ink-muted">
-                      {inquiry.products?.name || 'Producto'} · {new Date(inquiry.created_at).toLocaleDateString('es-ES')}
-                    </p>
-                  </div>
-                </div>
-                <span className={`admin-badge ${statusColors[inquiry.status] || 'admin-badge-neutral'} text-xs`}>
-                  {statusLabels[inquiry.status] || inquiry.status}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
     </div>
   );
 }
