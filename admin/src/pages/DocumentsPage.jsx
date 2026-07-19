@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Plus, FileText, ExternalLink } from 'lucide-react';
 import DataTable from '../components/Tables/DataTable';
 import CRUDModal from '../components/Tables/CRUDModal';
@@ -8,7 +7,6 @@ import { documentsService } from '../services';
 const initialForm = { title: '', code: '', type: '', date: '', file_url: '' };
 
 export default function DocumentsPage() {
-  const navigate = useNavigate();
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -64,10 +62,6 @@ export default function DocumentsPage() {
     }
   }
 
-  function handleView(row) {
-    navigate(`/about/document/${row.id}`);
-  }
-
   async function handleDelete(row) {
     if (window.confirm(`¿Eliminar documento "${row.title}"?`)) {
       await documentsService.delete(row.id);
@@ -103,7 +97,7 @@ export default function DocumentsPage() {
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        <DataTable columns={columns} data={documents} onView={handleView} onEdit={openEdit} onDelete={handleDelete} />
+        <DataTable columns={columns} data={documents} onEdit={openEdit} onDelete={handleDelete} />
       )}
 
       <CRUDModal

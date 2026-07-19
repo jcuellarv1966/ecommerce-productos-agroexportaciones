@@ -100,7 +100,7 @@
 *:where([class*="border-primary"]):not(:where(.dark *)) {
   border-color: var(--color-primary) !important;
 }
-*:where([class*="bg-accent"]) {
+*:where([class~="bg-accent"]) {
   background-color: var(--color-accent) !important;
 }
 *:where([class*="text-accent"]) {
