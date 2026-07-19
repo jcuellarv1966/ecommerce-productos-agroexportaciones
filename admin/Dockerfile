@@ -17,7 +17,7 @@ RUN printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\nVITE_CLOUDINARY_CLO
     "$VITE_SUPABASE_URL" "$VITE_SUPABASE_ANON_KEY" "$VITE_CLOUDINARY_CLOUD_NAME" "$VITE_CLOUDINARY_UPLOAD_PRESET" > .env
 
 COPY . .
-RUN npm run build
+RUN npx vite build
 
 # ── Stage 2: Serve estáticos con nginx + proxy /supabase/ ──
 FROM nginx:1.27-alpine AS runner
